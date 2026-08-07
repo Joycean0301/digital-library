@@ -1546,8 +1546,8 @@ msgid "Password (again)"
 msgstr "Mật khẩu (nhập lại)"
 
 #: documents/templates/index.html:61
-msgid "Paperless-ngx is loading..."
-msgstr "Paperless-ngx đang tải…"
+msgid "Digital Library is loading..."
+msgstr "Thư viện số đang tải…"
 
 #: documents/templates/index.html:62
 msgid "Still here?! Hmm, something might be wrong."
