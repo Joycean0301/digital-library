@@ -735,6 +735,27 @@ class EmailDocumentDetailSchema(EmailSerializer):
         ],
         responses={200: OpenApiTypes.BINARY},
     ),
+    citation=extend_schema(
+        description="Generate a citation for the document",
+        parameters=[
+            OpenApiParameter(
+                name="format",
+                description="Citation format (apa, mla, chicago)",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+            ),
+        ],
+        responses={
+            200: inline_serializer(
+                name="DocumentCitation",
+                fields={
+                    "format": serializers.CharField(),
+                    "citation": serializers.CharField(),
+                },
+            ),
+            400: None,
+        },
+    ),
     history=extend_schema(
         description="View the document history",
         responses={
@@ -1284,6 +1305,38 @@ class DocumentViewSet(
             and request.query_params["original"] == "true"
         )
 
+    @staticmethod
+    def _citation_title(doc: Document) -> str:
+        if doc.title:
+            normalized_title = doc.title.strip()
+            if normalized_title:
+                return normalized_title
+        if doc.original_filename:
+            return Path(doc.original_filename).stem
+        if doc.filename:
+            return Path(doc.filename).stem
+        return "Untitled document"
+
+    @staticmethod
+    def _citation_author(doc: Document) -> str:
+        if doc.correspondent and doc.correspondent.name:
+            normalized_author = doc.correspondent.name.strip()
+            if normalized_author:
+                return normalized_author
+        return "Unknown author"
+
+    @staticmethod
+    def _build_citation(doc: Document, citation_format: str) -> str:
+        author = DocumentViewSet._citation_author(doc)
+        title = DocumentViewSet._citation_title(doc)
+        year = str(doc.created.year) if doc.created else "n.d."
+
+        if citation_format == "mla":
+            return f'{author}. "{title}." {year}.'
+        if citation_format == "chicago":
+            return f'{author}. "{title}." ({year}).'
+        return f"{author}. ({year}). {title}."
+
     def _resolve_file_doc(self, root_doc: Document, request):
         version_requested = get_request_version_param(request) is not None
         resolution = resolve_requested_version_for_root(
@@ -1680,6 +1733,37 @@ class DocumentViewSet(
             return self.file_response(pk, request, "attachment")
         except (FileNotFoundError, Document.DoesNotExist):
             raise Http404
+
+    @action(methods=["get"], detail=True, filter_backends=[])
+    def citation(self, request, pk=None):
+        citation_format = request.query_params.get("format", "apa").lower()
+        supported_formats = {"apa", "mla", "chicago"}
+        if citation_format not in supported_formats:
+            raise ValidationError(
+                {
+                    "format": (
+                        "Unsupported citation format. "
+                        "Use one of: apa, mla, chicago."
+                    ),
+                },
+            )
+
+        resolved = self._resolve_request_and_root_doc(pk, request)
+        if isinstance(resolved, HttpResponseForbidden):
+            return resolved
+
+        doc = self._get_effective_file_doc(
+            resolved.request_doc,
+            resolved.root_doc,
+            request,
+        )
+
+        return Response(
+            {
+                "format": citation_format,
+                "citation": self._build_citation(doc, citation_format),
+            },
+        )
 
     @action(
         methods=["get", "post", "delete"],

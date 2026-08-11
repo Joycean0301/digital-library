@@ -472,6 +472,81 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
         self.assertIn("my_document.pdf", response["Content-Disposition"])
         response.close()
 
+    def test_document_citation_default_apa(self) -> None:
+        correspondent = Correspondent.objects.create(name="John Doe")
+        doc = Document.objects.create(
+            title="A study on testing",
+            correspondent=correspondent,
+            checksum="123abc",
+            mime_type="application/pdf",
+            created=datetime.date(2020, 5, 17),
+        )
+
+        response = self.client.get(f"/api/documents/{doc.pk}/citation/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["format"], "apa")
+        self.assertEqual(
+            response.data["citation"],
+            "John Doe. (2020). A study on testing.",
+        )
+
+    def test_document_citation_formats(self) -> None:
+        correspondent = Correspondent.objects.create(name="Jane Roe")
+        doc = Document.objects.create(
+            title="Document title",
+            correspondent=correspondent,
+            checksum="456def",
+            mime_type="application/pdf",
+            created=datetime.date(2021, 1, 1),
+        )
+
+        mla_response = self.client.get(f"/api/documents/{doc.pk}/citation/?format=mla")
+        self.assertEqual(mla_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            mla_response.data["citation"],
+            'Jane Roe. "Document title." 2021.',
+        )
+
+        chicago_response = self.client.get(
+            f"/api/documents/{doc.pk}/citation/?format=chicago",
+        )
+        self.assertEqual(chicago_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            chicago_response.data["citation"],
+            'Jane Roe. "Document title." (2021).',
+        )
+
+    def test_document_citation_missing_metadata_fallback(self) -> None:
+        doc = Document.objects.create(
+            title="",
+            original_filename="upload-name.pdf",
+            filename="stored-name.pdf",
+            checksum="789ghi",
+            mime_type="application/pdf",
+            created=datetime.date(2019, 2, 3),
+        )
+
+        response = self.client.get(f"/api/documents/{doc.pk}/citation/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data["citation"],
+            "Unknown author. (2019). upload-name.",
+        )
+
+    def test_document_citation_invalid_format(self) -> None:
+        doc = Document.objects.create(
+            title="A doc",
+            checksum="zzz123",
+            mime_type="application/pdf",
+        )
+
+        response = self.client.get(f"/api/documents/{doc.pk}/citation/?format=ieee")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("format", response.data)
+
     def test_document_actions_not_existing_file(self) -> None:
         doc = Document.objects.create(
             title="none",
