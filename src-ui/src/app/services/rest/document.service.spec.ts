@@ -486,6 +486,26 @@ describe(`DocumentService`, () => {
     req.flush({ id: 10, version_label: 'Updated label', is_root: false })
   })
 
+  it('should call appropriate api endpoint for setting a parent document', () => {
+    subscription = service.setParent(documents[0].id, 42).subscribe()
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/${documents[0].id}/`
+    )
+    expect(req.request.method).toEqual('PATCH')
+    expect(req.request.body).toEqual({ parent: 42 })
+    req.flush({ id: documents[0].id, parent: 42 })
+  })
+
+  it('should call appropriate api endpoint for clearing a parent document', () => {
+    subscription = service.setParent(documents[0].id, null).subscribe()
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/${documents[0].id}/`
+    )
+    expect(req.request.method).toEqual('PATCH')
+    expect(req.request.body).toEqual({ parent: null })
+    req.flush({ id: documents[0].id, parent: null })
+  })
+
   it('should call appropriate api endpoint for uploading a new version', () => {
     const file = new File(['hello'], 'test.pdf', { type: 'application/pdf' })
 

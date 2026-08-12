@@ -165,6 +165,11 @@ export interface Document extends ObjectWithPermissions {
   root_document?: number
   versions?: DocumentVersionInfo[]
 
+  // Parent/child relationships
+  parent?: number
+  children?: DocumentRelationSummary[]
+  related?: DocumentRelationSummary[]
+
   // Frontend only
   __changedFields?: string[]
 }
@@ -175,4 +180,9 @@ export interface DocumentVersionInfo {
   version_label?: string
   checksum?: string
   is_root: boolean
+}
+
+export interface DocumentRelationSummary {
+  id: number
+  title: string
 }

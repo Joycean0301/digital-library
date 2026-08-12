@@ -335,6 +335,20 @@ class Document(SoftDeleteModel, ModelWithOwner):  # type: ignore[django-manager-
         help_text=_("Optional short label for a document version."),
     )
 
+    parent = models.ForeignKey(
+        "self",
+        blank=True,
+        null=True,
+        related_name="children",
+        on_delete=models.SET_NULL,
+        verbose_name=_("parent document"),
+        help_text=_(
+            "The parent document this document belongs to, e.g. a main "
+            "document for an appendix. Documents sharing the same parent "
+            "are considered related.",
+        ),
+    )
+
     class Meta:
         ordering = ("-created",)
         verbose_name = _("document")
@@ -363,6 +377,21 @@ class Document(SoftDeleteModel, ModelWithOwner):  # type: ignore[django-manager-
         if self.title:
             res += f" {self.title}"
         return res
+
+    def would_create_parent_cycle(self, candidate_parent: "Document | None") -> bool:
+        """
+        Returns True if setting ``candidate_parent`` as this document's parent
+        would create a cycle (including pointing the document at itself).
+
+        Because a document has at most one parent, a cycle is simply the
+        candidate's ancestor chain leading back to this document.
+        """
+        node = candidate_parent
+        while node is not None:
+            if node.pk == self.pk:
+                return True
+            node = node.parent
+        return False
 
     def get_effective_content(self) -> str | None:
         """
