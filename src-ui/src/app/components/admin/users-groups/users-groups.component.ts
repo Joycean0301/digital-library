@@ -15,6 +15,7 @@ import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { setLocationHref } from 'src/app/utils/navigation'
+import { BulkUserImportDialogComponent } from '../../common/bulk-user-import-dialog/bulk-user-import-dialog.component'
 import { ConfirmDialogComponent } from '../../common/confirm-dialog/confirm-dialog.component'
 import { EditDialogMode } from '../../common/edit-dialog/edit-dialog.component'
 import { GroupEditDialogComponent } from '../../common/edit-dialog/group-edit-dialog/group-edit-dialog.component'
@@ -133,6 +134,20 @@ export class UsersAndGroupsComponent
       .pipe(takeUntil(this.unsubscribeNotifier))
       .subscribe((e) => {
         this.toastService.showError($localize`Error saving user.`, e)
+      })
+  }
+
+  importUsers() {
+    const modal = this.modalService.open(BulkUserImportDialogComponent, {
+      backdrop: 'static',
+      size: 'lg',
+    })
+    modal.componentInstance.succeeded
+      .pipe(takeUntil(this.unsubscribeNotifier))
+      .subscribe(() => {
+        this.usersService.listAll().subscribe((r) => {
+          this.users.set(r.results)
+        })
       })
   }
 

@@ -1,0 +1,139 @@
+<div class="modal-header">
+  <h4 class="modal-title" i18n>Import users from file</h4>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="close()"
+  ></button>
+</div>
+<div class="modal-body">
+  @if (!result()) {
+    <p i18n>
+      Upload a CSV or Excel (.xlsx) file to create multiple user accounts at
+      once.
+    </p>
+    <p class="mb-1" i18n>The first row must be a header. Supported columns:</p>
+    <ul class="small text-muted">
+      <li>
+        <code>username</code> <ng-container i18n>(required)</ng-container>
+      </li>
+      <li>
+        <code>email</code>, <code>first_name</code>, <code>last_name</code>
+      </li>
+      <li>
+        <code>groups</code> —
+        <ng-container i18n
+          >existing group names separated by <code>;</code></ng-container
+        >
+      </li>
+      <li>
+        <code>is_staff</code>, <code>is_superuser</code> —
+        <ng-container i18n
+          >use <code>1</code>/<code>true</code>/<code>yes</code> (superusers
+          only)</ng-container
+        >
+      </li>
+      <li>
+        <code>password</code> —
+        <ng-container i18n
+          >optional; left blank a strong password is generated</ng-container
+        >
+      </li>
+    </ul>
+
+    <div class="mb-2">
+      <input
+        type="file"
+        class="form-control"
+        accept=".csv,.xlsx"
+        (change)="onFileSelected($event)"
+      />
+    </div>
+  } @else {
+    <div
+      class="alert"
+      [class.alert-success]="result().failed === 0"
+      [class.alert-warning]="result().failed > 0"
+    >
+      <span i18n>Created {{ result().created }} user(s)</span>
+      @if (result().failed > 0) {
+        <span i18n>, {{ result().failed }} failed</span>
+      }
+      .
+    </div>
+
+    <div class="list-group">
+      @for (row of result().results; track row.row) {
+        <div
+          class="list-group-item d-flex justify-content-between align-items-center gap-2"
+        >
+          <div class="text-break">
+            @if (row.status === 'created') {
+              <i-bs name="check-circle" class="text-success me-1"></i-bs>
+            } @else {
+              <i-bs
+                name="exclamation-circle-fill"
+                class="text-danger me-1"
+              ></i-bs>
+            }
+            <span class="fw-bold">{{ row.username || 'Row ' + row.row }}</span>
+            @if (row.status === 'error') {
+              <span class="text-danger ms-1">{{ errorText(row.errors) }}</span>
+            }
+          </div>
+          @if (row.status === 'created' && row.generated_password) {
+            <div class="d-flex align-items-center gap-1">
+              <code class="user-select-all">{{ row.generated_password }}</code>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-secondary"
+                (click)="copyPassword(row.generated_password)"
+                title="Copy password"
+                i18n-title
+              >
+                <i-bs name="clipboard"></i-bs>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+    @if (result().created > 0) {
+      <p class="small text-muted mt-2 mb-0" i18n>
+        Generated passwords are shown once only — copy and share them securely
+        now.
+      </p>
+    }
+  }
+</div>
+<div class="modal-footer">
+  @if (!result()) {
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      (click)="close()"
+      i18n
+    >
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="submit()"
+      [disabled]="!selectedFile() || loading()"
+    >
+      @if (loading()) {
+        <span
+          class="spinner-border spinner-border-sm me-1"
+          role="status"
+        ></span>
+      }
+      <ng-container i18n>Import</ng-container>
+    </button>
+  } @else {
+    <button type="button" class="btn btn-primary" (click)="close()" i18n>
+      Done
+    </button>
+  }
+</div>
