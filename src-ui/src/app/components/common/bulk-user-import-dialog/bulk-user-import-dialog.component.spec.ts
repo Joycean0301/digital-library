@@ -83,6 +83,44 @@ describe('BulkUserImportDialogComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(result)
   })
 
+  it('should render the success report in the template', () => {
+    const result: BulkUserImportResult = {
+      created: 1,
+      failed: 1,
+      results: [
+        {
+          row: 2,
+          username: 'alice',
+          status: 'created',
+          generated_password: 'secret123',
+        },
+        {
+          row: 3,
+          username: 'dupe',
+          status: 'error',
+          errors: { username: ['already exists'] },
+        },
+      ],
+    }
+    jest.spyOn(userService, 'bulkCreate').mockReturnValue(of(result))
+    component.selectedFile.set(file)
+    component.submit()
+    fixture.detectChanges()
+
+    const text: string = fixture.nativeElement.textContent
+    // Summary line + per-row outcomes + the generated password all render
+    expect(text).toContain('Created 1 user(s)')
+    expect(text).toContain('alice')
+    expect(text).toContain('secret123')
+    expect(text).toContain('dupe')
+    expect(text).toContain('already exists')
+    // A "Done" button replaces the Import controls once a result is shown
+    const buttons: HTMLButtonElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('.modal-footer button')
+    )
+    expect(buttons.some((b) => b.textContent.trim() === 'Done')).toBeTruthy()
+  })
+
   it('should not emit succeeded when nothing was created', () => {
     const result: BulkUserImportResult = {
       created: 0,
