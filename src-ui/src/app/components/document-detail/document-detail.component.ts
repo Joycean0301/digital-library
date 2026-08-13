@@ -726,15 +726,19 @@ export class DocumentDetailComponent
 
   // --- Parent/child relationships ---
 
-  /** The current parent as a (0- or 1-element) array for the link picker. */
-  get parentValue(): number[] {
-    const parent = this.document()?.parent
-    return parent ? [parent] : []
-  }
+  // These back the document-link pickers. They MUST be stable array references
+  // that only change when the document actually changes: a getter returning a
+  // fresh array on every change-detection cycle makes `[ngModel]` re-run
+  // writeValue() every cycle, which triggers getFew() + state updates in a
+  // loop and freezes the UI. They are refreshed via syncRelationshipPickers().
+  parentValue: number[] = []
+  childrenValue: number[] = []
 
-  /** The current children as an array of ids for the link picker. */
-  get childrenValue(): number[] {
-    return this.document()?.children?.map((c) => c.id) ?? []
+  /** Rebuilds the parent/child picker values from the current document. */
+  private syncRelationshipPickers(): void {
+    const parent = this.document()?.parent
+    this.parentValue = parent ? [parent] : []
+    this.childrenValue = this.document()?.children?.map((c) => c.id) ?? []
   }
 
   /**
@@ -959,6 +963,7 @@ export class DocumentDetailComponent
 
   updateComponent(doc: Document) {
     this.document.set(doc)
+    this.syncRelationshipPickers()
     // Default selected version is the newest version
     const versions = doc.versions ?? []
     this.selectedVersionId.set(

@@ -2409,7 +2409,9 @@ describe('DocumentDetailComponent', () => {
 
     it('should re-parent added children and orphan removed children', () => {
       initNormally()
+      // Simulate the synced picker state: document already has child 5
       component.document().children = [{ id: 5, title: 'Existing child' }]
+      component.updateComponent(component.document())
       const setParentSpy = jest
         .spyOn(documentService, 'setParent')
         .mockReturnValue(of({ id: 3 } as any))
@@ -2422,15 +2424,25 @@ describe('DocumentDetailComponent', () => {
       expect(setParentSpy).toHaveBeenCalledWith(5, null)
     })
 
-    it('should expose parent and children values for the pickers', () => {
+    it('should sync stable picker values only when the document changes', () => {
       initNormally()
-      component.document().parent = 10
-      component.document().children = [
+      const doc = component.document()
+      doc.parent = 10
+      doc.children = [
         { id: 5, title: 'A' },
         { id: 6, title: 'B' },
       ]
-      expect(component.parentValue).toEqual([10])
-      expect(component.childrenValue).toEqual([5, 6])
+      // Values are fields (not getters): they update on updateComponent, and
+      // the SAME array reference is returned on repeated reads (no CD loop).
+      component.updateComponent(doc)
+      const firstParent = component.parentValue
+      const firstChildren = component.childrenValue
+      expect(firstParent).toEqual([10])
+      expect(firstChildren).toEqual([5, 6])
+      // Reading again returns the identical reference (critical: a getter that
+      // returned a new array here is what froze the Related tab).
+      expect(component.parentValue).toBe(firstParent)
+      expect(component.childrenValue).toBe(firstChildren)
     })
   })
 })
