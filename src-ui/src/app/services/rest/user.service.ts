@@ -5,6 +5,21 @@ import { PermissionsService } from '../permissions.service'
 import { AbstractNameFilterService } from './abstract-name-filter-service'
 
 const endpoint = 'users'
+
+export interface BulkUserImportRowResult {
+  row: number
+  username: string
+  status: 'created' | 'error'
+  user_id?: number
+  generated_password?: string | null
+  errors?: { [field: string]: string[] }
+}
+
+export interface BulkUserImportResult {
+  created: number
+  failed: number
+  results: BulkUserImportRowResult[]
+}
 @Injectable({
   providedIn: 'root',
 })
@@ -36,6 +51,15 @@ export class UserService extends AbstractNameFilterService<User> {
     return this.http.post<boolean>(
       `${this.getResourceUrl(u.id, 'deactivate_totp')}`,
       null
+    )
+  }
+
+  bulkCreate(file: File): Observable<BulkUserImportResult> {
+    const formData = new FormData()
+    formData.append('file', file, file.name)
+    return this.http.post<BulkUserImportResult>(
+      this.getResourceUrl(null, 'bulk_create'),
+      formData
     )
   }
 }
