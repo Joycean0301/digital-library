@@ -2367,4 +2367,82 @@ describe('DocumentDetailComponent', () => {
       revokeObjectURLSpy.mockRestore()
     })
   })
+
+  describe('parent/child relationships', () => {
+    it('should set the parent to the most recently selected document', () => {
+      initNormally()
+      const setParentSpy = jest
+        .spyOn(documentService, 'setParent')
+        .mockReturnValue(of({ id: 3 } as any))
+      const reloadSpy = jest
+        .spyOn(component as any, 'loadDocument')
+        .mockImplementation(() => {})
+
+      component.onParentSelected([10])
+
+      expect(setParentSpy).toHaveBeenCalledWith(3, 10)
+      expect(reloadSpy).toHaveBeenCalled()
+    })
+
+    it('should clear the parent when the picker is emptied', () => {
+      initNormally()
+      component.document().parent = 10
+      const setParentSpy = jest
+        .spyOn(documentService, 'setParent')
+        .mockReturnValue(of({ id: 3 } as any))
+      jest.spyOn(component as any, 'loadDocument').mockImplementation(() => {})
+
+      component.onParentSelected([])
+
+      expect(setParentSpy).toHaveBeenCalledWith(3, null)
+    })
+
+    it('should not call the API when the parent is unchanged', () => {
+      initNormally()
+      component.document().parent = 10
+      const setParentSpy = jest.spyOn(documentService, 'setParent')
+
+      component.onParentSelected([10])
+
+      expect(setParentSpy).not.toHaveBeenCalled()
+    })
+
+    it('should re-parent added children and orphan removed children', () => {
+      initNormally()
+      // Simulate the synced picker state: document already has child 5
+      component.document().children = [{ id: 5, title: 'Existing child' }]
+      component.updateComponent(component.document())
+      const setParentSpy = jest
+        .spyOn(documentService, 'setParent')
+        .mockReturnValue(of({ id: 3 } as any))
+      jest.spyOn(component as any, 'loadDocument').mockImplementation(() => {})
+
+      // Add child 7, remove existing child 5
+      component.onChildrenChanged([7])
+
+      expect(setParentSpy).toHaveBeenCalledWith(7, 3)
+      expect(setParentSpy).toHaveBeenCalledWith(5, null)
+    })
+
+    it('should sync stable picker values only when the document changes', () => {
+      initNormally()
+      const doc = component.document()
+      doc.parent = 10
+      doc.children = [
+        { id: 5, title: 'A' },
+        { id: 6, title: 'B' },
+      ]
+      // Values are fields (not getters): they update on updateComponent, and
+      // the SAME array reference is returned on repeated reads (no CD loop).
+      component.updateComponent(doc)
+      const firstParent = component.parentValue
+      const firstChildren = component.childrenValue
+      expect(firstParent).toEqual([10])
+      expect(firstChildren).toEqual([5, 6])
+      // Reading again returns the identical reference (critical: a getter that
+      // returned a new array here is what froze the Related tab).
+      expect(component.parentValue).toBe(firstParent)
+      expect(component.childrenValue).toBe(firstChildren)
+    })
+  })
 })

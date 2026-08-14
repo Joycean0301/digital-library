@@ -312,6 +312,17 @@ export class DocumentService extends AbstractPaperlessService<Document> {
     })
   }
 
+  /**
+   * Surgically sets (or clears, with null) the parent of a document without
+   * touching any other field. Used by the parent/child relationships UI.
+   */
+  setParent(documentId: number, parentId: number | null): Observable<Document> {
+    this.clearCache()
+    return this.http.patch<Document>(this.getResourceUrl(documentId), {
+      parent: parentId,
+    })
+  }
+
   uploadDocument(formData) {
     return this.http.post(
       this.getResourceUrl(null, 'post_document'),
