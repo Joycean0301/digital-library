@@ -34,6 +34,10 @@ class DocumentMetadataOverrides:
     skip_asn_if_exists: bool = False
     version_label: str | None = None
     actor_id: int | None = None
+    # Whether the resulting document should enter the approval queue (pending)
+    # instead of being immediately visible. Decided at the upload entrypoint,
+    # where the requesting user's permissions are known.
+    needs_approval: bool | None = None
 
     def update(self, other: "DocumentMetadataOverrides") -> "DocumentMetadataOverrides":
         """
@@ -59,6 +63,8 @@ class DocumentMetadataOverrides:
             self.skip_asn_if_exists = True
         if other.version_label is not None:
             self.version_label = other.version_label
+        if other.needs_approval is not None:
+            self.needs_approval = other.needs_approval
 
         # merge
         if self.tag_ids is None:

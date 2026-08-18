@@ -897,6 +897,9 @@ class ConsumerPlugin(
         if self.metadata.version_label is not None:
             document.version_label = self.metadata.version_label
 
+        if self.metadata.needs_approval:
+            document.approval_status = Document.ApprovalStatus.PENDING
+
         if self.metadata.owner_id:
             document.owner = User.objects.get(
                 pk=self.metadata.owner_id,

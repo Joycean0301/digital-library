@@ -349,10 +349,55 @@ class Document(SoftDeleteModel, ModelWithOwner):  # type: ignore[django-manager-
         ),
     )
 
+    class ApprovalStatus(models.TextChoices):
+        PENDING = ("pending", _("Pending approval"))
+        APPROVED = ("approved", _("Approved"))
+        REJECTED = ("rejected", _("Rejected"))
+
+    approval_status = models.CharField(
+        _("approval status"),
+        max_length=16,
+        choices=ApprovalStatus.choices,
+        default=ApprovalStatus.APPROVED,
+        db_index=True,
+        help_text=_(
+            "Whether this document is visible in the library or waiting for a "
+            "reviewer. Documents uploaded by users without the "
+            "'bypass_document_approval' or 'approve_document' permission start "
+            "as pending.",
+        ),
+    )
+
+    approval_by = models.ForeignKey(
+        User,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="approved_documents",
+        verbose_name=_("approved/rejected by"),
+    )
+
+    approval_at = models.DateTimeField(
+        _("approval date"),
+        blank=True,
+        null=True,
+    )
+
+    rejection_reason = models.TextField(
+        _("rejection reason"),
+        blank=True,
+        null=True,
+        help_text=_("Reason shown to the uploader when a document is rejected."),
+    )
+
     class Meta:
         ordering = ("-created",)
         verbose_name = _("document")
         verbose_name_plural = _("documents")
+        permissions = [
+            ("approve_document", "Can approve or reject documents"),
+            ("bypass_document_approval", "Uploads bypass the approval queue"),
+        ]
         indexes = [
             models.Index(fields=["owner", "created"]),
         ]

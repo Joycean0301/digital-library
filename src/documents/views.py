@@ -106,6 +106,9 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 from rest_framework.viewsets import ViewSet
 
 from documents import bulk_edit
+from documents.approvals import approval_enabled
+from documents.approvals import document_needs_approval
+from documents.approvals import user_can_approve
 from documents.bulk_download import ArchiveOnlyStrategy
 from documents.bulk_download import OriginalAndArchiveStrategy
 from documents.bulk_download import OriginalsOnlyStrategy
@@ -1099,7 +1102,7 @@ class DocumentViewSet(
         # ObjectFilter.filter(). A blanket .distinct() here forces the
         # database to fully sort and dedupe every visible document before
         # it can apply LIMIT, which is disastrous at scale.
-        return (
+        queryset = (
             Document.objects.filter(root_document__isnull=True)
             .order_by("-created", "-id")
             .annotate(effective_content=Coalesce(latest_version_content, F("content")))
@@ -1125,6 +1128,16 @@ class DocumentViewSet(
             )
         )
 
+        # Hide not-yet-approved (pending/rejected) documents from users who are
+        # not reviewers, except from the uploader who owns them.
+        user = getattr(self.request, "user", None)
+        if approval_enabled() and not user_can_approve(user):
+            queryset = queryset.filter(
+                Q(approval_status=Document.ApprovalStatus.APPROVED) | Q(owner=user),
+            )
+
+        return queryset
+
     def get_serializer(self, *args, **kwargs):
         fields_param = self.request.query_params.get("fields", None)
         fields = fields_param.split(",") if fields_param else None
@@ -1143,6 +1156,74 @@ class DocumentViewSet(
             full_perms,
         )
         return super().get_serializer(*args, **kwargs)
+
+    def _review_documents(self, request, *, approve: bool):
+        from documents.signals.handlers import add_to_index
+
+        if not user_can_approve(request.user):
+            return HttpResponseForbidden(
+                "You do not have permission to approve documents.",
+            )
+        doc_ids = request.data.get("documents")
+        if not isinstance(doc_ids, list) or not doc_ids:
+            return HttpResponseBadRequest("documents must be a non-empty list of ids.")
+
+        reason = ""
+        if not approve:
+            reason = (request.data.get("reason") or "").strip()
+            if not reason:
+                return HttpResponseBadRequest("A rejection reason is required.")
+
+        # Only act on documents actually awaiting review.
+        documents = Document.objects.filter(
+            id__in=doc_ids,
+            approval_status=Document.ApprovalStatus.PENDING,
+        )
+        new_status = (
+            Document.ApprovalStatus.APPROVED
+            if approve
+            else Document.ApprovalStatus.REJECTED
+        )
+        reviewed_ids: list[int] = []
+        for document in documents:
+            document.approval_status = new_status
+            document.approval_by = request.user
+            document.approval_at = timezone.now()
+            document.rejection_reason = None if approve else reason
+            document.save()
+            if approve:
+                # Now visible: (re)index it so it shows up in search.
+                add_to_index(sender=Document, document=document)
+            reviewed_ids.append(document.id)
+
+        return Response({"result": "OK", "reviewed": reviewed_ids})
+
+    @extend_schema(
+        request=inline_serializer(
+            name="BulkApproveRequest",
+            fields={
+                "documents": serializers.ListField(child=serializers.IntegerField())
+            },
+        ),
+        responses={200: OpenApiTypes.OBJECT, 403: OpenApiTypes.STR},
+    )
+    @action(methods=["post"], detail=False, permission_classes=[IsAuthenticated])
+    def bulk_approve(self, request):
+        return self._review_documents(request, approve=True)
+
+    @extend_schema(
+        request=inline_serializer(
+            name="BulkRejectRequest",
+            fields={
+                "documents": serializers.ListField(child=serializers.IntegerField()),
+                "reason": serializers.CharField(),
+            },
+        ),
+        responses={200: OpenApiTypes.OBJECT, 403: OpenApiTypes.STR},
+    )
+    @action(methods=["post"], detail=False, permission_classes=[IsAuthenticated])
+    def bulk_reject(self, request):
+        return self._review_documents(request, approve=False)
 
     @extend_schema(
         operation_id="documents_root",
@@ -3269,6 +3350,7 @@ class PostDocumentView(GenericAPIView[Any]):
             asn=archive_serial_number,
             owner_id=request.user.id,
             custom_fields=custom_fields,
+            needs_approval=document_needs_approval(request.user),
         )
 
         async_task = consume_file.apply_async(
@@ -3740,6 +3822,12 @@ class StatisticsView(GenericAPIView[Any]):
                 Document,
             )
         ).filter(root_document__isnull=True)
+        # Keep pending/rejected documents out of the counts for non-reviewers,
+        # matching what they can actually see in the library.
+        if approval_enabled() and not user_can_approve(user):
+            documents = documents.filter(
+                Q(approval_status=Document.ApprovalStatus.APPROVED) | Q(owner=user),
+            )
         tags = (
             Tag.objects.all()
             if can_view_global_stats

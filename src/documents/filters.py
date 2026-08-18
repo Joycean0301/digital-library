@@ -880,6 +880,7 @@ class DocumentFilterSet(FilterSet):
             "owner": ["isnull"],
             "owner__id": ID_KWARGS,
             "custom_fields": ["icontains"],
+            "approval_status": ["exact"],
         }
 
 

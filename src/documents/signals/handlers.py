@@ -792,7 +792,17 @@ def cleanup_user_deletion(sender, instance: User | Group, **kwargs) -> None:
 
 
 def add_to_index(sender, document, **kwargs) -> None:
+    from documents.approvals import approval_enabled
+    from documents.models import Document
     from documents.search import get_backend
+
+    # Keep pending/rejected documents out of the search index entirely so they
+    # can't surface through global search before a reviewer approves them.
+    if (
+        approval_enabled()
+        and document.approval_status != Document.ApprovalStatus.APPROVED
+    ):
+        return
 
     get_backend().add_or_update(
         document,
