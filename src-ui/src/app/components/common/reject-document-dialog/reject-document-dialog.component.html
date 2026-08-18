@@ -1,0 +1,43 @@
+<div class="modal-header">
+  <h4 class="modal-title" i18n>Từ chối tài liệu</h4>
+  <button
+    type="button"
+    class="btn-close"
+    aria-label="Close"
+    (click)="activeModal.dismiss()"
+  ></button>
+</div>
+<div class="modal-body">
+  <p i18n>
+    Từ chối {{ count }} tài liệu. Nêu lý do để người tải lên biết cần chỉnh sửa
+    gì.
+  </p>
+  <label class="form-label" for="reason" i18n>Lý do từ chối</label>
+  <textarea
+    id="reason"
+    class="form-control"
+    rows="3"
+    [(ngModel)]="reason"
+    placeholder="Ví dụ: nội dung không phù hợp, thiếu thông tin…"
+    i18n-placeholder
+  ></textarea>
+</div>
+<div class="modal-footer">
+  <button
+    type="button"
+    class="btn btn-outline-secondary"
+    (click)="activeModal.dismiss()"
+    i18n
+  >
+    Hủy
+  </button>
+  <button
+    type="button"
+    class="btn btn-danger"
+    (click)="confirm()"
+    [disabled]="!reason.trim()"
+    i18n
+  >
+    Xác nhận từ chối
+  </button>
+</div>

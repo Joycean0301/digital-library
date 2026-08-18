@@ -17,6 +17,7 @@ const permissions = [
   'view_document',
   'change_document',
   'delete_document',
+  'approve_document',
   'change_tag',
   'view_documenttype',
 ]

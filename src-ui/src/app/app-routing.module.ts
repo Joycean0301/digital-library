@@ -4,6 +4,7 @@ import { ConfigComponent } from './components/admin/config/config.component'
 import { LogsComponent } from './components/admin/logs/logs.component'
 import { SettingsComponent } from './components/admin/settings/settings.component'
 import { TasksComponent } from './components/admin/tasks/tasks.component'
+import { ApprovalQueueComponent } from './components/admin/approval-queue/approval-queue.component'
 import { TrashComponent } from './components/admin/trash/trash.component'
 import { UsersAndGroupsComponent } from './components/admin/users-groups/users-groups.component'
 import { AppFrameComponent } from './components/app-frame/app-frame.component'
@@ -192,6 +193,18 @@ export const routes: Routes = [
             type: PermissionType.Document,
           },
           componentName: 'TrashComponent',
+        },
+      },
+      {
+        path: 'approvals',
+        component: ApprovalQueueComponent,
+        canActivate: [PermissionsGuard],
+        data: {
+          requiredPermission: {
+            action: PermissionAction.Approve,
+            type: PermissionType.Document,
+          },
+          componentName: 'ApprovalQueueComponent',
         },
       },
       // redirect old paths

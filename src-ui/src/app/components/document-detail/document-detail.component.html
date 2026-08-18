@@ -113,6 +113,19 @@
 
     <form [formGroup]='documentForm' (ngSubmit)="save()">
 
+      @if (document()?.approval_status === 'pending') {
+        <div class="alert alert-warning py-2 px-3 mb-2 d-flex align-items-center gap-2">
+          <i-bs name="clock-history"></i-bs><span i18n>Tài liệu này đang chờ phê duyệt.</span>
+        </div>
+      } @else if (document()?.approval_status === 'rejected') {
+        <div class="alert alert-danger py-2 px-3 mb-2">
+          <div class="d-flex align-items-center gap-2"><i-bs name="x-circle"></i-bs><span i18n>Tài liệu này đã bị từ chối.</span></div>
+          @if (document()?.rejection_reason) {
+            <div class="small mt-1"><span i18n>Lý do:</span> {{ document().rejection_reason }}</div>
+          }
+        </div>
+      }
+
       <div class="btn-toolbar justify-content-end mb-1 pb-3 gap-2 row-gap-2 border-bottom">
         <div class="btn-group me-auto">
           <button type="button" class="btn btn-sm btn-outline-secondary" i18n-title title="Close" (click)="close()">

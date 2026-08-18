@@ -290,6 +290,13 @@
                 <i-bs class="me-2" name="people"></i-bs><span><ng-container i18n>Users & Groups</ng-container></span>
               </a>
             </li>
+            <li class="nav-item app-link" *pngxIfPermissions="{ action: PermissionAction.Approve, type: PermissionType.Document }">
+              <a class="nav-link" routerLink="approvals" routerLinkActive="active" (click)="closeMenu()"
+                ngbPopover="Hàng chờ duyệt" i18n-ngbPopover [disablePopover]="!slimSidebarEnabled" placement="end"
+                container="body" triggers="mouseenter:mouseleave" popoverClass="popover-slim">
+                <i-bs class="me-2" name="check-circle"></i-bs><span><ng-container i18n>Hàng chờ duyệt</ng-container></span>
+              </a>
+            </li>
             <li class="nav-item app-link"
               *pngxIfPermissions="{ action: PermissionAction.View, type: PermissionType.PaperlessTask }"
               tourAnchor="tour.file-tasks">
