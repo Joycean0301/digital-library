@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.pie-card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.pie-layout {
+  align-items: center;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(9rem, 11rem) minmax(0, 1fr);
+}
+
+.pie-chart {
+  height: auto;
+  margin-inline: auto;
+  max-width: 11rem;
+  overflow: visible;
+  width: 100%;
+}
+
+.pie-track,
+.pie-segment {
+  fill: none;
+  stroke-width: 18;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.pie-track {
+  stroke: var(--bs-tertiary-bg);
+}
+
+.pie-segment {
+  transition:
+    opacity 0.15s ease,
+    stroke-width 0.15s ease;
+}
+
+.pie-segment-interactive {
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 0.78;
+    outline: none;
+    stroke-width: 21;
+  }
+}
+
+.pie-center-value,
+.pie-center-label {
+  fill: currentColor;
+  pointer-events: none;
+}
+
+.pie-center-value {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pie-center-label {
+  fill: var(--bs-secondary-color);
+  font-size: 0.55rem;
+}
+
+.pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.pie-legend-item {
+  align-items: center;
+  color: inherit;
+  display: grid;
+  font-size: 0.8rem;
+  gap: 0.45rem;
+  grid-template-columns: 0.65rem minmax(0, 1fr) auto auto;
+  min-height: 1.7rem;
+  padding: 0.15rem 0;
+  text-align: start;
+  width: 100%;
+}
+
+.pie-legend-button {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: var(--bs-border-radius-sm);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--bs-tertiary-bg);
+    outline: none;
+  }
+}
+
+.pie-swatch {
+  border: 1px solid rgb(0 0 0 / 15%);
+  border-radius: 50%;
+  height: 0.65rem;
+  width: 0.65rem;
+}
+
+.pie-percentage {
+  color: var(--bs-secondary-color);
+  min-width: 2.5rem;
+  text-align: end;
+}
+
+@media (max-width: 399.98px) {
+  .pie-layout {
+    grid-template-columns: 1fr;
+  }
+}

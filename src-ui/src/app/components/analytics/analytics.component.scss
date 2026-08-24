@@ -1,0 +1,133 @@
+:host {
+  display: block;
+}
+
+.summary-card {
+  appearance: none;
+  background: var(--bs-body-bg);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  color: inherit;
+  min-height: 8.5rem;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--bs-primary);
+    transform: translateY(-2px);
+  }
+}
+
+.summary-card-placeholder {
+  min-height: 8.5rem;
+}
+
+.chart-placeholder {
+  min-height: 18rem;
+}
+
+.pie-chart-placeholder {
+  min-height: 22rem;
+}
+
+.pie-placeholder {
+  height: 9rem;
+  min-width: 9rem;
+}
+
+.timeline-scroll {
+  overflow-x: auto;
+}
+
+.timeline-chart {
+  align-items: stretch;
+  display: flex;
+  gap: 0.25rem;
+  height: 16rem;
+  padding-top: 1.5rem;
+}
+
+.timeline-column {
+  align-items: center;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  display: grid;
+  flex: 1 0 1.75rem;
+  grid-template-rows: 1.25rem 1fr 2.25rem;
+  min-width: 1.75rem;
+  padding: 0;
+
+  &:hover .timeline-bar,
+  &:focus-visible .timeline-bar {
+    opacity: 0.75;
+  }
+}
+
+.timeline-value {
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.timeline-bar {
+  align-self: end;
+  border-radius: 0.2rem 0.2rem 0 0;
+  justify-self: stretch;
+  min-height: 1px;
+  transition:
+    height 0.2s ease,
+    opacity 0.15s ease;
+}
+
+.timeline-label {
+  align-self: start;
+  color: var(--bs-secondary-color);
+  font-size: 0.65rem;
+  line-height: 1.1;
+  margin-top: 0.4rem;
+  max-width: 3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.breakdown-item {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  text-align: start;
+  width: 100%;
+
+  .progress {
+    height: 0.45rem;
+  }
+
+  &:hover .progress-bar,
+  &:focus-visible .progress-bar {
+    opacity: 0.75;
+  }
+}
+
+.empty-state {
+  border-style: dashed;
+}
+
+@media (max-width: 575.98px) {
+  .display-6 {
+    font-size: 1.75rem;
+  }
+
+  .summary-card {
+    min-height: 7.5rem;
+  }
+}
