@@ -266,6 +266,19 @@ export class PermissionsSelectComponent
       return action === PermissionAction.View
     }
 
+    // Document approval bypass is its own single-action pseudo-type
+    if (type === PermissionType.DocumentApproval) {
+      return action === PermissionAction.Bypass
+    }
+
+    // "Approve" only applies to documents; "Bypass" only to the pseudo-type
+    if (action === PermissionAction.Approve) {
+      return type === PermissionType.Document
+    }
+    if (action === PermissionAction.Bypass) {
+      return false
+    }
+
     return true
   }
 

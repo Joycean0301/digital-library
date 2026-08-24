@@ -1388,6 +1388,14 @@ class DocumentSerializer(
             "parent",
             "children",
             "related",
+            "approval_status",
+            "rejection_reason",
+            "approval_at",
+        )
+        read_only_fields = (
+            "approval_status",
+            "rejection_reason",
+            "approval_at",
         )
         list_serializer_class = OwnedObjectListSerializer
 

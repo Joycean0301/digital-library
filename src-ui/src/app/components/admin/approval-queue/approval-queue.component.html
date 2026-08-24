@@ -1,0 +1,133 @@
+<pngx-page-header
+  title="Hàng chờ duyệt"
+  i18n-title
+  info="Tài liệu do người dùng tải lên đang chờ phê duyệt."
+  i18n-info
+>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-success"
+    (click)="approve(selectedIds)"
+    [disabled]="selected().size === 0"
+  >
+    <i-bs name="check-circle" class="me-1"></i-bs
+    ><ng-container i18n>Duyệt đã chọn</ng-container>
+  </button>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-danger"
+    (click)="reject(selectedIds)"
+    [disabled]="selected().size === 0"
+  >
+    <i-bs name="x-circle" class="me-1"></i-bs
+    ><ng-container i18n>Từ chối đã chọn</ng-container>
+  </button>
+</pngx-page-header>
+
+<div class="row mb-3">
+  <ngb-pagination
+    class="col-auto"
+    [pageSize]="25"
+    [collectionSize]="total()"
+    [page]="page()"
+    [maxSize]="5"
+    (pageChange)="page.set($event); reload()"
+    size="sm"
+  ></ngb-pagination>
+</div>
+
+<div class="card border table-responsive mb-3">
+  <table class="table table-striped align-middle mb-0">
+    <thead>
+      <tr>
+        <th scope="col" style="width: 36px">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            [ngModel]="
+              documents().length > 0 && selected().size === documents().length
+            "
+            (ngModelChange)="toggleAll($event)"
+            [disabled]="documents().length === 0"
+          />
+        </th>
+        <th scope="col" class="fw-normal" i18n>Tài liệu</th>
+        <th scope="col" class="fw-normal d-none d-sm-table-cell" i18n>
+          Người tải lên
+        </th>
+        <th scope="col" class="fw-normal d-none d-md-table-cell" i18n>
+          Tải lên
+        </th>
+        <th scope="col" class="fw-normal text-end" i18n>Hành động</th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        <tr>
+          <td colspan="5">
+            <div
+              class="spinner-border spinner-border-sm me-2"
+              role="status"
+            ></div>
+            <ng-container i18n>Đang tải...</ng-container>
+          </td>
+        </tr>
+      } @else if (documents().length === 0) {
+        <tr>
+          <td colspan="5" class="text-muted fst-italic" i18n>
+            Không có tài liệu nào đang chờ duyệt.
+          </td>
+        </tr>
+      }
+      @for (document of documents(); track document.id) {
+        <tr [class.table-active]="isSelected(document)">
+          <td>
+            <input
+              type="checkbox"
+              class="form-check-input"
+              [checked]="isSelected(document)"
+              (click)="toggle(document)"
+            />
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-semibold">{{
+                document.title || '#' + document.id
+              }}</span>
+              <pngx-preview-popup
+                [document]="document"
+                linkClasses="btn btn-sm btn-link p-0"
+              >
+                <i-bs name="eye"></i-bs>
+              </pngx-preview-popup>
+            </div>
+          </td>
+          <td class="d-none d-sm-table-cell">{{ ownerName(document) }}</td>
+          <td class="d-none d-md-table-cell text-muted">
+            {{ document.added | date: 'short' }}
+          </td>
+          <td class="text-end">
+            <div class="btn-group">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-success"
+                (click)="approve([document.id])"
+              >
+                <i-bs name="check-circle" class="me-1"></i-bs
+                ><ng-container i18n>Duyệt</ng-container>
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                (click)="reject([document.id])"
+              >
+                <i-bs name="x-circle" class="me-1"></i-bs
+                ><ng-container i18n>Từ chối</ng-container>
+              </button>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

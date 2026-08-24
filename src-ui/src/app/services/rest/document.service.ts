@@ -331,6 +331,31 @@ export class DocumentService extends AbstractPaperlessService<Document> {
     )
   }
 
+  /** Lists documents awaiting review (reviewers only). */
+  getApprovalQueue(
+    page: number = 1,
+    pageSize: number = 25
+  ): Observable<Results<Document>> {
+    return this.list(page, pageSize, 'added', true, {
+      approval_status: 'pending',
+    })
+  }
+
+  bulkApprove(documentIds: number[]): Observable<any> {
+    this.clearCache()
+    return this.http.post(this.getResourceUrl(null, 'bulk_approve'), {
+      documents: documentIds,
+    })
+  }
+
+  bulkReject(documentIds: number[], reason: string): Observable<any> {
+    this.clearCache()
+    return this.http.post(this.getResourceUrl(null, 'bulk_reject'), {
+      documents: documentIds,
+      reason,
+    })
+  }
+
   getMetadata(
     id: number,
     versionID: number = null

@@ -7,6 +7,8 @@ export enum PermissionAction {
   View = 'view',
   Change = 'change',
   Delete = 'delete',
+  Approve = 'approve',
+  Bypass = 'bypass',
 }
 
 export enum PermissionType {
@@ -27,6 +29,7 @@ export enum PermissionType {
   Group = '%s_group',
   ShareLink = '%s_sharelink',
   CustomField = '%s_customfield',
+  DocumentApproval = '%s_document_approval',
   Workflow = '%s_workflow',
   ProcessedMail = '%s_processedmail',
   GlobalStatistics = '%s_global_statistics',

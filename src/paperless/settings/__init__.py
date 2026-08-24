@@ -839,6 +839,14 @@ CONSUMER_ENABLE_BARCODES: Final[bool] = get_bool_from_env(
     "PAPERLESS_CONSUMER_ENABLE_BARCODES",
 )
 
+# When enabled, documents uploaded by users without the
+# 'bypass_document_approval' or 'approve_document' permission are held in a
+# pending-approval queue instead of appearing in the library immediately.
+ENABLE_DOCUMENT_APPROVAL: Final[bool] = get_bool_from_env(
+    "PAPERLESS_ENABLE_DOCUMENT_APPROVAL",
+    "no",
+)
+
 CONSUMER_BARCODE_TIFF_SUPPORT: Final[bool] = get_bool_from_env(
     "PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT",
 )
