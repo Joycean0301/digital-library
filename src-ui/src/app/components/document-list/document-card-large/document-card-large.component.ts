@@ -30,6 +30,7 @@ import { StoragePathNamePipe } from 'src/app/pipes/storage-path-name.pipe'
 import { UsernamePipe } from 'src/app/pipes/username.pipe'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { SettingsService } from 'src/app/services/settings.service'
+import { ApprovalBadgeComponent } from '../../common/approval-badge/approval-badge.component'
 import { CustomFieldDisplayComponent } from '../../common/custom-field-display/custom-field-display.component'
 import { PreviewPopupComponent } from '../../common/preview-popup/preview-popup.component'
 import { TagComponent } from '../../common/tag/tag.component'
@@ -40,6 +41,7 @@ import { LoadingComponentWithPermissions } from '../../loading-component/loading
   templateUrl: './document-card-large.component.html',
   styleUrls: ['./document-card-large.component.scss'],
   imports: [
+    ApprovalBadgeComponent,
     DocumentTitlePipe,
     IsNumberPipe,
     PreviewPopupComponent,

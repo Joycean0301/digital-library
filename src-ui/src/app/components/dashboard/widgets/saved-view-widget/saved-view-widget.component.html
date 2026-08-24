@@ -66,6 +66,7 @@
                     }
                     @case (DisplayField.TITLE) {
                       <a routerLink="/documents/{{doc.id}}" title="Open document" i18n-title class="btn-link text-dark text-decoration-none py-2 py-md-3">{{doc.title | documentTitle}}</a>
+                      <pngx-approval-badge class="ms-1" [status]="doc.approval_status"></pngx-approval-badge>
                     }
                     @case (DisplayField.CORRESPONDENT) {
                       @if (doc.correspondent) {

@@ -11,6 +11,19 @@ const VIEW_ONLY_PERMISSION_TYPES = new Set<PermissionType>([
   PermissionType.SystemMonitoring,
 ])
 
+// Approval-workflow pseudo-types support a single action, so they don't follow
+// the standard CRUD grant pattern this exhaustive sweep assumes.
+const SINGLE_ACTION_PERMISSION_TYPES = new Set<PermissionType>([
+  PermissionType.DocumentApprove,
+  PermissionType.DocumentApproval,
+])
+
+// Approve/Bypass are only ever granted through the pseudo-types above.
+const SINGLE_ACTIONS = new Set<PermissionAction>([
+  PermissionAction.Approve,
+  PermissionAction.Bypass,
+])
+
 describe('PermissionsService', () => {
   let permissionsService: PermissionsService
 
@@ -292,7 +305,10 @@ describe('PermissionsService', () => {
     )
 
     Object.values(PermissionType).forEach((type) => {
+      if (SINGLE_ACTION_PERMISSION_TYPES.has(type)) return
       Object.values(PermissionAction).forEach((action) => {
+        // Approve/Bypass are special actions granted only via their pseudo-types.
+        if (SINGLE_ACTIONS.has(action)) return
         expect(permissionsService.currentUserCan(action, type)).toBe(
           !VIEW_ONLY_PERMISSION_TYPES.has(type) ||
             action === PermissionAction.View

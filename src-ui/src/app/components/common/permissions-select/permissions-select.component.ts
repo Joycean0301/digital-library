@@ -1,4 +1,3 @@
-import { KeyValue, KeyValuePipe } from '@angular/common'
 import { Component, forwardRef, inject, Input, OnInit } from '@angular/core'
 import {
   AbstractControl,
@@ -32,7 +31,6 @@ import { ComponentWithPermissions } from '../../with-permissions/with-permission
   templateUrl: './permissions-select.component.html',
   styleUrls: ['./permissions-select.component.scss'],
   imports: [
-    KeyValuePipe,
     NgxBootstrapIconsModule,
     NgbPopoverModule,
     FormsModule,
@@ -58,12 +56,24 @@ export class PermissionsSelectComponent
 
   typesWithAllActions: Set<string> = new Set()
 
-  private readonly actionOrder = [
-    PermissionAction.Add,
-    PermissionAction.Change,
-    PermissionAction.Delete,
-    PermissionAction.View,
+  // The grid renders one checkbox column per standard action. Approve/Bypass are
+  // deliberately excluded here: their pseudo-types show only the "All" toggle.
+  public readonly standardActions: { key: string; value: PermissionAction }[] = [
+    { key: 'Add', value: PermissionAction.Add },
+    { key: 'Change', value: PermissionAction.Change },
+    { key: 'Delete', value: PermissionAction.Delete },
+    { key: 'View', value: PermissionAction.View },
   ]
+
+  // Friendly labels for the single-action pseudo-types.
+  private readonly typeLabels: { [key: string]: string } = {
+    DocumentApprove: $localize`Approval`,
+    DocumentApproval: $localize`Bypass approval`,
+  }
+
+  public getTypeLabel(typeKey: string): string {
+    return this.typeLabels[typeKey] ?? typeKey
+  }
 
   _inheritedPermissions: string[] = []
 
@@ -266,16 +276,20 @@ export class PermissionsSelectComponent
       return action === PermissionAction.View
     }
 
-    // Document approval bypass is its own single-action pseudo-type
+    // Approval workflow permissions are single-action pseudo-types: each row
+    // supports exactly one action, so it renders as a lone "All" toggle.
+    if (type === PermissionType.DocumentApprove) {
+      return action === PermissionAction.Approve
+    }
     if (type === PermissionType.DocumentApproval) {
       return action === PermissionAction.Bypass
     }
 
-    // "Approve" only applies to documents; "Bypass" only to the pseudo-type
-    if (action === PermissionAction.Approve) {
-      return type === PermissionType.Document
-    }
-    if (action === PermissionAction.Bypass) {
+    // Approve/Bypass exist only on the pseudo-types above, never on Document.
+    if (
+      action === PermissionAction.Approve ||
+      action === PermissionAction.Bypass
+    ) {
       return false
     }
 
@@ -292,10 +306,4 @@ export class PermissionsSelectComponent
       )
       .every((action) => !!this.form.get(typeKey)?.get(action)?.value)
   }
-
-  public sortActions = (
-    a: KeyValue<string, PermissionAction>,
-    b: KeyValue<string, PermissionAction>
-  ): number =>
-    this.actionOrder.indexOf(a.value) - this.actionOrder.indexOf(b.value)
 }

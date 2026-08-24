@@ -126,6 +126,25 @@ class TestApprovalVisibilityApi(DirectoriesMixin, APITestCase):
         ids = {d["id"] for d in resp.data["results"]}
         self.assertIn(p1.id, ids)
 
+    def test_non_superuser_reviewer_sees_others_pending(self):
+        # A reviewer with approve_document (but not superuser, and not the
+        # owner) must still see documents awaiting review, otherwise the
+        # approval queue is empty for real reviewer accounts.
+        reviewer = User.objects.create_user(username="reviewer")
+        _add_perm(reviewer, "approve_document")
+        _add_perm(reviewer, "view_document")
+        reviewer = User.objects.get(pk=reviewer.pk)
+        others_pending = self._doc(
+            "others-pending",
+            status_=Document.ApprovalStatus.PENDING,
+            owner=self.uploader,
+        )
+
+        self.client.force_authenticate(reviewer)
+        resp = self.client.get("/api/documents/?approval_status=pending")
+        ids = {d["id"] for d in resp.data["results"]}
+        self.assertIn(others_pending.id, ids)
+
     def test_serializer_exposes_status(self):
         doc = self._doc(
             "d",
