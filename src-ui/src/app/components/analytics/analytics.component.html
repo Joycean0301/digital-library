@@ -1,0 +1,431 @@
+<pngx-page-header
+  title="Analytics"
+  i18n-title
+  subTitle="Explore trends and distributions across your documents"
+  i18n-subTitle
+  [loading]="loading()"
+></pngx-page-header>
+
+<section class="card shadow-sm mb-4" aria-labelledby="analytics-filters-title">
+  <div
+    class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2"
+  >
+    <h5 class="card-title mb-0" id="analytics-filters-title" i18n>Filters</h5>
+    <div
+      class="btn-group btn-group-sm flex-wrap"
+      role="group"
+      aria-label="Date range presets"
+      i18n-aria-label
+    >
+      @for (preset of presets; track preset.days) {
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="applyPreset(preset.days)"
+        >
+          {{ preset.label }}
+        </button>
+      }
+    </div>
+  </div>
+  <div class="card-body pb-2">
+    <div class="row g-3">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <label class="form-label" for="analytics-start-date" i18n
+          >Added from</label
+        >
+        <input
+          class="form-control"
+          id="analytics-start-date"
+          type="date"
+          [(ngModel)]="draftFilters.start"
+        />
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <label class="form-label" for="analytics-end-date" i18n>Added to</label>
+        <input
+          class="form-control"
+          id="analytics-end-date"
+          type="date"
+          [(ngModel)]="draftFilters.end"
+        />
+      </div>
+      <div class="col-12 col-md-6 col-xl-3">
+        <pngx-input-select
+          title="Document types"
+          i18n-title
+          placeholder="All document types"
+          i18n-placeholder
+          [items]="documentTypes"
+          [multiple]="true"
+          [allowNull]="true"
+          [(ngModel)]="draftFilters.documentTypeIds"
+        ></pngx-input-select>
+      </div>
+      <div class="col-12 col-md-6 col-xl-3">
+        <pngx-input-select
+          title="Correspondents"
+          i18n-title
+          placeholder="All correspondents"
+          i18n-placeholder
+          [items]="correspondents"
+          [multiple]="true"
+          [allowNull]="true"
+          [(ngModel)]="draftFilters.correspondentIds"
+        ></pngx-input-select>
+      </div>
+      <div class="col-12 col-md-6 col-xl-3">
+        <pngx-input-select
+          title="Tags"
+          i18n-title
+          placeholder="All tags"
+          i18n-placeholder
+          [items]="tags"
+          [multiple]="true"
+          [allowNull]="true"
+          [(ngModel)]="draftFilters.tagIds"
+        ></pngx-input-select>
+      </div>
+      <div class="col-12 col-md-6 col-xl-3">
+        <pngx-input-select
+          title="Storage paths"
+          i18n-title
+          placeholder="All storage paths"
+          i18n-placeholder
+          [items]="storagePaths"
+          [multiple]="true"
+          [allowNull]="true"
+          [(ngModel)]="draftFilters.storagePathIds"
+        ></pngx-input-select>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mb-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="resetFilters()"
+        i18n
+      >
+        Reset
+      </button>
+      <button type="button" class="btn btn-primary" (click)="applyFilters()">
+        <i-bs name="funnel" class="me-1"></i-bs
+        ><ng-container i18n>Apply filters</ng-container>
+      </button>
+    </div>
+  </div>
+</section>
+
+@if (error()) {
+  <div class="alert alert-danger d-flex align-items-center" role="alert">
+    <i-bs name="exclamation-triangle" class="me-2"></i-bs>
+    <span>{{ error() }}</span>
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-danger ms-auto"
+      (click)="reload()"
+      i18n
+    >
+      Try again
+    </button>
+  </div>
+}
+
+@if (loading() && !data()) {
+  <div
+    class="row g-3 placeholder-glow"
+    aria-label="Loading analytics"
+    i18n-aria-label
+  >
+    @for (item of [1, 2, 3, 4]; track item) {
+      <div class="col-6 col-lg-3">
+        <div class="card shadow-sm summary-card-placeholder">
+          <div class="card-body">
+            <span class="placeholder col-8"></span
+            ><span class="placeholder col-5 d-block mt-3"></span>
+          </div>
+        </div>
+      </div>
+    }
+    @for (item of [1, 2, 3]; track item) {
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm pie-chart-placeholder">
+          <div class="card-header">
+            <span class="placeholder col-6"></span>
+          </div>
+          <div class="card-body d-flex align-items-center gap-4">
+            <span class="placeholder rounded-circle pie-placeholder"></span>
+            <span class="placeholder col-5"></span>
+          </div>
+        </div>
+      </div>
+    }
+    <div class="col-12">
+      <div class="card shadow-sm chart-placeholder"></div>
+    </div>
+  </div>
+} @else if (data()) {
+  <section class="row g-3 mb-4" aria-label="Document summary" i18n-aria-label>
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="card shadow-sm summary-card w-100 text-start"
+        (click)="openDocuments()"
+      >
+        <span class="card-body d-block">
+          <span class="text-muted small d-block" i18n>Total documents</span>
+          <span class="display-6 fw-semibold">{{
+            data().summary.documents_total | number
+          }}</span>
+        </span>
+      </button>
+    </div>
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="card shadow-sm summary-card w-100 text-start"
+        (click)="openInbox()"
+      >
+        <span class="card-body d-block">
+          <span class="text-muted small d-block" i18n>Documents in inbox</span>
+          <span class="display-6 fw-semibold">{{
+            data().summary.documents_inbox | number
+          }}</span>
+        </span>
+      </button>
+    </div>
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="card shadow-sm summary-card w-100 text-start"
+        (click)="openDocuments()"
+      >
+        <span class="card-body d-block">
+          <span class="text-muted small d-block" i18n>Document types used</span>
+          <span class="display-6 fw-semibold">{{
+            data().summary.document_type_count | number
+          }}</span>
+        </span>
+      </button>
+    </div>
+    <div class="col-6 col-lg-3">
+      <button
+        type="button"
+        class="card shadow-sm summary-card w-100 text-start"
+        (click)="openDocuments()"
+      >
+        <span class="card-body d-block">
+          <span class="text-muted small d-block" i18n
+            >Correspondents represented</span
+          >
+          <span class="display-6 fw-semibold">{{
+            data().summary.correspondent_count | number
+          }}</span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  @if (data().summary.documents_total === 0) {
+    <div class="card shadow-sm empty-state text-center mb-4">
+      <div class="card-body py-5">
+        <i-bs
+          name="bar-chart"
+          width="2.5rem"
+          height="2.5rem"
+          class="text-muted"
+        ></i-bs>
+        <h5 class="mt-3" i18n>No documents match these filters</h5>
+        <p class="text-muted mb-3" i18n>
+          Try a wider date range or remove one of the attribute filters.
+        </p>
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          (click)="resetFilters()"
+          i18n
+        >
+          Reset filters
+        </button>
+      </div>
+    </div>
+  } @else {
+    <section
+      class="row g-4 mb-4 analytics-pie-charts"
+      aria-label="Document distributions"
+      i18n-aria-label
+    >
+      <div class="col-12 col-lg-4">
+        <pngx-analytics-pie-chart
+          [title]="documentTypesPieTitle"
+          [slices]="documentTypeSlices"
+          [centerValue]="data().distributions.document_types.category_count"
+          [centerLabel]="typesCenterLabel"
+          (sliceSelected)="openDocumentTypeSlice($event)"
+        ></pngx-analytics-pie-chart>
+      </div>
+      <div class="col-12 col-lg-4">
+        <pngx-analytics-pie-chart
+          [title]="tagsPieTitle"
+          [slices]="tagSlices"
+          [centerValue]="data().distributions.tags.category_count"
+          [centerLabel]="tagsCenterLabel"
+          [note]="tagDistributionNote"
+          (sliceSelected)="openTagSlice($event)"
+        ></pngx-analytics-pie-chart>
+      </div>
+      <div class="col-12 col-lg-4">
+        <pngx-analytics-pie-chart
+          [title]="correspondentsPieTitle"
+          [slices]="correspondentSlices"
+          [centerValue]="data().distributions.correspondents.category_count"
+          [centerLabel]="correspondentsCenterLabel"
+          (sliceSelected)="openCorrespondentSlice($event)"
+        ></pngx-analytics-pie-chart>
+      </div>
+    </section>
+
+    <section
+      class="card shadow-sm mb-4"
+      aria-labelledby="analytics-timeline-title"
+    >
+      <div class="card-header">
+        <h5 class="card-title mb-0" id="analytics-timeline-title" i18n>
+          Documents added over time
+        </h5>
+      </div>
+      <div class="card-body timeline-scroll">
+        <div class="timeline-chart" [style.min-width.px]="timelineMinimumWidth">
+          @for (item of data().timeline; track item.date) {
+            <button
+              type="button"
+              class="timeline-column"
+              (click)="openTimelineBucket(item)"
+              [attr.aria-label]="formatTimelineDate(item) + ': ' + item.count"
+              [title]="formatTimelineDate(item) + ': ' + item.count"
+            >
+              <span class="timeline-value">{{ item.count }}</span>
+              <span
+                class="timeline-bar bg-primary"
+                [style.height.%]="timelineHeight(item)"
+              ></span>
+              <span class="timeline-label">{{ formatTimelineDate(item) }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="row g-4 mb-4"
+      aria-label="Top document distributions"
+      i18n-aria-label
+    >
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header">
+            <h5 class="card-title mb-0" i18n>Top document types</h5>
+          </div>
+          <div class="card-body breakdown-list">
+            @for (item of data().breakdowns.document_types; track item.id) {
+              <button
+                type="button"
+                class="breakdown-item"
+                (click)="openDocumentType(item)"
+                [attr.aria-label]="item.name + ': ' + item.count"
+              >
+                <span class="d-flex justify-content-between gap-2"
+                  ><span class="text-truncate">{{ item.name }}</span
+                  ><strong>{{ item.count | number }}</strong></span
+                >
+                <span class="progress mt-2"
+                  ><span
+                    class="progress-bar"
+                    [style.width.%]="
+                      breakdownWidth(item, data().breakdowns.document_types)
+                    "
+                  ></span
+                ></span>
+              </button>
+            } @empty {
+              <p class="text-muted mb-0" i18n>
+                No document types in this period.
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header">
+            <h5 class="card-title mb-0" i18n>Top correspondents</h5>
+          </div>
+          <div class="card-body breakdown-list">
+            @for (item of data().breakdowns.correspondents; track item.id) {
+              <button
+                type="button"
+                class="breakdown-item"
+                (click)="openCorrespondent(item)"
+                [attr.aria-label]="item.name + ': ' + item.count"
+              >
+                <span class="d-flex justify-content-between gap-2"
+                  ><span class="text-truncate">{{ item.name }}</span
+                  ><strong>{{ item.count | number }}</strong></span
+                >
+                <span class="progress mt-2"
+                  ><span
+                    class="progress-bar"
+                    [style.width.%]="
+                      breakdownWidth(item, data().breakdowns.correspondents)
+                    "
+                  ></span
+                ></span>
+              </button>
+            } @empty {
+              <p class="text-muted mb-0" i18n>
+                No correspondents in this period.
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-header">
+            <h5 class="card-title mb-0" i18n>Top file formats</h5>
+          </div>
+          <div class="card-body breakdown-list">
+            @for (
+              item of data().breakdowns.file_formats;
+              track item.mime_type
+            ) {
+              <button
+                type="button"
+                class="breakdown-item"
+                (click)="openFileType(item)"
+                [attr.aria-label]="formatFileType(item) + ': ' + item.count"
+              >
+                <span class="d-flex justify-content-between gap-2"
+                  ><span class="text-truncate">{{ formatFileType(item) }}</span
+                  ><strong>{{ item.count | number }}</strong></span
+                >
+                <span class="progress mt-2"
+                  ><span
+                    class="progress-bar"
+                    [style.width.%]="
+                      breakdownWidth(item, data().breakdowns.file_formats)
+                    "
+                  ></span
+                ></span>
+              </button>
+            } @empty {
+              <p class="text-muted mb-0" i18n>
+                No file formats in this period.
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+}

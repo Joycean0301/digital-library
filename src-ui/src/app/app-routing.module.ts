@@ -6,6 +6,7 @@ import { SettingsComponent } from './components/admin/settings/settings.componen
 import { TasksComponent } from './components/admin/tasks/tasks.component'
 import { TrashComponent } from './components/admin/trash/trash.component'
 import { UsersAndGroupsComponent } from './components/admin/users-groups/users-groups.component'
+import { AnalyticsComponent } from './components/analytics/analytics.component'
 import { AppFrameComponent } from './components/app-frame/app-frame.component'
 import { DashboardComponent } from './components/dashboard/dashboard.component'
 import { DocumentAsnComponent } from './components/document-asn/document-asn.component'
@@ -50,6 +51,18 @@ export const routes: Routes = [
             type: PermissionType.Document,
           },
           componentName: 'DocumentListComponent',
+        },
+      },
+      {
+        path: 'analytics',
+        component: AnalyticsComponent,
+        canActivate: [PermissionsGuard],
+        data: {
+          requiredPermission: {
+            action: PermissionAction.View,
+            type: PermissionType.Document,
+          },
+          componentName: 'AnalyticsComponent',
         },
       },
       {

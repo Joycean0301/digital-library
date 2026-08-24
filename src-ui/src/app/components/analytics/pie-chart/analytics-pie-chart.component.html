@@ -1,0 +1,97 @@
+<div class="card shadow-sm h-100">
+  <div class="card-header">
+    <h5 class="card-title mb-0">{{ title() }}</h5>
+  </div>
+  <div class="card-body pie-card-body">
+    <div class="pie-layout">
+      <svg
+        class="pie-chart"
+        viewBox="0 0 120 120"
+        role="img"
+        [attr.aria-label]="title()"
+      >
+        <title>{{ title() }}</title>
+        <circle
+          class="pie-track"
+          cx="60"
+          cy="60"
+          r="42"
+          pathLength="100"
+        ></circle>
+        @for (slice of renderedSlices; track slice.key) {
+          <circle
+            class="pie-segment"
+            [class.pie-segment-interactive]="slice.kind !== 'other'"
+            cx="60"
+            cy="60"
+            r="42"
+            pathLength="100"
+            [attr.stroke]="slice.color"
+            [attr.stroke-dasharray]="
+              slice.percentage + ' ' + (100 - slice.percentage)
+            "
+            [attr.stroke-dashoffset]="-slice.offset"
+            [attr.role]="slice.kind !== 'other' ? 'button' : 'img'"
+            [attr.tabindex]="slice.kind !== 'other' ? 0 : null"
+            [attr.aria-label]="slice.ariaLabel"
+            (click)="selectSlice(slice)"
+            (keydown)="onSegmentKeydown($event, slice)"
+          >
+            <title>{{ slice.ariaLabel }}</title>
+          </circle>
+        }
+        <text class="pie-center-value" x="60" y="57" text-anchor="middle">
+          {{ centerValue() | number }}
+        </text>
+        <text class="pie-center-label" x="60" y="70" text-anchor="middle">
+          {{ centerLabel() }}
+        </text>
+      </svg>
+
+      <div class="pie-legend">
+        @for (slice of renderedSlices; track slice.key) {
+          @if (slice.kind !== 'other') {
+            <button
+              type="button"
+              class="pie-legend-item pie-legend-button"
+              [attr.aria-label]="slice.ariaLabel"
+              [title]="slice.ariaLabel"
+              (click)="selectSlice(slice)"
+            >
+              <span
+                class="pie-swatch"
+                aria-hidden="true"
+                [style.background-color]="slice.color"
+              ></span>
+              <span class="pie-legend-name text-truncate">{{
+                slice.name
+              }}</span>
+              <strong>{{ slice.count | number }}</strong>
+              <span class="pie-percentage">{{ slice.percentageLabel }}</span>
+            </button>
+          } @else {
+            <div
+              class="pie-legend-item"
+              [attr.aria-label]="slice.ariaLabel"
+              [title]="slice.ariaLabel"
+            >
+              <span
+                class="pie-swatch"
+                aria-hidden="true"
+                [style.background-color]="slice.color"
+              ></span>
+              <span class="pie-legend-name text-truncate">{{
+                slice.name
+              }}</span>
+              <strong>{{ slice.count | number }}</strong>
+              <span class="pie-percentage">{{ slice.percentageLabel }}</span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+    @if (note()) {
+      <p class="small text-muted mt-3 mb-0">{{ note() }}</p>
+    }
+  </div>
+</div>

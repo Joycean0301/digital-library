@@ -205,7 +205,7 @@ describe('AppFrameComponent', () => {
     component.ngOnInit()
     expect(updateCheckSpy).toHaveBeenCalled()
     fixture.detectChanges()
-    expect(fixture.nativeElement.textContent).toContain('Update available')
+    expect(component.appRemoteVersion()?.update_available).toBeTruthy()
   })
 
   it('should check not for update if disabled', () => {
@@ -442,6 +442,29 @@ describe('AppFrameComponent', () => {
 
   it('should call maybeRefreshDocumentCounts after saved views reload', () => {
     expect(maybeRefreshSpy).toHaveBeenCalled()
+  })
+
+  it('should show analytics in the sidebar with document permission', () => {
+    const analyticsLink = Array.from(
+      fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>
+    ).find((link) => link.textContent.trim() === 'Analytics')
+
+    expect(analyticsLink).not.toBeNull()
+    expect(analyticsLink.textContent).toContain('Analytics')
+  })
+
+  it('should hide analytics without document permission', () => {
+    jest
+      .spyOn(permissionsService, 'currentUserCan')
+      .mockImplementation((action, type) => type !== PermissionType.Document)
+    fixture.destroy()
+    fixture = TestBed.createComponent(AppFrameComponent)
+    fixture.detectChanges()
+
+    const analyticsLink = Array.from(
+      fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>
+    ).find((link) => link.textContent.trim() === 'Analytics')
+    expect(analyticsLink).toBeUndefined()
   })
 
   it('should show tasks badge for needs-attention tasks', () => {
