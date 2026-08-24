@@ -15,6 +15,7 @@ from drf_spectacular.views import SpectacularAPIView
 from drf_spectacular.views import SpectacularSwaggerView
 from rest_framework.routers import DefaultRouter
 
+from documents.views import AnalyticsView
 from documents.views import BulkDownloadView
 from documents.views import BulkEditObjectsView
 from documents.views import BulkEditView
@@ -137,6 +138,11 @@ urlpatterns = [
                     "^statistics/",
                     StatisticsView.as_view(),
                     name="statistics",
+                ),
+                re_path(
+                    "^analytics/",
+                    AnalyticsView.as_view(),
+                    name="analytics",
                 ),
                 re_path(
                     "^documents/",
