@@ -327,6 +327,7 @@
                         <pngx-preview-popup [document]="d" linkClasses="btn btn-sm btn-link text-secondary" linkTitle="Preview document" (click)="$event.stopPropagation()" i18n-linkTitle #popupPreview>
                           <i-bs name="eye"></i-bs>
                         </pngx-preview-popup>
+                        <pngx-approval-badge class="ms-1" [status]="d.approval_status"></pngx-approval-badge>
                       </div>
                     }
                     @if (activeDisplayFields.includes(DisplayField.TAGS)) {

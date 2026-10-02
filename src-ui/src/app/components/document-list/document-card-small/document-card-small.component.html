@@ -50,6 +50,7 @@
           @if (displayFields().includes(DisplayField.TITLE)) {
             {{document().title | documentTitle}}
           }
+          <pngx-approval-badge class="ms-1" [status]="document().approval_status"></pngx-approval-badge>
         } @else {
           <div class="placeholder bg-secondary w-100"></div>
           <div class="placeholder bg-secondary w-50"></div>

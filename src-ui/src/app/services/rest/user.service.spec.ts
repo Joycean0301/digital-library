@@ -198,4 +198,20 @@ describe('Additional service tests for UserService', () => {
     )
     expect(req.request.method).toEqual('POST')
   })
+
+  it('should bulk create users from a file via multipart', () => {
+    const file = new File(['username\nalice'], 'users.csv', {
+      type: 'text/csv',
+    })
+    subscription = service.bulkCreate(file).subscribe()
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/bulk_create/`
+    )
+    expect(req.request.method).toEqual('POST')
+    expect(req.request.body instanceof FormData).toBeTruthy()
+    expect((req.request.body as FormData).get('file')).toEqual(
+      expect.objectContaining({ name: 'users.csv' })
+    )
+    req.flush({ created: 1, failed: 0, results: [] })
+  })
 })

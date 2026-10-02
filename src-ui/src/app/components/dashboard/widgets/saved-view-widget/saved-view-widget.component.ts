@@ -17,6 +17,7 @@ import { CustomFieldDisplayComponent } from 'src/app/components/common/custom-fi
 import { PreviewPopupComponent } from 'src/app/components/common/preview-popup/preview-popup.component'
 import { TagComponent } from 'src/app/components/common/tag/tag.component'
 import { DocumentCardLargeComponent } from 'src/app/components/document-list/document-card-large/document-card-large.component'
+import { ApprovalBadgeComponent } from 'src/app/components/common/approval-badge/approval-badge.component'
 import { DocumentCardSmallComponent } from 'src/app/components/document-list/document-card-small/document-card-small.component'
 import { LoadingComponentWithPermissions } from 'src/app/components/loading-component/loading.component'
 import { CustomField, CustomFieldDataType } from 'src/app/data/custom-field'
@@ -63,6 +64,7 @@ import { WidgetFrameComponent } from '../widget-frame/widget-frame.component'
   templateUrl: './saved-view-widget.component.html',
   styleUrls: ['./saved-view-widget.component.scss'],
   imports: [
+    ApprovalBadgeComponent,
     CustomFieldDisplayComponent,
     DocumentCardSmallComponent,
     DocumentCardLargeComponent,

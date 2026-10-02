@@ -48,6 +48,8 @@ from django.db.models import Sum
 from django.db.models import When
 from django.db.models.functions import Coalesce
 from django.db.models.functions import Lower
+from django.db.models.functions import TruncDay
+from django.db.models.functions import TruncMonth
 from django.db.models.manager import Manager
 from django.http import FileResponse
 from django.http import Http404
@@ -106,6 +108,9 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 from rest_framework.viewsets import ViewSet
 
 from documents import bulk_edit
+from documents.approvals import approval_enabled
+from documents.approvals import document_needs_approval
+from documents.approvals import user_can_approve
 from documents.bulk_download import ArchiveOnlyStrategy
 from documents.bulk_download import OriginalAndArchiveStrategy
 from documents.bulk_download import OriginalsOnlyStrategy
@@ -1099,7 +1104,7 @@ class DocumentViewSet(
         # ObjectFilter.filter(). A blanket .distinct() here forces the
         # database to fully sort and dedupe every visible document before
         # it can apply LIMIT, which is disastrous at scale.
-        return (
+        queryset = (
             Document.objects.filter(root_document__isnull=True)
             .order_by("-created", "-id")
             .annotate(effective_content=Coalesce(latest_version_content, F("content")))
@@ -1125,6 +1130,16 @@ class DocumentViewSet(
             )
         )
 
+        # Hide not-yet-approved (pending/rejected) documents from users who are
+        # not reviewers, except from the uploader who owns them.
+        user = getattr(self.request, "user", None)
+        if approval_enabled() and not user_can_approve(user):
+            queryset = queryset.filter(
+                Q(approval_status=Document.ApprovalStatus.APPROVED) | Q(owner=user),
+            )
+
+        return queryset
+
     def get_serializer(self, *args, **kwargs):
         fields_param = self.request.query_params.get("fields", None)
         fields = fields_param.split(",") if fields_param else None
@@ -1143,6 +1158,74 @@ class DocumentViewSet(
             full_perms,
         )
         return super().get_serializer(*args, **kwargs)
+
+    def _review_documents(self, request, *, approve: bool):
+        from documents.signals.handlers import add_to_index
+
+        if not user_can_approve(request.user):
+            return HttpResponseForbidden(
+                "You do not have permission to approve documents.",
+            )
+        doc_ids = request.data.get("documents")
+        if not isinstance(doc_ids, list) or not doc_ids:
+            return HttpResponseBadRequest("documents must be a non-empty list of ids.")
+
+        reason = ""
+        if not approve:
+            reason = (request.data.get("reason") or "").strip()
+            if not reason:
+                return HttpResponseBadRequest("A rejection reason is required.")
+
+        # Only act on documents actually awaiting review.
+        documents = Document.objects.filter(
+            id__in=doc_ids,
+            approval_status=Document.ApprovalStatus.PENDING,
+        )
+        new_status = (
+            Document.ApprovalStatus.APPROVED
+            if approve
+            else Document.ApprovalStatus.REJECTED
+        )
+        reviewed_ids: list[int] = []
+        for document in documents:
+            document.approval_status = new_status
+            document.approval_by = request.user
+            document.approval_at = timezone.now()
+            document.rejection_reason = None if approve else reason
+            document.save()
+            if approve:
+                # Now visible: (re)index it so it shows up in search.
+                add_to_index(sender=Document, document=document)
+            reviewed_ids.append(document.id)
+
+        return Response({"result": "OK", "reviewed": reviewed_ids})
+
+    @extend_schema(
+        request=inline_serializer(
+            name="BulkApproveRequest",
+            fields={
+                "documents": serializers.ListField(child=serializers.IntegerField())
+            },
+        ),
+        responses={200: OpenApiTypes.OBJECT, 403: OpenApiTypes.STR},
+    )
+    @action(methods=["post"], detail=False, permission_classes=[IsAuthenticated])
+    def bulk_approve(self, request):
+        return self._review_documents(request, approve=True)
+
+    @extend_schema(
+        request=inline_serializer(
+            name="BulkRejectRequest",
+            fields={
+                "documents": serializers.ListField(child=serializers.IntegerField()),
+                "reason": serializers.CharField(),
+            },
+        ),
+        responses={200: OpenApiTypes.OBJECT, 403: OpenApiTypes.STR},
+    )
+    @action(methods=["post"], detail=False, permission_classes=[IsAuthenticated])
+    def bulk_reject(self, request):
+        return self._review_documents(request, approve=False)
 
     @extend_schema(
         operation_id="documents_root",
@@ -3269,6 +3352,7 @@ class PostDocumentView(GenericAPIView[Any]):
             asn=archive_serial_number,
             owner_id=request.user.id,
             custom_fields=custom_fields,
+            needs_approval=document_needs_approval(request.user),
         )
 
         async_task = consume_file.apply_async(
@@ -3740,6 +3824,12 @@ class StatisticsView(GenericAPIView[Any]):
                 Document,
             )
         ).filter(root_document__isnull=True)
+        # Keep pending/rejected documents out of the counts for non-reviewers,
+        # matching what they can actually see in the library.
+        if approval_enabled() and not user_can_approve(user):
+            documents = documents.filter(
+                Q(approval_status=Document.ApprovalStatus.APPROVED) | Q(owner=user),
+            )
         tags = (
             Tag.objects.all()
             if can_view_global_stats
@@ -3822,6 +3912,253 @@ class StatisticsView(GenericAPIView[Any]):
                 "document_type_count": document_type_count,
                 "storage_path_count": storage_path_count,
                 "current_asn": current_asn,
+            },
+        )
+
+
+@extend_schema_view(
+    get=extend_schema(
+        description="Get filtered document analytics for the current user",
+        responses={
+            (200, "application/json"): OpenApiTypes.OBJECT,
+        },
+    ),
+)
+class AnalyticsView(GenericAPIView[Any]):
+    permission_classes = (IsAuthenticated,)
+
+    filter_parameters = (
+        "document_type__id__in",
+        "correspondent__id__in",
+        "tags__id__in",
+        "storage_path__id__in",
+    )
+
+    def _parse_period(self, request: Request):
+        today = timezone.localdate()
+        default_start = today - timedelta(days=29)
+
+        try:
+            start = datetime.strptime(
+                request.query_params.get("added__date__gte", default_start.isoformat()),
+                "%Y-%m-%d",
+            ).date()
+            end = datetime.strptime(
+                request.query_params.get("added__date__lte", today.isoformat()),
+                "%Y-%m-%d",
+            ).date()
+        except (TypeError, ValueError) as error:
+            raise ValidationError(
+                {"period": _("Dates must use the YYYY-MM-DD format.")},
+            ) from error
+
+        if start > end:
+            raise ValidationError(
+                {"period": _("The start date must not be after the end date.")},
+            )
+
+        return start, end
+
+    def _validated_filter_params(self, request: Request, start, end):
+        params = request.query_params.copy()
+        params["added__date__gte"] = start.isoformat()
+        params["added__date__lte"] = end.isoformat()
+
+        for parameter in self.filter_parameters:
+            value = params.get(parameter)
+            if value and not all(part.isdigit() for part in value.split(",")):
+                raise ValidationError(
+                    {parameter: _("Enter a comma-separated list of numeric IDs.")},
+                )
+
+        return params
+
+    def _timeline(self, documents, start, end):
+        use_days = (end - start).days < 90
+        trunc = TruncDay("added") if use_days else TruncMonth("added")
+        counts = {
+            item["bucket"].date(): item["count"]
+            for item in documents.annotate(bucket=trunc)
+            .values("bucket")
+            .annotate(count=Count("id", distinct=True))
+            .order_by("bucket")
+        }
+
+        timeline = []
+        if use_days:
+            cursor = start
+            while cursor <= end:
+                timeline.append(
+                    {"date": cursor.isoformat(), "count": counts.get(cursor, 0)},
+                )
+                cursor += timedelta(days=1)
+            granularity = "day"
+        else:
+            cursor = start.replace(day=1)
+            final_month = end.replace(day=1)
+            while cursor <= final_month:
+                timeline.append(
+                    {"date": cursor.isoformat(), "count": counts.get(cursor, 0)},
+                )
+                if cursor.month == 12:
+                    cursor = cursor.replace(year=cursor.year + 1, month=1)
+                else:
+                    cursor = cursor.replace(month=cursor.month + 1)
+            granularity = "month"
+
+        return granularity, timeline
+
+    def _related_breakdown(self, documents, field_name):
+        id_field = f"{field_name}__id"
+        name_field = f"{field_name}__name"
+        return [
+            {
+                "id": item[id_field],
+                "name": item[name_field],
+                "count": item["count"],
+            }
+            for item in documents.exclude(**{f"{field_name}__isnull": True})
+            .values(id_field, name_field)
+            .annotate(count=Count("id", distinct=True))
+            .order_by("-count", name_field)[:5]
+        ]
+
+    def _related_distribution(self, documents, field_name, items):
+        assigned_documents = documents.exclude(**{f"{field_name}__isnull": True})
+        assigned_count = assigned_documents.count()
+        unassigned_count = documents.filter(
+            **{f"{field_name}__isnull": True},
+        ).count()
+
+        return {
+            "items": items,
+            "other_count": assigned_count - sum(item["count"] for item in items),
+            "unassigned_count": unassigned_count,
+            "total_count": assigned_count + unassigned_count,
+            "category_count": assigned_documents.values(f"{field_name}_id")
+            .distinct()
+            .count(),
+        }
+
+    def _tag_distribution(self, documents):
+        document_ids = documents.values("pk")
+        tag_assignments = Document.tags.through.objects.filter(
+            document_id__in=Subquery(document_ids),
+        )
+        grouped_tags = (
+            tag_assignments.values("tag_id", "tag__name", "tag__color")
+            .annotate(count=Count("document_id", distinct=True))
+            .order_by("-count", "tag__name")
+        )
+        items = [
+            {
+                "id": item["tag_id"],
+                "name": item["tag__name"],
+                "color": item["tag__color"],
+                "count": item["count"],
+            }
+            for item in grouped_tags[:5]
+        ]
+        assignment_count = tag_assignments.count()
+        unassigned_count = (
+            Document.objects.filter(pk__in=Subquery(document_ids), tags__isnull=True)
+            .distinct()
+            .count()
+        )
+
+        return {
+            "items": items,
+            "other_count": assignment_count - sum(item["count"] for item in items),
+            "unassigned_count": unassigned_count,
+            "total_count": assignment_count + unassigned_count,
+            "category_count": tag_assignments.values("tag_id").distinct().count(),
+        }
+
+    def get(self, request: Request, format=None):
+        start, end = self._parse_period(request)
+        user = request.user
+        can_view_global_stats = has_global_statistics_permission(user)
+        documents = (
+            Document.objects.all()
+            if can_view_global_stats
+            else get_objects_for_user_owner_aware(
+                user,
+                "documents.view_document",
+                Document,
+            )
+        ).filter(root_document__isnull=True)
+
+        filterset = DocumentFilterSet(
+            self._validated_filter_params(request, start, end),
+            queryset=documents,
+        )
+        if not filterset.is_valid():
+            raise ValidationError(filterset.errors)
+        documents = filterset.qs.distinct()
+
+        granularity, timeline = self._timeline(documents, start, end)
+        document_types = self._related_breakdown(documents, "document_type")
+        correspondents = self._related_breakdown(documents, "correspondent")
+        document_type_distribution = self._related_distribution(
+            documents,
+            "document_type",
+            document_types,
+        )
+        correspondent_distribution = self._related_distribution(
+            documents,
+            "correspondent",
+            correspondents,
+        )
+        tag_distribution = self._tag_distribution(documents)
+        file_formats = [
+            {
+                "mime_type": item["mime_type"],
+                "name": item["mime_type"] or str(_("Unknown")),
+                "count": item["count"],
+            }
+            for item in documents.values("mime_type")
+            .annotate(count=Count("id", distinct=True))
+            .order_by("-count", "mime_type")[:5]
+        ]
+
+        return Response(
+            {
+                "period": {
+                    "start": start.isoformat(),
+                    "end": end.isoformat(),
+                    "granularity": granularity,
+                },
+                "summary": {
+                    "documents_total": documents.count(),
+                    "documents_inbox": documents.filter(
+                        tags__is_inbox_tag=True,
+                    )
+                    .distinct()
+                    .count(),
+                    "document_type_count": documents.exclude(
+                        document_type__isnull=True,
+                    )
+                    .values("document_type_id")
+                    .distinct()
+                    .count(),
+                    "correspondent_count": documents.exclude(
+                        correspondent__isnull=True,
+                    )
+                    .values("correspondent_id")
+                    .distinct()
+                    .count(),
+                },
+                "timeline": timeline,
+                "breakdowns": {
+                    "document_types": document_types,
+                    "correspondents": correspondents,
+                    "file_formats": file_formats,
+                },
+                "distributions": {
+                    "document_types": document_type_distribution,
+                    "tags": tag_distribution,
+                    "correspondents": correspondent_distribution,
+                },
             },
         )
 

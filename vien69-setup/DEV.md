@@ -1,0 +1,139 @@
+# Thư viện số — Hướng dẫn chạy Dev Mode (auto-reload)
+
+Chế độ dev cho phép **sửa code là tự cập nhật** cho cả Backend (Django) lẫn Frontend (Angular),
+khác với `docker compose` production (code đã build cứng, không reload).
+
+> App production dùng image `paperless:local` (gunicorn + frontend đã build). Dev mode chạy
+> trực tiếp trên máy: `runserver` (BE tự reload) + `ng serve` (FE hot-reload).
+
+---
+
+## 1. Yêu cầu công cụ (chỉ làm 1 lần)
+
+| Công cụ | Kiểm tra | Ghi chú |
+|---|---|---|
+| Docker | `docker info` | Để chạy Redis dev |
+| uv | `uv --version` | Quản lý deps Python của backend |
+| Node 20+ | `node --version` | Đã có sẵn |
+| pnpm | `pnpm --version` | Nếu thiếu: `corepack enable && corepack prepare pnpm@latest --activate` |
+
+---
+
+## 2. Cài đặt lần đầu
+
+Chạy tại **thư mục gốc repo** (`digital-library/`):
+
+```bash
+# Backend: tạo .venv và cài dependencies Python
+uv sync --dev
+```
+
+```bash
+# Frontend: cài dependencies
+cd src-ui && pnpm install && cd ..
+```
+
+```bash
+# Tạo các thư mục dữ liệu (bắt buộc, nếu không migrate sẽ báo lỗi system check)
+mkdir -p data media consume static
+```
+
+Cấu hình dev nằm ở file `paperless.conf` tại gốc repo (đã được `.gitignore` bỏ qua).
+Nếu chưa có, tạo với nội dung:
+
+```ini
+PAPERLESS_DEBUG=YES
+PAPERLESS_REDIS=redis://localhost:6379
+PAPERLESS_TIME_ZONE=Asia/Ho_Chi_Minh
+PAPERLESS_APP_TITLE=Thư viện số
+PAPERLESS_SECRET_KEY=dev-only-not-secret-change-in-prod
+```
+
+> `PAPERLESS_DEBUG=YES` là mấu chốt: nó tự cho phép CORS/CSRF từ `localhost:4200`
+> (Angular dev server) gọi vào API backend ở `localhost:8000`. Dev mode dùng **SQLite**,
+> không cần PostgreSQL.
+
+Khởi tạo database + tài khoản admin:
+
+```bash
+cd src
+uv run python manage.py migrate
+uv run python manage.py createsuperuser   # nhập username/mật khẩu, ví dụ admin/admin
+cd ..
+```
+
+---
+
+## 3. Khởi động Dev Mode
+
+Cần **4 tiến trình**. Mở 3 terminal (hoặc chạy nền) — Redis chạy bằng Docker.
+
+**Redis** (websocket realtime + hàng đợi Celery):
+
+```bash
+docker run -d --name paperless-dev-redis -p 6379:6379 docker.io/library/redis:8
+```
+
+> Lần sau chỉ cần bật lại: `docker start paperless-dev-redis`
+
+**Terminal 1 — Backend** (API + auto-reload khi sửa `.py`):
+
+```bash
+cd src && uv run python manage.py runserver
+```
+
+**Terminal 2 — Celery** (xử lý tác vụ nền):
+
+```bash
+cd src && uv run celery --app paperless worker -l INFO
+```
+
+**Terminal 3 — Frontend** (Angular HMR khi sửa `src-ui/src/`):
+
+```bash
+cd src-ui && pnpm start
+```
+
+---
+
+## 4. Truy cập
+
+👉 **http://localhost:4200** — đăng nhập bằng tài khoản superuser đã tạo.
+
+| Cổng | Mục đích |
+|---|---|
+| **4200** | Frontend dev server — **dùng cổng này để có hot-reload** |
+| 8000 | API backend (Angular gọi ngầm; mở trực tiếp sẽ ra UI production cũ, không reload) |
+
+**Cách hoạt động:**
+- Sửa file `.py` trong `src/` → Django tự khởi động lại (~1–2 giây).
+- Sửa `.ts` / `.html` / `.scss` trong `src-ui/src/` → Angular cập nhật trình duyệt tức thì.
+
+---
+
+## 5. Dừng Dev Mode
+
+- Nhấn `Ctrl+C` ở 3 terminal (runserver, celery, ng serve).
+- Dừng Redis: `docker stop paperless-dev-redis`
+
+---
+
+## 6. Sự cố thường gặp
+
+| Triệu chứng | Nguyên nhân & cách xử lý |
+|---|---|
+| `Error: That port is already in use` (8000) | Container production đang chạy. Dừng: `docker stop paperless-webserver-1` (hoặc `cd vien69-setup && docker compose down`). |
+| Trang login không gọi được API / lỗi CORS | Thiếu `PAPERLESS_DEBUG=YES` trong `paperless.conf`, hoặc backend chưa chạy. |
+| `PAPERLESS_..._DIR ... doesn't exist` khi migrate | Chưa tạo thư mục: `mkdir -p data media consume static`. |
+| `Paperless can't find tesseract` | Chỉ ảnh hưởng OCR khi nạp tài liệu mới, không cản dev. Cần OCR tiếng Việt: `sudo apt install tesseract-ocr tesseract-ocr-vie ghostscript poppler-utils`. |
+| `pnpm: command not found` | `corepack enable && corepack prepare pnpm@latest --activate` |
+
+---
+
+## 7. Quay lại chạy Production (Docker)
+
+Dừng các tiến trình dev, sau đó:
+
+```bash
+cd vien69-setup && docker compose up -d
+```

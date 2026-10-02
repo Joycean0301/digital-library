@@ -312,12 +312,48 @@ export class DocumentService extends AbstractPaperlessService<Document> {
     })
   }
 
+  /**
+   * Surgically sets (or clears, with null) the parent of a document without
+   * touching any other field. Used by the parent/child relationships UI.
+   */
+  setParent(documentId: number, parentId: number | null): Observable<Document> {
+    this.clearCache()
+    return this.http.patch<Document>(this.getResourceUrl(documentId), {
+      parent: parentId,
+    })
+  }
+
   uploadDocument(formData) {
     return this.http.post(
       this.getResourceUrl(null, 'post_document'),
       formData,
       { reportProgress: true, observe: 'events' }
     )
+  }
+
+  /** Lists documents awaiting review (reviewers only). */
+  getApprovalQueue(
+    page: number = 1,
+    pageSize: number = 25
+  ): Observable<Results<Document>> {
+    return this.list(page, pageSize, 'added', true, {
+      approval_status: 'pending',
+    })
+  }
+
+  bulkApprove(documentIds: number[]): Observable<any> {
+    this.clearCache()
+    return this.http.post(this.getResourceUrl(null, 'bulk_approve'), {
+      documents: documentIds,
+    })
+  }
+
+  bulkReject(documentIds: number[], reason: string): Observable<any> {
+    this.clearCache()
+    return this.http.post(this.getResourceUrl(null, 'bulk_reject'), {
+      documents: documentIds,
+      reason,
+    })
   }
 
   getMetadata(

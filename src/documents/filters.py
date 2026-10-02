@@ -41,6 +41,8 @@ from rest_framework.filters import BaseFilterBackend
 from rest_framework.filters import OrderingFilter
 from rest_framework_guardian.filters import ObjectPermissionsFilter
 
+from documents.approvals import approval_enabled
+from documents.approvals import user_can_approve
 from documents.models import Correspondent
 from documents.models import CustomField
 from documents.models import CustomFieldInstance
@@ -880,6 +882,7 @@ class DocumentFilterSet(FilterSet):
             "owner": ["isnull"],
             "owner__id": ID_KWARGS,
             "custom_fields": ["icontains"],
+            "approval_status": ["exact"],
         }
 
 
@@ -1062,7 +1065,12 @@ class DocumentPermissionsFilter(BaseFilterBackend):
     def filter_queryset(self, request, queryset, view):
         if request.user.is_superuser:
             return queryset
-        return queryset.filter(id__in=permitted_document_ids(request.user))
+        permitted = Q(id__in=permitted_document_ids(request.user))
+        # Reviewers must be able to see documents awaiting review even when they
+        # were uploaded by other users; otherwise the approval queue is empty.
+        if approval_enabled() and user_can_approve(request.user):
+            permitted |= ~Q(approval_status=Document.ApprovalStatus.APPROVED)
+        return queryset.filter(permitted)
 
 
 class ObjectOwnedPermissionsFilter(ObjectPermissionsFilter):

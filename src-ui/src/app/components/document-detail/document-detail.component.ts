@@ -28,7 +28,7 @@ import {
 import { dirtyCheck, DirtyComponent } from '@ngneat/dirty-check-forms'
 import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { DeviceDetectorService } from 'ngx-device-detector'
-import { BehaviorSubject, Observable, of, Subject, timer } from 'rxjs'
+import { BehaviorSubject, forkJoin, Observable, of, Subject, timer } from 'rxjs'
 import {
   catchError,
   debounceTime,
@@ -143,6 +143,7 @@ enum DocumentDetailNavIDs {
   Permissions = 6,
   History = 7,
   Duplicates = 8,
+  Related = 9,
 }
 
 enum ContentRenderType {
@@ -723,6 +724,82 @@ export class DocumentDetailComponent
     this.toastService.showInfo($localize`Document reloaded.`)
   }
 
+  // --- Parent/child relationships ---
+
+  // These back the document-link pickers. They MUST be stable array references
+  // that only change when the document actually changes: a getter returning a
+  // fresh array on every change-detection cycle makes `[ngModel]` re-run
+  // writeValue() every cycle, which triggers getFew() + state updates in a
+  // loop and freezes the UI. They are refreshed via syncRelationshipPickers().
+  parentValue: number[] = []
+  childrenValue: number[] = []
+
+  /** Rebuilds the parent/child picker values from the current document. */
+  private syncRelationshipPickers(): void {
+    const parent = this.document()?.parent
+    this.parentValue = parent ? [parent] : []
+    this.childrenValue = this.document()?.children?.map((c) => c.id) ?? []
+  }
+
+  /**
+   * Applies a change to the parent picker. At most one parent is allowed, so
+   * the most recently selected document wins; clearing removes the parent.
+   */
+  onParentSelected(ids: number[]): void {
+    const newParent = ids && ids.length ? ids[ids.length - 1] : null
+    if (newParent === (this.document()?.parent ?? null)) return
+    this.applyRelationshipChanges(
+      [{ documentId: this.documentId(), parentId: newParent }],
+      newParent
+        ? $localize`Parent document set`
+        : $localize`Parent document removed`
+    )
+  }
+
+  /**
+   * Applies changes from the children picker by diffing the new set of child
+   * ids against the current one and re-parenting the affected documents.
+   */
+  onChildrenChanged(ids: number[]): void {
+    const current = this.childrenValue
+    const added = ids.filter((id) => !current.includes(id))
+    const removed = current.filter((id) => !ids.includes(id))
+    if (!added.length && !removed.length) return
+
+    const changes = [
+      ...added.map((id) => ({ documentId: id, parentId: this.documentId() })),
+      ...removed.map((id) => ({ documentId: id, parentId: null })),
+    ]
+    this.applyRelationshipChanges(changes, $localize`Child documents updated`)
+  }
+
+  private applyRelationshipChanges(
+    changes: { documentId: number; parentId: number | null }[],
+    successMessage: string
+  ): void {
+    forkJoin(
+      changes.map((change) =>
+        this.documentsService.setParent(change.documentId, change.parentId)
+      )
+    )
+      .pipe(first(), takeUntil(this.unsubscribeNotifier))
+      .subscribe({
+        next: () => {
+          this.toastService.showInfo(successMessage)
+          this.docChangeNotifier.next(this.documentId())
+          this.loadDocument(this.documentId(), true)
+        },
+        error: (error) => {
+          this.toastService.showError(
+            $localize`Error updating document relationships`,
+            error
+          )
+          // Reload to restore the pickers to the true server state
+          this.loadDocument(this.documentId(), true)
+        },
+      })
+  }
+
   ngOnInit(): void {
     this.setZoom(
       this.settings.get(SETTINGS_KEYS.PDF_VIEWER_ZOOM_SETTING) as PdfZoomScale
@@ -886,6 +963,7 @@ export class DocumentDetailComponent
 
   updateComponent(doc: Document) {
     this.document.set(doc)
+    this.syncRelationshipPickers()
     // Default selected version is the newest version
     const versions = doc.versions ?? []
     this.selectedVersionId.set(

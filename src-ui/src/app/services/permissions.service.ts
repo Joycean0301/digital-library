@@ -7,6 +7,8 @@ export enum PermissionAction {
   View = 'view',
   Change = 'change',
   Delete = 'delete',
+  Approve = 'approve',
+  Bypass = 'bypass',
 }
 
 export enum PermissionType {
@@ -27,6 +29,11 @@ export enum PermissionType {
   Group = '%s_group',
   ShareLink = '%s_sharelink',
   CustomField = '%s_customfield',
+  // Single-action pseudo-types for the approval workflow. Their string has no
+  // "%s" placeholder, so getPermissionCode() always yields the fixed codename
+  // regardless of the action it is combined with.
+  DocumentApprove = 'approve_document', // grants approve_document (approve/reject)
+  DocumentApproval = '%s_document_approval', // + Bypass => bypass_document_approval
   Workflow = '%s_workflow',
   ProcessedMail = '%s_processedmail',
   GlobalStatistics = '%s_global_statistics',
@@ -110,6 +117,11 @@ export class PermissionsService {
     actionKey: string
     typeKey: string
   } {
+    // approve_document is a single-action pseudo-type: the generic matcher below
+    // would resolve it to Document/Approve, so route it explicitly instead.
+    if (permissionStr === (PermissionType.DocumentApprove as string)) {
+      return { actionKey: 'Approve', typeKey: 'DocumentApprove' }
+    }
     let typeKey
     let actionKey
     const actionIndex = Object.values(PermissionAction).findIndex((action) =>

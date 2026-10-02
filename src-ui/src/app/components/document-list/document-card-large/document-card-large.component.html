@@ -43,6 +43,9 @@
             } @else {
               <div class="placeholder bg-secondary w-75 mb-3">&nbsp;</div>
             }
+            @if (document()) {
+              <pngx-approval-badge class="ms-1" [status]="document().approval_status"></pngx-approval-badge>
+            }
           </h5>
         </div>
         <p class="card-text">

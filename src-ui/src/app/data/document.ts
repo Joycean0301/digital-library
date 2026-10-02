@@ -165,8 +165,24 @@ export interface Document extends ObjectWithPermissions {
   root_document?: number
   versions?: DocumentVersionInfo[]
 
+  // Parent/child relationships
+  parent?: number
+  children?: DocumentRelationSummary[]
+  related?: DocumentRelationSummary[]
+
+  // Approval workflow
+  approval_status?: DocumentApprovalStatus
+  rejection_reason?: string
+  approval_at?: Date
+
   // Frontend only
   __changedFields?: string[]
+}
+
+export enum DocumentApprovalStatus {
+  Pending = 'pending',
+  Approved = 'approved',
+  Rejected = 'rejected',
 }
 
 export interface DocumentVersionInfo {
@@ -175,4 +191,9 @@ export interface DocumentVersionInfo {
   version_label?: string
   checksum?: string
   is_root: boolean
+}
+
+export interface DocumentRelationSummary {
+  id: number
+  title: string
 }

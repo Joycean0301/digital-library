@@ -1026,6 +1026,11 @@ class DuplicateDocumentSummarySerializer(serializers.Serializer[dict[str, Any]])
     deleted_at = serializers.DateTimeField(allow_null=True)
 
 
+class DocumentRelationSummarySerializer(serializers.Serializer[dict[str, Any]]):
+    id = serializers.IntegerField()
+    title = serializers.CharField()
+
+
 class _DocumentVersionInfo(TypedDict):
     id: int
     added: datetime
@@ -1067,6 +1072,14 @@ class DocumentSerializer(
     )
     versions = SerializerMethodField()
 
+    parent = serializers.PrimaryKeyRelatedField(
+        queryset=Document.objects.all(),
+        allow_null=True,
+        required=False,
+    )
+    children = SerializerMethodField()
+    related = SerializerMethodField()
+
     custom_fields = CustomFieldInstanceSerializer(
         many=True,
         allow_null=False,
@@ -1098,6 +1111,64 @@ class DocumentSerializer(
         user = request.user if request else None
         duplicates = _get_viewable_duplicates(obj, user)
         return list(duplicates.values("id", "title", "deleted_at"))
+
+    def _viewable_related_documents(self, queryset):
+        """
+        Restrict a related-document queryset to those the requesting user may
+        view, ordered for stable display.
+        """
+        request = self.context.get("request")
+        user = request.user if request else None
+        allowed = get_objects_for_user_owner_aware(
+            user,
+            "documents.view_document",
+            Document,
+        )
+        return queryset.filter(id__in=allowed).order_by("title", "id")
+
+    @extend_schema_field(DocumentRelationSummarySerializer(many=True))
+    def get_children(self, obj):
+        view = self.context.get("view")
+        if view and getattr(view, "action", None) != "retrieve":
+            return []
+        children = self._viewable_related_documents(obj.children)
+        return list(children.values("id", "title"))
+
+    @extend_schema_field(DocumentRelationSummarySerializer(many=True))
+    def get_related(self, obj):
+        view = self.context.get("view")
+        if view and getattr(view, "action", None) != "retrieve":
+            return []
+        if obj.parent_id is None:
+            return []
+        siblings = self._viewable_related_documents(
+            Document.objects.filter(parent_id=obj.parent_id).exclude(pk=obj.pk),
+        )
+        return list(siblings.values("id", "title"))
+
+    def validate_parent(self, parent):
+        if parent is None:
+            return None
+        if self.instance is not None:
+            if parent.pk == self.instance.pk:
+                raise serializers.ValidationError(
+                    _("A document cannot be its own parent."),
+                )
+            if self.instance.would_create_parent_cycle(parent):
+                raise serializers.ValidationError(
+                    _("Setting this parent would create a circular relationship."),
+                )
+        request = self.context.get("request")
+        user = getattr(request, "user", None) if request is not None else None
+        if user is not None and not has_perms_owner_aware(
+            user,
+            "view_document",
+            parent,
+        ):
+            raise PermissionDenied(
+                _("Insufficient permissions to link to the selected parent document."),
+            )
+        return parent
 
     @extend_schema_field(DocumentVersionInfoSerializer(many=True))
     def get_versions(self, obj):
@@ -1314,6 +1385,17 @@ class DocumentSerializer(
             "mime_type",
             "root_document",
             "versions",
+            "parent",
+            "children",
+            "related",
+            "approval_status",
+            "rejection_reason",
+            "approval_at",
+        )
+        read_only_fields = (
+            "approval_status",
+            "rejection_reason",
+            "approval_at",
         )
         list_serializer_class = OwnedObjectListSerializer
 

@@ -32,6 +32,8 @@ from rest_framework.fields import BooleanField
 from rest_framework.filters import OrderingFilter
 from rest_framework.generics import GenericAPIView
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import FormParser
+from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import DjangoModelPermissions
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -41,6 +43,8 @@ from rest_framework.viewsets import ModelViewSet
 from documents.models import PaperlessTask
 from documents.permissions import PaperlessObjectPermissions
 from documents.tasks import llmindex_index
+from paperless.bulk_users import create_users_in_bulk
+from paperless.bulk_users import parse_user_file
 from paperless.filters import GroupFilterSet
 from paperless.filters import UserFilterSet
 from paperless.models import ApplicationConfiguration
@@ -226,6 +230,48 @@ class UserViewSet(ModelViewSet[User]):
             return Response(data=True)
         else:
             return HttpResponseNotFound("TOTP not found")
+
+    @extend_schema(
+        request={
+            "multipart/form-data": {
+                "type": "object",
+                "properties": {
+                    "file": {"type": "string", "format": "binary"},
+                },
+            },
+        },
+        responses={200: OpenApiTypes.OBJECT, 400: OpenApiTypes.STR},
+    )
+    @action(
+        detail=False,
+        methods=["post"],
+        parser_classes=[MultiPartParser, FormParser],
+    )
+    def bulk_create(self, request):
+        """
+        Create multiple users at once from an uploaded CSV or XLSX file.
+        """
+        if not (request.user.is_superuser or request.user.has_perm("auth.add_user")):
+            return HttpResponseForbidden(
+                "You do not have permission to add users.",
+            )
+
+        file_obj = request.FILES.get("file")
+        if file_obj is None:
+            return HttpResponseBadRequest(
+                "No file provided. Upload a CSV or XLSX file in the 'file' field.",
+            )
+
+        try:
+            rows = parse_user_file(file_obj.name, file_obj.read())
+        except ValueError as exc:
+            return HttpResponseBadRequest(str(exc))
+
+        if not rows:
+            return HttpResponseBadRequest("The file contains no data rows.")
+
+        report = create_users_in_bulk(rows, request_user=request.user)
+        return Response(report)
 
 
 class GroupViewSet(ModelViewSet[Group]):
