@@ -2284,10 +2284,41 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            {
+                "task_id": self.consume_file_mock.return_value.id,
+                "needs_approval": False,
+            },
+        )
 
         input_doc, _ = self.assert_queue_consumption_task_call_args()
 
         self.assertEqual(input_doc.source, WorkflowTrigger.DocumentSourceChoices.WEB_UI)
+
+    @override_settings(ENABLE_DOCUMENT_APPROVAL=True)
+    def test_webui_upload_reports_when_approval_is_required(self) -> None:
+        self.consume_file_mock.return_value = celery.result.AsyncResult(
+            id=str(uuid.uuid4()),
+        )
+        uploader = User.objects.create_user(username="uploader")
+        uploader.user_permissions.add(Permission.objects.get(codename="add_document"))
+        self.client.force_authenticate(user=uploader)
+
+        with (Path(__file__).parent / "samples" / "simple.pdf").open("rb") as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {"document": f, "from_webui": True},
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            {
+                "task_id": self.consume_file_mock.return_value.id,
+                "needs_approval": True,
+            },
+        )
 
     def test_upload_invalid_pdf(self) -> None:
         """
