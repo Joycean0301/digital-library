@@ -3,12 +3,18 @@ from unittest import TestCase
 from unittest import mock
 
 import pytest
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 
 from paperless.settings import _get_allauth_trusted_proxy_count
 from paperless.settings import _get_search_language_setting
 from paperless.settings import _parse_paperless_url
 from paperless.settings import default_threads_per_worker
+
+
+def test_login_session_expires_when_browser_closes_by_default() -> None:
+    assert settings.ACCOUNT_SESSION_REMEMBER is False
+    assert settings.SESSION_EXPIRE_AT_BROWSER_CLOSE is True
 
 
 class TestThreadCalculation(TestCase):
