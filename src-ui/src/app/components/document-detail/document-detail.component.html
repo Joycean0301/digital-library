@@ -380,6 +380,144 @@
           }
         </li>
 
+        <li [ngbNavItem]="DocumentDetailNavIDs.Citation">
+          <a ngbNavLink i18n>Citation</a>
+          <ng-template ngbNavContent>
+            @if (!citationEnabled()) {
+              <div class="text-center py-4">
+                <p class="text-muted" i18n>No citation has been added to this document.</p>
+                @if (userCanEdit) {
+                  <button type="button" class="btn btn-outline-primary" (click)="enableCitation()">
+                    <i-bs name="plus-circle" class="me-1"></i-bs><span i18n>Add citation</span>
+                  </button>
+                }
+              </div>
+            } @else {
+              <div [formGroup]="citationForm" class="d-flex flex-column gap-3">
+                <div class="border rounded p-3 bg-body-tertiary">
+                  <h6 i18n>APA 7 preview</h6>
+                  @if (document()?.citation_text && !documentForm.get('citation').dirty) {
+                    <p class="mb-3 text-break">{{ document().citation_text }}</p>
+                  } @else if (documentForm.get('citation').dirty) {
+                    <p class="mb-3 text-muted" i18n>Save the document to update the citation preview.</p>
+                  } @else {
+                    <p class="mb-3 text-muted" i18n>No citation preview is available.</p>
+                  }
+                  <button type="button" class="btn btn-outline-primary" (click)="copyCitation()" [disabled]="!document()?.citation_text || documentForm.get('citation').dirty">
+                    <i-bs name="clipboard" class="me-1"></i-bs><span i18n>Copy citation</span>
+                  </button>
+                </div>
+
+                <div>
+                  <label class="form-label" for="citation-type" i18n>Source type</label>
+                  <select id="citation-type" class="form-select" formControlName="type">
+                    <option value="article-journal" i18n>Journal article</option>
+                    <option value="book" i18n>Book</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" for="citation-title" i18n>Title</label>
+                  <input id="citation-title" type="text" class="form-control" formControlName="title" [class.is-invalid]="citationForm.get('title').invalid && citationForm.get('title').touched">
+                  <div class="invalid-feedback" i18n>Title is required.</div>
+                </div>
+
+                <div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0" i18n>Authors</label>
+                    @if (userCanEdit) {
+                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addCitationAuthor()">
+                        <i-bs name="plus" class="me-1"></i-bs><span i18n>Add author</span>
+                      </button>
+                    }
+                  </div>
+                  <div formArrayName="author" class="d-flex flex-column gap-2">
+                    @for (author of citationAuthors.controls; track author; let i = $index) {
+                      <div [formGroupName]="i" class="row g-2 align-items-center">
+                        <div class="col">
+                          <input type="text" class="form-control" formControlName="given" placeholder="Given names" i18n-placeholder>
+                        </div>
+                        <div class="col">
+                          <input type="text" class="form-control" formControlName="family" placeholder="Family name" i18n-placeholder>
+                        </div>
+                        @if (userCanEdit) {
+                          <div class="col-auto btn-group">
+                            <button type="button" class="btn btn-outline-secondary" title="Move author up" i18n-title (click)="moveCitationAuthor(i, -1)" [disabled]="i === 0">
+                              <i-bs name="arrow-up"></i-bs>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" title="Move author down" i18n-title (click)="moveCitationAuthor(i, 1)" [disabled]="i === citationAuthors.length - 1">
+                              <i-bs name="arrow-down"></i-bs>
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" title="Remove author" i18n-title (click)="removeCitationAuthor(i)">
+                              <i-bs name="trash"></i-bs>
+                            </button>
+                          </div>
+                        }
+                      </div>
+                    } @empty {
+                      <p class="small text-muted mb-0" i18n>No authors specified.</p>
+                    }
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label" for="citation-year" i18n>Publication year</label>
+                  <input id="citation-year" type="number" min="1" max="9999" class="form-control" formControlName="year">
+                </div>
+
+                @if (citationType === 'article-journal') {
+                  <div>
+                    <label class="form-label" for="citation-journal" i18n>Journal title</label>
+                    <input id="citation-journal" type="text" class="form-control" formControlName="containerTitle">
+                  </div>
+                  <div class="row g-2">
+                    <div class="col">
+                      <label class="form-label" for="citation-volume" i18n>Volume</label>
+                      <input id="citation-volume" type="text" class="form-control" formControlName="volume">
+                    </div>
+                    <div class="col">
+                      <label class="form-label" for="citation-issue" i18n>Issue</label>
+                      <input id="citation-issue" type="text" class="form-control" formControlName="issue">
+                    </div>
+                    <div class="col">
+                      <label class="form-label" for="citation-pages" i18n>Pages</label>
+                      <input id="citation-pages" type="text" class="form-control" formControlName="page">
+                    </div>
+                  </div>
+                } @else {
+                  <div>
+                    <label class="form-label" for="citation-publisher" i18n>Publisher</label>
+                    <input id="citation-publisher" type="text" class="form-control" formControlName="publisher">
+                  </div>
+                  <div>
+                    <label class="form-label" for="citation-edition" i18n>Edition</label>
+                    <input id="citation-edition" type="text" class="form-control" formControlName="edition" placeholder="For example: 2nd ed." i18n-placeholder>
+                  </div>
+                }
+
+                <div>
+                  <label class="form-label" for="citation-doi" i18n>DOI</label>
+                  <input id="citation-doi" type="text" class="form-control" formControlName="DOI" placeholder="10.xxxx/...">
+                </div>
+                <div>
+                  <label class="form-label" for="citation-url" i18n>URL</label>
+                  <input id="citation-url" type="url" class="form-control" formControlName="URL" [class.is-invalid]="citationForm.get('URL').invalid && citationForm.get('URL').touched">
+                  <div class="invalid-feedback" i18n>Enter a valid URL beginning with http:// or https://.</div>
+                </div>
+
+                @if (userCanEdit) {
+                  <div class="d-flex justify-content-between border-top pt-3">
+                    <button type="button" class="btn btn-outline-danger" (click)="removeCitation()">
+                      <i-bs name="trash" class="me-1"></i-bs><span i18n>Remove citation</span>
+                    </button>
+                    <ng-container *ngTemplateOutlet="saveButtons"></ng-container>
+                  </div>
+                }
+              </div>
+            }
+          </ng-template>
+        </li>
+
         @if (notesEnabled) {
           <li [ngbNavItem]="DocumentDetailNavIDs.Notes">
             <a class="text-nowrap" ngbNavLink i18n>Notes @if (document()?.notes.length) {
@@ -547,11 +685,11 @@
 <ng-template #saveButtons>
   <div class="btn-group">
     <ng-container *pngxIfPermissions="{ action: PermissionAction.Change, type: PermissionType.Document }">
-      <button type="submit" class="order-3 btn btn-sm btn-primary" i18n [disabled]="!userCanEdit || networkActive() || (isDirty$ | async) !== true">Save</button>
+      <button type="submit" class="order-3 btn btn-sm btn-primary" i18n [disabled]="!userCanEdit || networkActive() || documentForm.invalid || (isDirty$ | async) !== true">Save</button>
       @if (hasNext()) {
-        <button type="button" class="order-1 btn btn-sm btn-outline-primary" (click)="saveEditNext()" i18n [disabled]="!userCanEdit || networkActive() || (isDirty$ | async) !== true">Save &amp; next</button>
+        <button type="button" class="order-1 btn btn-sm btn-outline-primary" (click)="saveEditNext()" i18n [disabled]="!userCanEdit || networkActive() || documentForm.invalid || (isDirty$ | async) !== true">Save &amp; next</button>
       } @else {
-        <button type="button" class="order-2 btn btn-sm btn-outline-primary" (click)="save(true)" i18n [disabled]="!userCanEdit || networkActive() || (isDirty$ | async) !== true">Save &amp; close</button>
+        <button type="button" class="order-2 btn btn-sm btn-outline-primary" (click)="save(true)" i18n [disabled]="!userCanEdit || networkActive() || documentForm.invalid || (isDirty$ | async) !== true">Save &amp; close</button>
       }
       <button type="button" class="order-0 btn btn-sm btn-outline-secondary" (click)="discard()" i18n [disabled]="!userCanEdit || networkActive() || (isDirty$ | async) !== true">Discard</button>
     </ng-container>

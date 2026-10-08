@@ -1,8 +1,15 @@
 import { HttpEventType } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core'
-import { Subscription } from 'rxjs'
-import { DocumentService } from './rest/document.service'
+import { EMPTY, Subscription, timer } from 'rxjs'
+import { catchError, switchMap } from 'rxjs/operators'
 import {
+  PaperlessTask,
+  PaperlessTaskStatus,
+} from '../data/paperless-task'
+import { DocumentService } from './rest/document.service'
+import { TasksService } from './tasks.service'
+import {
+  FileStatus,
   FileStatusPhase,
   WebsocketStatusService,
 } from './websocket-status.service'
@@ -12,9 +19,11 @@ import {
 })
 export class UploadDocumentsService {
   private documentService = inject(DocumentService)
+  private tasksService = inject(TasksService)
   private websocketStatusService = inject(WebsocketStatusService)
 
   private uploadSubscriptions: Array<Subscription> = []
+  private taskStatusSubscriptions = new Map<string, Subscription>()
 
   public uploadFile(file: File) {
     let formData = new FormData()
@@ -38,9 +47,16 @@ export class UploadDocumentsService {
             status.message = $localize`Uploading...`
             this.websocketStatusService.statusChanged()
           } else if (event.type == HttpEventType.Response) {
-            status.taskId = event.body['task_id'] ?? event.body.toString()
-            status.message = $localize`Upload complete, waiting...`
-            this.websocketStatusService.statusChanged()
+            const taskId = event.body['task_id'] ?? event.body.toString()
+            const needsApproval = event.body['needs_approval'] ?? false
+            this.websocketStatusService.uploadAccepted(
+              status,
+              taskId,
+              needsApproval
+            )
+            if (!needsApproval) {
+              this.pollTaskStatus(status, taskId)
+            }
             this.uploadSubscriptions[file.name]?.complete()
           }
         },
@@ -61,5 +77,58 @@ export class UploadDocumentsService {
           this.uploadSubscriptions[file.name]?.complete()
         },
       })
+  }
+
+  private pollTaskStatus(status: FileStatus, taskId: string) {
+    const pollingSubscription = timer(1000, 1000)
+      .pipe(
+        switchMap(() => {
+          if (status.phase >= FileStatusPhase.SUCCESS) {
+            this.stopTaskStatusPolling(taskId)
+            return EMPTY
+          }
+          return this.tasksService
+            .list(1, 1, { task_id: taskId })
+            .pipe(catchError(() => EMPTY))
+        })
+      )
+      .subscribe((response) => {
+        const task = response.results[0]
+        if (!task) {
+          return
+        }
+
+        if (task.status === PaperlessTaskStatus.Success) {
+          this.websocketStatusService.completeUpload(
+            status,
+            task.related_document_ids?.[0] ?? task.result_data?.document_id
+          )
+          this.stopTaskStatusPolling(taskId)
+        } else if (
+          task.status === PaperlessTaskStatus.Failure ||
+          task.status === PaperlessTaskStatus.Revoked
+        ) {
+          this.websocketStatusService.fail(
+            status,
+            this.getTaskFailureMessage(task)
+          )
+          this.stopTaskStatusPolling(taskId)
+        }
+      })
+
+    this.taskStatusSubscriptions.set(taskId, pollingSubscription)
+  }
+
+  private stopTaskStatusPolling(taskId: string) {
+    this.taskStatusSubscriptions.get(taskId)?.unsubscribe()
+    this.taskStatusSubscriptions.delete(taskId)
+  }
+
+  private getTaskFailureMessage(task: PaperlessTask): string {
+    return (
+      task.result_data?.message ??
+      task.result_data?.error ??
+      $localize`Document processing failed.`
+    )
   }
 }

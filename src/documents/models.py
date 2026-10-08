@@ -177,6 +177,14 @@ class Document(SoftDeleteModel, ModelWithOwner):  # type: ignore[django-manager-
 
     title = models.CharField(_("title"), max_length=128, blank=True, db_index=True)
 
+    citation = models.JSONField(
+        _("citation"),
+        blank=True,
+        null=True,
+        default=None,
+        help_text=_("Structured citation metadata stored as CSL-JSON."),
+    )
+
     document_type = models.ForeignKey(
         DocumentType,
         blank=True,

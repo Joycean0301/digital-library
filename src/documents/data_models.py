@@ -38,6 +38,7 @@ class DocumentMetadataOverrides:
     # instead of being immediately visible. Decided at the upload entrypoint,
     # where the requesting user's permissions are known.
     needs_approval: bool | None = None
+    citation: dict | None = None
 
     def update(self, other: "DocumentMetadataOverrides") -> "DocumentMetadataOverrides":
         """
@@ -65,6 +66,8 @@ class DocumentMetadataOverrides:
             self.version_label = other.version_label
         if other.needs_approval is not None:
             self.needs_approval = other.needs_approval
+        if other.citation is not None:
+            self.citation = other.citation
 
         # merge
         if self.tag_ids is None:
@@ -117,6 +120,7 @@ class DocumentMetadataOverrides:
         overrides.owner_id = doc.owner.id if doc.owner else None
         overrides.tag_ids = list(doc.tags.values_list("id", flat=True))
         overrides.created = doc.created
+        overrides.citation = doc.citation
 
         overrides.view_users = list(
             get_users_with_perms(

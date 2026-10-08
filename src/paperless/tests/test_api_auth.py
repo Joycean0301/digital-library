@@ -46,3 +46,15 @@ class TestApiAuthViews(TestCase):
     def test_api_auth_logout_uses_named_route(self):
         self.assertEqual(reverse("rest_framework:login"), "/api/auth/login/")
         self.assertEqual(reverse("rest_framework:logout"), "/api/auth/logout/")
+
+    def test_account_logout_does_not_display_confirmation(self):
+        user = User.objects.create_user(
+            username=f"testuser-{uuid.uuid4().hex}",
+            password="testpassword",
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("account_logout"), follow=True)
+
+        self.assertRedirects(response, "/accounts/login/?loggedout=1")
+        self.assertNotContains(response, "You have signed out.")

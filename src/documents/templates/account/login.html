@@ -7,7 +7,7 @@
 
 {% block form_top_content %}
     <p>
-      {% translate "Please sign in." %}
+      {% translate "Vui lòng đăng nhập." %}
       {% if ACCOUNT_ALLOW_SIGNUPS %}
           <br/>{% translate "Don't have an account yet?" %} <a href="{{ signup_url }}">{% translate "Sign up" %}</a>
       {% endif %}
@@ -33,7 +33,7 @@
             <label for="inputPassword">{{ i18n_password|force_escape }}</label>
         </div>
         <div class="d-grid mt-3">
-            <button class="btn btn-lg btn-primary" type="submit">{% translate "Sign in" %}</button>
+            <button class="btn btn-lg btn-primary" type="submit">{% translate "Đăng nhập" %}</button>
         </div>
         {% if EMAIL_ENABLED %}
             <div class="d-grid mt-3">

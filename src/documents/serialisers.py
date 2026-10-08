@@ -1086,6 +1086,9 @@ class DocumentSerializer(
         required=False,
     )
 
+    citation = serializers.JSONField(required=False, allow_null=True)
+    citation_text = SerializerMethodField()
+
     owner = serializers.PrimaryKeyRelatedField(
         queryset=User.objects.all(),
         required=False,
@@ -1101,6 +1104,16 @@ class DocumentSerializer(
 
     def get_page_count(self, obj) -> int | None:
         return obj.page_count
+
+    def get_citation_text(self, obj) -> str | None:
+        from documents.citations import format_citation
+
+        return format_citation(obj.citation)
+
+    def validate_citation(self, citation):
+        from documents.citations import normalize_citation
+
+        return normalize_citation(citation)
 
     @extend_schema_field(DuplicateDocumentSummarySerializer(many=True))
     def get_duplicate_documents(self, obj):
@@ -1362,6 +1375,8 @@ class DocumentSerializer(
             "document_type",
             "storage_path",
             "title",
+            "citation",
+            "citation_text",
             "content",
             "tags",
             "created",
@@ -1393,6 +1408,7 @@ class DocumentSerializer(
             "approval_at",
         )
         read_only_fields = (
+            "citation_text",
             "approval_status",
             "rejection_reason",
             "approval_at",

@@ -12945,13 +12945,29 @@
         </context-group>
         <target state="final">Tải lên ...</target>
       </trans-unit>
-      <trans-unit id="7446520539098045935" datatype="html" approved="yes">
-        <source>Upload complete, waiting...</source>
+      <trans-unit id="8428716352684412606" datatype="html" approved="yes">
+        <source>Upload complete, processing...</source>
         <context-group purpose="location">
-          <context context-type="sourcefile">src/app/services/upload-documents.service.ts</context>
-          <context context-type="linenumber">42</context>
+          <context context-type="sourcefile">src/app/services/websocket-status.service.ts</context>
+          <context context-type="linenumber">170</context>
         </context-group>
-        <target state="final">đang chờ xử lý...</target>
+        <target state="final">Đã tải lên 100%, đang xử lý...</target>
+      </trans-unit>
+      <trans-unit id="6969314956381906220" datatype="html" approved="yes">
+        <source>Uploaded successfully. Awaiting approval.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/services/websocket-status.service.ts</context>
+          <context context-type="linenumber">177</context>
+        </context-group>
+        <target state="final">Đã tải lên thành công, chờ kiểm duyệt.</target>
+      </trans-unit>
+      <trans-unit id="4022727317809065103" datatype="html" approved="yes">
+        <source>Upload successful.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/services/websocket-status.service.ts</context>
+          <context context-type="linenumber">178</context>
+        </context-group>
+        <target state="final">Tải lên thành công.</target>
       </trans-unit>
       <trans-unit id="1405142710727603568" datatype="html" approved="yes">
         <source>HTTP error: <x id="PH" equiv-text="error.status"/> <x id="PH_1" equiv-text="error.statusText"/></source>
@@ -13108,6 +13124,290 @@
           <context context-type="linenumber">417</context>
         </context-group>
         <target state="final">Kết thúc</target>
+      </trans-unit>
+      <trans-unit id="7861389751355579174" datatype="html" approved="yes">
+        <source>Analytics</source>
+        <target state="final">Phân tích</target>
+      </trans-unit>
+      <trans-unit id="7036820604966355156" datatype="html" approved="yes">
+        <source>Explore trends and distributions across your documents</source>
+        <target state="final">Khám phá xu hướng và sự phân bố trong kho tài liệu của bạn</target>
+      </trans-unit>
+      <trans-unit id="4163272119298020373" datatype="html" approved="yes">
+        <source>Filters</source>
+        <target state="final">Bộ lọc</target>
+      </trans-unit>
+      <trans-unit id="6575848594881500808" datatype="html" approved="yes">
+        <source>Date range presets</source>
+        <target state="final">Khoảng thời gian đặt sẵn</target>
+      </trans-unit>
+      <trans-unit id="39678633365400657" datatype="html" approved="yes">
+        <source>Added from</source>
+        <target state="final">Ngày thêm từ</target>
+      </trans-unit>
+      <trans-unit id="6614701838223762747" datatype="html" approved="yes">
+        <source>Added to</source>
+        <target state="final">Ngày thêm đến</target>
+      </trans-unit>
+      <trans-unit id="8992413887374905254" datatype="html" approved="yes">
+        <source>All document types</source>
+        <target state="final">Tất cả loại tài liệu</target>
+      </trans-unit>
+      <trans-unit id="8212707084136825616" datatype="html" approved="yes">
+        <source>All correspondents</source>
+        <target state="final">Tất cả đối tác</target>
+      </trans-unit>
+      <trans-unit id="5194865723601669076" datatype="html" approved="yes">
+        <source>All tags</source>
+        <target state="final">Tất cả nhãn</target>
+      </trans-unit>
+      <trans-unit id="4567610722325244041" datatype="html" approved="yes">
+        <source>All storage paths</source>
+        <target state="final">Tất cả đường dẫn lưu trữ</target>
+      </trans-unit>
+      <trans-unit id="5478121364779850827" datatype="html" approved="yes">
+        <source> Reset </source>
+        <target state="final"> Đặt lại </target>
+      </trans-unit>
+      <trans-unit id="6704088225438410096" datatype="html" approved="yes">
+        <source>Apply filters</source>
+        <target state="final">Áp dụng bộ lọc</target>
+      </trans-unit>
+      <trans-unit id="5717355661357017349" datatype="html" approved="yes">
+        <source> Try again </source>
+        <target state="final"> Thử lại </target>
+      </trans-unit>
+      <trans-unit id="1963130891637656787" datatype="html" approved="yes">
+        <source>Loading analytics</source>
+        <target state="final">Đang tải dữ liệu phân tích</target>
+      </trans-unit>
+      <trans-unit id="4193327697253531568" datatype="html" approved="yes">
+        <source>Document summary</source>
+        <target state="final">Tổng quan tài liệu</target>
+      </trans-unit>
+      <trans-unit id="5034150375687642940" datatype="html" approved="yes">
+        <source>Document types used</source>
+        <target state="final">Số loại tài liệu đã dùng</target>
+      </trans-unit>
+      <trans-unit id="6577347050167167889" datatype="html" approved="yes">
+        <source>Correspondents represented</source>
+        <target state="final">Số đối tác có tài liệu</target>
+      </trans-unit>
+      <trans-unit id="4448170938591160825" datatype="html" approved="yes">
+        <source>No documents match these filters</source>
+        <target state="final">Không có tài liệu nào khớp với các bộ lọc này</target>
+      </trans-unit>
+      <trans-unit id="1711173413161599575" datatype="html" approved="yes">
+        <source> Try a wider date range or remove one of the attribute filters. </source>
+        <target state="final"> Hãy thử khoảng ngày rộng hơn hoặc bỏ bớt một bộ lọc thuộc tính. </target>
+      </trans-unit>
+      <trans-unit id="1269946983345336783" datatype="html" approved="yes">
+        <source> Reset filters </source>
+        <target state="final"> Đặt lại bộ lọc </target>
+      </trans-unit>
+      <trans-unit id="6908540669616562940" datatype="html" approved="yes">
+        <source>Document distributions</source>
+        <target state="final">Phân bố tài liệu</target>
+      </trans-unit>
+      <trans-unit id="9181821444359444335" datatype="html" approved="yes">
+        <source> Documents added over time </source>
+        <target state="final"> Tài liệu được thêm theo thời gian </target>
+      </trans-unit>
+      <trans-unit id="4589471575934924249" datatype="html" approved="yes">
+        <source>Top document distributions</source>
+        <target state="final">Các nhóm tài liệu phổ biến nhất</target>
+      </trans-unit>
+      <trans-unit id="6786178393115692756" datatype="html" approved="yes">
+        <source>Top document types</source>
+        <target state="final">Các loại tài liệu phổ biến nhất</target>
+      </trans-unit>
+      <trans-unit id="2809021840608431342" datatype="html" approved="yes">
+        <source> No document types in this period. </source>
+        <target state="final"> Không có loại tài liệu nào trong khoảng thời gian này. </target>
+      </trans-unit>
+      <trans-unit id="3118172371480210589" datatype="html" approved="yes">
+        <source>Top correspondents</source>
+        <target state="final">Các đối tác phổ biến nhất</target>
+      </trans-unit>
+      <trans-unit id="6709224979893285725" datatype="html" approved="yes">
+        <source> No correspondents in this period. </source>
+        <target state="final"> Không có đối tác nào trong khoảng thời gian này. </target>
+      </trans-unit>
+      <trans-unit id="2263639844244061466" datatype="html" approved="yes">
+        <source>Top file formats</source>
+        <target state="final">Các định dạng tệp phổ biến nhất</target>
+      </trans-unit>
+      <trans-unit id="8812079016438898025" datatype="html" approved="yes">
+        <source> No file formats in this period. </source>
+        <target state="final"> Không có định dạng tệp nào trong khoảng thời gian này. </target>
+      </trans-unit>
+      <trans-unit id="9019651111955599289" datatype="html" approved="yes">
+        <source>90 days</source>
+        <target state="final">90 ngày</target>
+      </trans-unit>
+      <trans-unit id="6460579959128419570" datatype="html" approved="yes">
+        <source>12 months</source>
+        <target state="final">12 tháng</target>
+      </trans-unit>
+      <trans-unit id="8374469771597239476" datatype="html" approved="yes">
+        <source>Types</source>
+        <target state="final">Loại</target>
+      </trans-unit>
+      <trans-unit id="7139496590456201821" datatype="html" approved="yes">
+        <source>No document type</source>
+        <target state="final">Chưa có loại tài liệu</target>
+      </trans-unit>
+      <trans-unit id="2057462794608190902" datatype="html" approved="yes">
+        <source>Untagged</source>
+        <target state="final">Chưa gắn nhãn</target>
+      </trans-unit>
+      <trans-unit id="1364133575417095385" datatype="html" approved="yes">
+        <source>No correspondent</source>
+        <target state="final">Chưa có đối tác</target>
+      </trans-unit>
+      <trans-unit id="1163790456544461868" datatype="html" approved="yes">
+        <source>One document may contribute to more than one tag slice.</source>
+        <target state="final">Một tài liệu có thể được tính vào nhiều nhóm nhãn.</target>
+      </trans-unit>
+      <trans-unit id="1695130229559870235" datatype="html" approved="yes">
+        <source>Choose both a start date and an end date.</source>
+        <target state="final">Vui lòng chọn cả ngày bắt đầu và ngày kết thúc.</target>
+      </trans-unit>
+      <trans-unit id="3583642188975818528" datatype="html" approved="yes">
+        <source>The start date must not be after the end date.</source>
+        <target state="final">Ngày bắt đầu không được sau ngày kết thúc.</target>
+      </trans-unit>
+      <trans-unit id="4793949615522361673" datatype="html" approved="yes">
+        <source>Unable to load analytics. Check the filters and try again.</source>
+        <target state="final">Không thể tải dữ liệu phân tích. Hãy kiểm tra các bộ lọc rồi thử lại.</target>
+      </trans-unit>
+      <trans-unit id="2451656483824020015" datatype="html" approved="yes">
+        <source>Citation</source>
+        <target state="final">Trích dẫn</target>
+      </trans-unit>
+      <trans-unit id="7243033399717786784" datatype="html" approved="yes">
+        <source>No citation has been added to this document.</source>
+        <target state="final">Chưa có thông tin trích dẫn cho tài liệu này.</target>
+      </trans-unit>
+      <trans-unit id="5436148037494327972" datatype="html" approved="yes">
+        <source>Add citation</source>
+        <target state="final">Thêm trích dẫn</target>
+      </trans-unit>
+      <trans-unit id="1362080061214626975" datatype="html" approved="yes">
+        <source>Source type</source>
+        <target state="final">Loại nguồn</target>
+      </trans-unit>
+      <trans-unit id="2499221531309443524" datatype="html" approved="yes">
+        <source>Journal article</source>
+        <target state="final">Bài báo khoa học</target>
+      </trans-unit>
+      <trans-unit id="4335548177977692221" datatype="html" approved="yes">
+        <source>Book</source>
+        <target state="final">Sách</target>
+      </trans-unit>
+      <trans-unit id="6952242034697821025" datatype="html" approved="yes">
+        <source>Title is required.</source>
+        <target state="final">Tiêu đề là bắt buộc.</target>
+      </trans-unit>
+      <trans-unit id="5505637243815082364" datatype="html" approved="yes">
+        <source>Authors</source>
+        <target state="final">Tác giả</target>
+      </trans-unit>
+      <trans-unit id="5536162196438013100" datatype="html" approved="yes">
+        <source>Add author</source>
+        <target state="final">Thêm tác giả</target>
+      </trans-unit>
+      <trans-unit id="1082134363661396738" datatype="html" approved="yes">
+        <source>Given names</source>
+        <target state="final">Tên</target>
+      </trans-unit>
+      <trans-unit id="1561529535397272209" datatype="html" approved="yes">
+        <source>Family name</source>
+        <target state="final">Họ</target>
+      </trans-unit>
+      <trans-unit id="5919076066014688027" datatype="html" approved="yes">
+        <source>Move author up</source>
+        <target state="final">Di chuyển tác giả lên</target>
+      </trans-unit>
+      <trans-unit id="5214606461869880457" datatype="html" approved="yes">
+        <source>Move author down</source>
+        <target state="final">Di chuyển tác giả xuống</target>
+      </trans-unit>
+      <trans-unit id="5927804841350200788" datatype="html" approved="yes">
+        <source>Remove author</source>
+        <target state="final">Xóa tác giả</target>
+      </trans-unit>
+      <trans-unit id="8031814224770527343" datatype="html" approved="yes">
+        <source>No authors specified.</source>
+        <target state="final">Chưa nhập tác giả.</target>
+      </trans-unit>
+      <trans-unit id="7177716377286291602" datatype="html" approved="yes">
+        <source>Publication year</source>
+        <target state="final">Năm xuất bản</target>
+      </trans-unit>
+      <trans-unit id="2323234325734266432" datatype="html" approved="yes">
+        <source>Journal title</source>
+        <target state="final">Tên tạp chí</target>
+      </trans-unit>
+      <trans-unit id="434404492084234684" datatype="html" approved="yes">
+        <source>Volume</source>
+        <target state="final">Tập</target>
+      </trans-unit>
+      <trans-unit id="5833626790712999947" datatype="html" approved="yes">
+        <source>Issue</source>
+        <target state="final">Số</target>
+      </trans-unit>
+      <trans-unit id="7734042519638532672" datatype="html" approved="yes">
+        <source>Publisher</source>
+        <target state="final">Nhà xuất bản</target>
+      </trans-unit>
+      <trans-unit id="3603937053948195893" datatype="html" approved="yes">
+        <source>Edition</source>
+        <target state="final">Lần xuất bản</target>
+      </trans-unit>
+      <trans-unit id="2150654749128134996" datatype="html" approved="yes">
+        <source>For example: 2nd ed.</source>
+        <target state="final">Ví dụ: ấn bản thứ 2</target>
+      </trans-unit>
+      <trans-unit id="5745307768577725072" datatype="html" approved="yes">
+        <source>Enter a valid URL beginning with http:// or https://.</source>
+        <target state="final">Nhập URL hợp lệ bắt đầu bằng http:// hoặc https://.</target>
+      </trans-unit>
+      <trans-unit id="6373105143993475383" datatype="html" approved="yes">
+        <source>DOI</source>
+        <target state="final">DOI</target>
+      </trans-unit>
+      <trans-unit id="2375260419993138758" datatype="html" approved="yes">
+        <source>URL</source>
+        <target state="final">URL</target>
+      </trans-unit>
+      <trans-unit id="4528786656301548421" datatype="html" approved="yes">
+        <source>APA 7 preview</source>
+        <target state="final">Xem trước APA 7</target>
+      </trans-unit>
+      <trans-unit id="1538633144539422189" datatype="html" approved="yes">
+        <source>Save the document to update the citation preview.</source>
+        <target state="final">Lưu tài liệu để cập nhật bản xem trước trích dẫn.</target>
+      </trans-unit>
+      <trans-unit id="9165837128193063746" datatype="html" approved="yes">
+        <source>No citation preview is available.</source>
+        <target state="final">Chưa có bản xem trước trích dẫn.</target>
+      </trans-unit>
+      <trans-unit id="5151496356522437744" datatype="html" approved="yes">
+        <source>Copy citation</source>
+        <target state="final">Sao chép trích dẫn</target>
+      </trans-unit>
+      <trans-unit id="8606108902464600394" datatype="html" approved="yes">
+        <source>Remove citation</source>
+        <target state="final">Xóa trích dẫn</target>
+      </trans-unit>
+      <trans-unit id="8404905570932175894" datatype="html" approved="yes">
+        <source>Citation copied to clipboard.</source>
+        <target state="final">Đã sao chép trích dẫn.</target>
+      </trans-unit>
+      <trans-unit id="6067845764715673317" datatype="html" approved="yes">
+        <source>Unable to copy citation.</source>
+        <target state="final">Không thể sao chép trích dẫn.</target>
       </trans-unit>
     </body>
   </file>

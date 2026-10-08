@@ -121,6 +121,10 @@ export interface Document extends ObjectWithPermissions {
 
   title?: string
 
+  citation?: DocumentCitation
+
+  citation_text?: string
+
   content?: string
 
   tags?: number[]
@@ -177,6 +181,28 @@ export interface Document extends ObjectWithPermissions {
 
   // Frontend only
   __changedFields?: string[]
+}
+
+export type DocumentCitationType = 'article-journal' | 'book'
+
+export interface DocumentCitationAuthor {
+  given?: string
+  family?: string
+}
+
+export interface DocumentCitation {
+  type: DocumentCitationType
+  title: string
+  author?: DocumentCitationAuthor[]
+  issued?: { 'date-parts': [[number]] }
+  'container-title'?: string
+  volume?: string
+  issue?: string
+  page?: string
+  publisher?: string
+  edition?: string
+  DOI?: string
+  URL?: string
 }
 
 export enum DocumentApprovalStatus {

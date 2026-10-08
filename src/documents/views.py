@@ -3336,6 +3336,7 @@ class PostDocumentView(GenericAPIView[Any]):
             source=DocumentSource.WebUI if from_webui else DocumentSource.ApiUpload,
             original_file=temp_file_path,
         )
+        needs_approval = document_needs_approval(request.user)
         custom_fields = None
         if isinstance(cf, dict) and cf:
             custom_fields = cf
@@ -3352,7 +3353,7 @@ class PostDocumentView(GenericAPIView[Any]):
             asn=archive_serial_number,
             owner_id=request.user.id,
             custom_fields=custom_fields,
-            needs_approval=document_needs_approval(request.user),
+            needs_approval=needs_approval,
         )
 
         async_task = consume_file.apply_async(
@@ -3366,6 +3367,13 @@ class PostDocumentView(GenericAPIView[Any]):
             },
         )
 
+        if from_webui:
+            return Response(
+                {
+                    "task_id": async_task.id,
+                    "needs_approval": needs_approval,
+                },
+            )
         return Response(async_task.id)
 
 

@@ -341,6 +341,25 @@ class TestConsumer(
         self.assertEqual(document.title, "Override Title")
         self._assert_first_last_send_progress()
 
+    def testOverrideCitation(self) -> None:
+        citation = {
+            "type": "book",
+            "title": "Override citation",
+            "author": [{"given": "Ada", "family": "Lovelace"}],
+        }
+
+        with self.get_consumer(
+            self.get_test_file(),
+            DocumentMetadataOverrides(citation=citation),
+        ) as consumer:
+            consumer.run()
+
+            document = Document.objects.first()
+            assert document is not None
+
+        self.assertEqual(document.citation, citation)
+        self._assert_first_last_send_progress()
+
     def testOverrideCorrespondent(self) -> None:
         c = Correspondent.objects.create(name="test")
 

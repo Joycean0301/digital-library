@@ -116,6 +116,98 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
 
         self.assertEqual(len(Document.objects.all()), 0)
 
+    def test_document_citation_can_be_saved_and_formatted(self) -> None:
+        document = DocumentFactory()
+        citation = {
+            "type": "book",
+            "title": "Computing machinery and intelligence",
+            "author": [{"given": "Alan Mathison", "family": "Turing"}],
+            "issued": {"date-parts": [[1950]]},
+            "publisher": "Mind",
+            "DOI": "https://doi.org/10.1093/mind/LIX.236.433",
+        }
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": citation},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["citation"]["DOI"], "10.1093/mind/LIX.236.433")
+        self.assertEqual(
+            response.data["citation_text"],
+            "Turing, A. M. (1950). Computing machinery and intelligence. "
+            "Mind. https://doi.org/10.1093/mind/LIX.236.433",
+        )
+        document.refresh_from_db()
+        self.assertEqual(document.citation, response.data["citation"])
+
+    def test_document_citation_can_be_cleared(self) -> None:
+        document = DocumentFactory(
+            citation={"type": "book", "title": "A book"},
+        )
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": None},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsNone(response.data["citation"])
+        self.assertIsNone(response.data["citation_text"])
+
+    def test_document_citation_requires_a_title(self) -> None:
+        document = DocumentFactory()
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": {"type": "book", "title": ""}},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("title", response.data["citation"])
+
+    def test_document_citation_uses_document_permissions(self) -> None:
+        owner = User.objects.create_user(username="citation_owner")
+        viewer = User.objects.create_user(username="citation_viewer")
+        viewer.user_permissions.add(
+            Permission.objects.get(codename="view_document"),
+        )
+        document = DocumentFactory(
+            owner=owner,
+            citation={"type": "book", "title": "Visible citation"},
+        )
+        assign_perm("view_document", viewer, document)
+        self.client.force_authenticate(viewer)
+
+        response = self.client.get(f"/api/documents/{document.pk}/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["citation_text"], "Visible citation. (n.d.).")
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": {"type": "book", "title": "Changed citation"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        viewer.user_permissions.add(
+            Permission.objects.get(codename="change_document"),
+        )
+        assign_perm("change_document", viewer, document)
+        viewer = User.objects.get(pk=viewer.pk)
+        self.client.force_authenticate(viewer)
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": {"type": "book", "title": "Changed citation"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
     def test_document_fields(self) -> None:
         c = Correspondent.objects.create(name="c", pk=41)
         dt = DocumentType.objects.create(name="dt", pk=63)
@@ -2284,10 +2376,41 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            {
+                "task_id": self.consume_file_mock.return_value.id,
+                "needs_approval": False,
+            },
+        )
 
         input_doc, _ = self.assert_queue_consumption_task_call_args()
 
         self.assertEqual(input_doc.source, WorkflowTrigger.DocumentSourceChoices.WEB_UI)
+
+    @override_settings(ENABLE_DOCUMENT_APPROVAL=True)
+    def test_webui_upload_reports_when_approval_is_required(self) -> None:
+        self.consume_file_mock.return_value = celery.result.AsyncResult(
+            id=str(uuid.uuid4()),
+        )
+        uploader = User.objects.create_user(username="uploader")
+        uploader.user_permissions.add(Permission.objects.get(codename="add_document"))
+        self.client.force_authenticate(user=uploader)
+
+        with (Path(__file__).parent / "samples" / "simple.pdf").open("rb") as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {"document": f, "from_webui": True},
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            response.data,
+            {
+                "task_id": self.consume_file_mock.return_value.id,
+                "needs_approval": True,
+            },
+        )
 
     def test_upload_invalid_pdf(self) -> None:
         """

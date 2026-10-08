@@ -58,6 +58,10 @@ export class FileStatus {
 
   ownerId: number
 
+  isWebUiUpload = false
+
+  needsApproval = false
+
   getProgress(): number {
     switch (this.phase) {
       case FileStatusPhase.STARTED:
@@ -72,6 +76,19 @@ export class FileStatus {
       case FileStatusPhase.FAILED:
         return 1.0
     }
+  }
+
+  getPhaseProgress(): number {
+    if (
+      this.phase === FileStatusPhase.SUCCESS ||
+      this.phase === FileStatusPhase.FAILED
+    ) {
+      return 1
+    }
+    if (!this.currentPhaseMaxProgress) {
+      return 0
+    }
+    return Math.min(this.currentPhaseProgress / this.currentPhaseMaxProgress, 1)
   }
 
   updateProgress(
@@ -137,8 +154,56 @@ export class WebsocketStatusService {
   newFileUpload(filename: string): FileStatus {
     let status = new FileStatus()
     status.filename = filename
+    status.isWebUiUpload = true
     this.consumerStatus.update((statuses) => [...statuses, status])
     return status
+  }
+
+  uploadAccepted(status: FileStatus, taskId: string, needsApproval: boolean) {
+    status.taskId = taskId
+    status.needsApproval = needsApproval
+    if (needsApproval) {
+      if (status.phase === FileStatusPhase.SUCCESS) {
+        this.setCompletedUploadMessage(status)
+        this.statusChanged()
+      } else if (status.phase !== FileStatusPhase.FAILED) {
+        this.completeUpload(status)
+      }
+      return
+    }
+    if (status.phase === FileStatusPhase.SUCCESS) {
+      this.setCompletedUploadMessage(status)
+    } else {
+      const uploadSize = status.currentPhaseMaxProgress || 1
+      status.updateProgress(FileStatusPhase.UPLOADING, uploadSize, uploadSize)
+      status.message = $localize`Upload complete, processing...`
+    }
+    this.statusChanged()
+  }
+
+  completeUpload(status: FileStatus, documentId?: number) {
+    if (
+      status.phase === FileStatusPhase.SUCCESS ||
+      status.phase === FileStatusPhase.FAILED
+    ) {
+      return
+    }
+
+    status.updateProgress(FileStatusPhase.SUCCESS, 1, 1)
+    if (documentId != null) {
+      status.documentId = documentId
+    }
+    if (status.isWebUiUpload) {
+      this.setCompletedUploadMessage(status)
+    }
+    this.statusChanged()
+    this.documentConsumptionFinishedSubject.next(status)
+  }
+
+  private setCompletedUploadMessage(status: FileStatus) {
+    status.message = status.needsApproval
+      ? $localize`Uploaded successfully. Awaiting approval.`
+      : $localize`Upload successful.`
   }
 
   statusChanged() {
@@ -240,9 +305,14 @@ export class WebsocketStatusService {
     let statusMessageGet = this.get(messageData.task_id, messageData.filename)
     let status = statusMessageGet.status
     let created = statusMessageGet.created
+    const previousPhase = status.phase
 
+    const incomingPhase =
+      messageData.status in FileStatusPhase
+        ? FileStatusPhase[messageData.status]
+        : FileStatusPhase.WORKING
     status.updateProgress(
-      FileStatusPhase.WORKING,
+      incomingPhase,
       messageData.current_progress,
       messageData.max_progress
     )
@@ -253,8 +323,8 @@ export class WebsocketStatusService {
     }
     status.documentId = messageData.document_id
 
-    if (messageData.status in FileStatusPhase) {
-      status.phase = FileStatusPhase[messageData.status]
+    if (status.phase === FileStatusPhase.SUCCESS && status.isWebUiUpload) {
+      this.setCompletedUploadMessage(status)
     }
     this.statusChanged()
 
@@ -264,11 +334,15 @@ export class WebsocketStatusService {
         break
 
       case FileStatusPhase.SUCCESS:
-        this.documentConsumptionFinishedSubject.next(status)
+        if (previousPhase !== FileStatusPhase.SUCCESS) {
+          this.documentConsumptionFinishedSubject.next(status)
+        }
         break
 
       case FileStatusPhase.FAILED:
-        this.documentConsumptionFailedSubject.next(status)
+        if (previousPhase !== FileStatusPhase.FAILED) {
+          this.documentConsumptionFailedSubject.next(status)
+        }
         break
 
       default:
