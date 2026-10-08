@@ -116,6 +116,98 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
 
         self.assertEqual(len(Document.objects.all()), 0)
 
+    def test_document_citation_can_be_saved_and_formatted(self) -> None:
+        document = DocumentFactory()
+        citation = {
+            "type": "book",
+            "title": "Computing machinery and intelligence",
+            "author": [{"given": "Alan Mathison", "family": "Turing"}],
+            "issued": {"date-parts": [[1950]]},
+            "publisher": "Mind",
+            "DOI": "https://doi.org/10.1093/mind/LIX.236.433",
+        }
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": citation},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["citation"]["DOI"], "10.1093/mind/LIX.236.433")
+        self.assertEqual(
+            response.data["citation_text"],
+            "Turing, A. M. (1950). Computing machinery and intelligence. "
+            "Mind. https://doi.org/10.1093/mind/LIX.236.433",
+        )
+        document.refresh_from_db()
+        self.assertEqual(document.citation, response.data["citation"])
+
+    def test_document_citation_can_be_cleared(self) -> None:
+        document = DocumentFactory(
+            citation={"type": "book", "title": "A book"},
+        )
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": None},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsNone(response.data["citation"])
+        self.assertIsNone(response.data["citation_text"])
+
+    def test_document_citation_requires_a_title(self) -> None:
+        document = DocumentFactory()
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": {"type": "book", "title": ""}},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("title", response.data["citation"])
+
+    def test_document_citation_uses_document_permissions(self) -> None:
+        owner = User.objects.create_user(username="citation_owner")
+        viewer = User.objects.create_user(username="citation_viewer")
+        viewer.user_permissions.add(
+            Permission.objects.get(codename="view_document"),
+        )
+        document = DocumentFactory(
+            owner=owner,
+            citation={"type": "book", "title": "Visible citation"},
+        )
+        assign_perm("view_document", viewer, document)
+        self.client.force_authenticate(viewer)
+
+        response = self.client.get(f"/api/documents/{document.pk}/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["citation_text"], "Visible citation. (n.d.).")
+
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": {"type": "book", "title": "Changed citation"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+        viewer.user_permissions.add(
+            Permission.objects.get(codename="change_document"),
+        )
+        assign_perm("change_document", viewer, document)
+        viewer = User.objects.get(pk=viewer.pk)
+        self.client.force_authenticate(viewer)
+        response = self.client.patch(
+            f"/api/documents/{document.pk}/",
+            {"citation": {"type": "book", "title": "Changed citation"}},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
     def test_document_fields(self) -> None:
         c = Correspondent.objects.create(name="c", pk=41)
         dt = DocumentType.objects.create(name="dt", pk=63)

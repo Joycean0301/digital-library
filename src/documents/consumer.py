@@ -900,6 +900,9 @@ class ConsumerPlugin(
         if self.metadata.needs_approval:
             document.approval_status = Document.ApprovalStatus.PENDING
 
+        if self.metadata.citation is not None:
+            document.citation = self.metadata.citation
+
         if self.metadata.owner_id:
             document.owner = User.objects.get(
                 pk=self.metadata.owner_id,

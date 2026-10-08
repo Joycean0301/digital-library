@@ -1,4 +1,5 @@
 import { AsyncPipe, NgTemplateOutlet } from '@angular/common'
+import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard'
 import { HttpClient, HttpResponse } from '@angular/common/http'
 import {
   Component,
@@ -14,6 +15,7 @@ import {
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
+  Validators,
 } from '@angular/forms'
 import { ActivatedRoute, Router, RouterModule } from '@angular/router'
 import {
@@ -44,7 +46,12 @@ import { Correspondent } from 'src/app/data/correspondent'
 import { CustomField, CustomFieldDataType } from 'src/app/data/custom-field'
 import { CustomFieldInstance } from 'src/app/data/custom-field-instance'
 import { DataType } from 'src/app/data/datatype'
-import { Document, DocumentVersionInfo } from 'src/app/data/document'
+import {
+  Document,
+  DocumentCitation,
+  DocumentCitationType,
+  DocumentVersionInfo,
+} from 'src/app/data/document'
 import { DocumentMetadata } from 'src/app/data/document-metadata'
 import { DocumentNote } from 'src/app/data/document-note'
 import { DocumentSuggestions } from 'src/app/data/document-suggestions'
@@ -144,6 +151,7 @@ enum DocumentDetailNavIDs {
   History = 7,
   Duplicates = 8,
   Related = 9,
+  Citation = 10,
 }
 
 enum ContentRenderType {
@@ -196,6 +204,7 @@ interface IncomingDocumentUpdate {
     RouterModule,
     PngxPdfViewerComponent,
     DocumentVersionDropdownComponent,
+    ClipboardModule,
   ],
 })
 export class DocumentDetailComponent
@@ -226,6 +235,7 @@ export class DocumentDetailComponent
   private deviceDetectorService = inject(DeviceDetectorService)
   private savedViewService = inject(SavedViewService)
   private readonly websocketStatusService = inject(WebsocketStatusService)
+  private readonly clipboard = inject(Clipboard)
 
   @ViewChild('inputTitle')
   titleInput: TextComponent
@@ -276,6 +286,29 @@ export class DocumentDetailComponent
     tags: new FormControl([]),
     permissions_form: new FormControl(null),
     custom_fields: new FormArray([]),
+    citation: new FormControl(null),
+  })
+
+  readonly citationEnabled = signal(false)
+  readonly citationForm = new FormGroup({
+    type: new FormControl<DocumentCitationType>('article-journal', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    title: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    author: new FormArray([]),
+    year: new FormControl<number>(null, [Validators.min(1), Validators.max(9999)]),
+    containerTitle: new FormControl(''),
+    volume: new FormControl(''),
+    issue: new FormControl(''),
+    page: new FormControl(''),
+    publisher: new FormControl(''),
+    edition: new FormControl(''),
+    DOI: new FormControl(''),
+    URL: new FormControl('', Validators.pattern(/^https?:\/\/.+/i)),
   })
 
   readonly previewCurrentPage = signal(1)
@@ -443,6 +476,154 @@ export class DocumentDetailComponent
     }
   }
 
+  get citationAuthors(): FormArray {
+    return this.citationForm.get('author') as FormArray
+  }
+
+  get citationType(): DocumentCitationType {
+    return this.citationForm.get('type').value
+  }
+
+  private newCitationAuthor(given = '', family = ''): FormGroup {
+    return new FormGroup({
+      given: new FormControl(given),
+      family: new FormControl(family),
+    })
+  }
+
+  private prepareCitationForm(citation: DocumentCitation | null): void {
+    this.citationEnabled.set(!!citation)
+    this.citationAuthors.clear({ emitEvent: false })
+    this.citationForm.reset(
+      {
+        type: citation?.type ?? 'article-journal',
+        title: citation?.title ?? '',
+        year: citation?.issued?.['date-parts']?.[0]?.[0] ?? null,
+        containerTitle: citation?.['container-title'] ?? '',
+        volume: citation?.volume ?? '',
+        issue: citation?.issue ?? '',
+        page: citation?.page ?? '',
+        publisher: citation?.publisher ?? '',
+        edition: citation?.edition ?? '',
+        DOI: citation?.DOI ?? '',
+        URL: citation?.URL ?? '',
+      },
+      { emitEvent: false }
+    )
+    citation?.author?.forEach((author) =>
+      this.citationAuthors.push(
+        this.newCitationAuthor(author.given, author.family),
+        { emitEvent: false }
+      )
+    )
+    this.citationForm.markAsPristine()
+    if (this.userCanEditDoc(this.document())) {
+      this.citationForm.enable({ emitEvent: false })
+    } else {
+      this.citationForm.disable({ emitEvent: false })
+    }
+  }
+
+  private optionalCitationValue(value: string): string | undefined {
+    const trimmed = value?.trim()
+    return trimmed || undefined
+  }
+
+  private citationFromForm(): DocumentCitation {
+    const value = this.citationForm.getRawValue()
+    const citation: DocumentCitation = {
+      type: value.type,
+      title: value.title.trim(),
+    }
+    const authors = value.author
+      .map((author) => ({
+        given: this.optionalCitationValue(author.given),
+        family: this.optionalCitationValue(author.family),
+      }))
+      .filter((author) => author.given || author.family)
+    if (authors.length) citation.author = authors
+    if (value.year != null) {
+      citation.issued = { 'date-parts': [[Number(value.year)]] }
+    }
+
+    if (value.type === 'article-journal') {
+      const containerTitle = this.optionalCitationValue(value.containerTitle)
+      const volume = this.optionalCitationValue(value.volume)
+      const issue = this.optionalCitationValue(value.issue)
+      const page = this.optionalCitationValue(value.page)
+      if (containerTitle) citation['container-title'] = containerTitle
+      if (volume) citation.volume = volume
+      if (issue) citation.issue = issue
+      if (page) citation.page = page
+    } else {
+      const publisher = this.optionalCitationValue(value.publisher)
+      const edition = this.optionalCitationValue(value.edition)
+      if (publisher) citation.publisher = publisher
+      if (edition) citation.edition = edition
+    }
+    const doi = this.optionalCitationValue(value.DOI)
+    const url = this.optionalCitationValue(value.URL)
+    if (doi) citation.DOI = doi
+    if (url) citation.URL = url
+    return citation
+  }
+
+  private syncCitationControl(): void {
+    if (!this.citationEnabled()) return
+    const control = this.documentForm.get('citation')
+    control.setValue(this.citationFromForm())
+    control.markAsDirty()
+    control.setErrors(this.citationForm.valid ? null : { citation: true })
+  }
+
+  enableCitation(): void {
+    this.citationEnabled.set(true)
+    this.citationForm.enable({ emitEvent: false })
+    this.citationForm.markAsDirty()
+    this.syncCitationControl()
+  }
+
+  removeCitation(): void {
+    this.citationEnabled.set(false)
+    this.citationForm.markAsPristine()
+    const control = this.documentForm.get('citation')
+    control.setValue(null)
+    control.setErrors(null)
+    control.markAsDirty()
+  }
+
+  addCitationAuthor(): void {
+    this.citationAuthors.push(this.newCitationAuthor())
+    this.citationForm.markAsDirty()
+    this.syncCitationControl()
+  }
+
+  removeCitationAuthor(index: number): void {
+    this.citationAuthors.removeAt(index)
+    this.citationForm.markAsDirty()
+    this.syncCitationControl()
+  }
+
+  moveCitationAuthor(index: number, offset: number): void {
+    const destination = index + offset
+    if (destination < 0 || destination >= this.citationAuthors.length) return
+    const author = this.citationAuthors.at(index)
+    this.citationAuthors.removeAt(index, { emitEvent: false })
+    this.citationAuthors.insert(destination, author)
+    this.citationForm.markAsDirty()
+    this.syncCitationControl()
+  }
+
+  copyCitation(): void {
+    const citationText = this.document()?.citation_text
+    if (!citationText || this.documentForm.get('citation').dirty) return
+    if (this.clipboard.copy(citationText)) {
+      this.toastService.showInfo($localize`Citation copied to clipboard.`)
+    } else {
+      this.toastService.showError($localize`Unable to copy citation.`)
+    }
+  }
+
   private mapFormToDoc(value: any): any {
     const docValues = { ...value }
     docValues['owner'] = value['permissions_form']?.owner
@@ -453,6 +634,7 @@ export class DocumentDetailComponent
 
   private prepareForm(doc: Document): void {
     this.documentForm.reset(this.mapDocToForm(doc), { emitEvent: false })
+    this.prepareCitationForm(doc.citation)
     if (!this.userCanEditDoc(doc)) {
       this.documentForm.disable({ emitEvent: false })
     } else {
@@ -487,6 +669,9 @@ export class DocumentDetailComponent
         set_permissions: originalDocument.permissions,
       },
       custom_fields: [...originalDocument.custom_fields],
+      citation: originalDocument.citation
+        ? JSON.parse(JSON.stringify(originalDocument.citation))
+        : null,
     })
     this.isDirty$ = dirtyCheck(this.documentForm, this.store.asObservable())
     this.isDirty$
@@ -810,6 +995,9 @@ export class DocumentDetailComponent
         this.error.set(null)
         Object.assign(this.document(), this.mapFormToDoc(values))
       })
+    this.citationForm.valueChanges
+      .pipe(takeUntil(this.unsubscribeNotifier))
+      .subscribe(() => this.syncCitationControl())
 
     if (
       this.permissionsService.currentUserCan(
@@ -1267,6 +1455,7 @@ export class DocumentDetailComponent
           }
           this.title.set(doc.title)
           this.updateFormForCustomFields()
+          this.prepareCitationForm(doc.citation)
           this.documentForm.patchValue(doc)
           this.documentForm.markAsPristine()
           this.openDocumentService.setDirty(doc, false)
@@ -1299,6 +1488,10 @@ export class DocumentDetailComponent
   }
 
   save(close: boolean = false) {
+    if (this.documentForm.invalid) {
+      this.citationForm.markAllAsTouched()
+      return
+    }
     this.networkActive.set(true)
     ;(document.activeElement as HTMLElement)?.dispatchEvent(new Event('change'))
     this.documentsService
@@ -1310,6 +1503,10 @@ export class DocumentDetailComponent
           this.lastLocalSaveModified = docValues.modified ?? null
           // in case data changed while saving eg removing inbox_tags
           this.documentForm.patchValue(docValues)
+          this.document().citation = docValues.citation
+          this.document().citation_text = docValues.citation_text
+          this.documentForm.get('citation').markAsPristine()
+          this.citationForm.markAsPristine()
           const newValues = Object.assign({}, this.documentForm.value)
           newValues.tags = [...docValues.tags]
           newValues.custom_fields = [...docValues.custom_fields]

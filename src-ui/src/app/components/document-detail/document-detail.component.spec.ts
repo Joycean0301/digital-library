@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common'
+import { Clipboard } from '@angular/cdk/clipboard'
 import {
   HttpHeaders,
   HttpResponse,
@@ -137,6 +138,7 @@ describe('DocumentDetailComponent', () => {
   let deviceDetectorService: DeviceDetectorService
   let httpTestingController: HttpTestingController
   let componentRouterService: ComponentRouterService
+  let clipboard: Clipboard
 
   let currentUserCan = true
   let currentUserHasObjectPermissions = true
@@ -287,6 +289,7 @@ describe('DocumentDetailComponent', () => {
     fixture = TestBed.createComponent(DocumentDetailComponent)
     httpTestingController = TestBed.inject(HttpTestingController)
     componentRouterService = TestBed.inject(ComponentRouterService)
+    clipboard = TestBed.inject(Clipboard)
     component = fixture.componentInstance
   })
 
@@ -294,13 +297,13 @@ describe('DocumentDetailComponent', () => {
     jest.useRealTimers()
   })
 
-  function initNormally() {
+  function initNormally(documentToLoad: Document = doc) {
     jest
       .spyOn(activatedRoute, 'paramMap', 'get')
       .mockReturnValue(of(convertToParamMap({ id: 3, section: 'details' })))
     jest
       .spyOn(documentService, 'get')
-      .mockReturnValueOnce(of(Object.assign({}, doc)))
+      .mockReturnValueOnce(of(Object.assign({}, documentToLoad)))
     jest.spyOn(openDocumentsService, 'getOpenDocument').mockReturnValue(null)
     jest
       .spyOn(openDocumentsService, 'openDocument')
@@ -753,6 +756,99 @@ describe('DocumentDetailComponent', () => {
     expect(toastSpy).toHaveBeenCalledWith(
       'Document "Doc 3" saved successfully.'
     )
+  })
+
+  it('should build structured citation data with ordered authors', () => {
+    initNormally()
+
+    component.enableCitation()
+    component.citationForm.patchValue({
+      type: 'article-journal',
+      title: 'A useful article',
+      year: 2024,
+      containerTitle: 'Journal of Useful Things',
+      volume: '12',
+      issue: '3',
+      page: '10-20',
+      DOI: '10.1234/example',
+    })
+    component.addCitationAuthor()
+    component.citationAuthors.at(0).patchValue({
+      given: 'Ada',
+      family: 'Lovelace',
+    })
+    component.addCitationAuthor()
+    component.citationAuthors.at(1).patchValue({
+      given: 'Alan',
+      family: 'Turing',
+    })
+    component.moveCitationAuthor(1, -1)
+
+    expect(component.documentForm.get('citation').value).toEqual({
+      type: 'article-journal',
+      title: 'A useful article',
+      author: [
+        { given: 'Alan', family: 'Turing' },
+        { given: 'Ada', family: 'Lovelace' },
+      ],
+      issued: { 'date-parts': [[2024]] },
+      'container-title': 'Journal of Useful Things',
+      volume: '12',
+      issue: '3',
+      page: '10-20',
+      DOI: '10.1234/example',
+    })
+    expect(component.documentForm.get('citation').dirty).toBeTruthy()
+  })
+
+  it('should restore citation authors when loading a saved document', () => {
+    initNormally({
+      ...doc,
+      citation: {
+        type: 'book',
+        title: 'A saved book',
+        author: [
+          { given: 'Ada', family: 'Lovelace' },
+          { given: 'Alan Mathison', family: 'Turing' },
+        ],
+      },
+    })
+
+    expect(component.citationAuthors.getRawValue()).toEqual([
+      { given: 'Ada', family: 'Lovelace' },
+      { given: 'Alan Mathison', family: 'Turing' },
+    ])
+    expect(component.documentForm.get('citation').dirty).toBeFalsy()
+  })
+
+  it('should copy a saved citation to the clipboard', () => {
+    initNormally()
+    component.document().citation_text = 'Lovelace, A. (2024). A citation.'
+    component.documentForm.get('citation').markAsPristine()
+    const clipboardSpy = jest.spyOn(clipboard, 'copy').mockReturnValue(true)
+    const toastSpy = jest.spyOn(toastService, 'showInfo')
+
+    component.copyCitation()
+
+    expect(clipboardSpy).toHaveBeenCalledWith(
+      'Lovelace, A. (2024). A citation.'
+    )
+    expect(toastSpy).toHaveBeenCalledWith('Citation copied to clipboard.')
+
+    component.documentForm.get('citation').markAsDirty()
+    component.copyCitation()
+    expect(clipboardSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should remove citation metadata', () => {
+    initNormally()
+    component.enableCitation()
+
+    component.removeCitation()
+
+    expect(component.citationEnabled()).toBeFalsy()
+    expect(component.documentForm.get('citation').value).toBeNull()
+    expect(component.documentForm.get('citation').dirty).toBeTruthy()
   })
 
   it('save should target currently selected version', () => {
