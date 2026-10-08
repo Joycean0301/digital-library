@@ -62,6 +62,8 @@ describe('ConsumerStatusService', () => {
     const task_id = '1234'
     const status = websocketStatusService.newFileUpload('file.pdf')
     expect(status.getProgress()).toEqual(0)
+    websocketStatusService.uploadAccepted(status, task_id, false)
+    expect(status.getPhaseProgress()).toEqual(1)
 
     websocketStatusService.connect()
 
@@ -88,6 +90,7 @@ describe('ConsumerStatusService', () => {
     })
 
     expect(status.getProgress()).toBeCloseTo(0.6) // (0.8 * 50/100) + .2
+    expect(status.getPhaseProgress()).toEqual(0.5)
     expect(websocketStatusService.getConsumerStatusNotCompleted()).toEqual([
       status,
     ])
@@ -106,6 +109,7 @@ describe('ConsumerStatusService', () => {
     })
 
     expect(status.getProgress()).toEqual(1)
+    expect(status.message).toEqual('Upload successful.')
     expect(websocketStatusService.getConsumerStatusNotCompleted()).toHaveLength(
       0
     )
@@ -158,6 +162,50 @@ describe('ConsumerStatusService', () => {
       0
     )
     expect(websocketStatusService.getConsumerStatusCompleted()).toHaveLength(1)
+  })
+
+  it('should report a successful upload when approval is not required', () => {
+    const status = websocketStatusService.newFileUpload('file.pdf')
+    websocketStatusService.uploadAccepted(status, '1234', false)
+
+    websocketStatusService.handleProgressUpdate({
+      task_id: '1234',
+      filename: 'file.pdf',
+      current_progress: 100,
+      max_progress: 100,
+      document_id: 12,
+      status: 'SUCCESS',
+      message: 'finished',
+    })
+
+    expect(status.message).toEqual('Upload successful.')
+    expect(status.getPhaseProgress()).toEqual(1)
+  })
+
+  it('should finish an accepted upload that is awaiting approval', () => {
+    const status = websocketStatusService.newFileUpload('file.pdf')
+
+    websocketStatusService.uploadAccepted(status, '1234', true)
+
+    expect(status.phase).toEqual(FileStatusPhase.SUCCESS)
+    expect(status.getPhaseProgress()).toEqual(1)
+    expect(status.message).toEqual(
+      'Uploaded successfully. Awaiting approval.'
+    )
+
+    websocketStatusService.handleProgressUpdate({
+      task_id: '1234',
+      filename: 'file.pdf',
+      current_progress: 50,
+      max_progress: 100,
+      status: 'WORKING',
+      message: 'parsing_document',
+    })
+
+    expect(status.phase).toEqual(FileStatusPhase.SUCCESS)
+    expect(status.message).toEqual(
+      'Uploaded successfully. Awaiting approval.'
+    )
   })
 
   it('should update status on upload progress', () => {

@@ -8,6 +8,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
+import { PaperlessTaskStatus } from '../data/paperless-task'
 import { environment } from 'src/environments/environment'
 import { UploadDocumentsService } from './upload-documents.service'
 import {
@@ -38,6 +39,7 @@ describe('UploadDocumentsService', () => {
 
   afterEach(() => {
     httpTestingController.verify()
+    jest.useRealTimers()
   })
 
   it('calls post_document api endpoint on upload', () => {
@@ -86,6 +88,59 @@ describe('UploadDocumentsService', () => {
     expect(
       websocketStatusService.getConsumerStatus(FileStatusPhase.UPLOADING)
     ).toHaveLength(1)
+    expect(
+      websocketStatusService.getConsumerStatus(FileStatusPhase.UPLOADING)[0]
+        .getProgress()
+    ).toBeCloseTo(1 / 15)
+
+    req[0].flush({ task_id: '123-456', needs_approval: true })
+
+    const status = websocketStatusService.getConsumerStatus(
+      FileStatusPhase.SUCCESS
+    )[0]
+    expect(status.getPhaseProgress()).toEqual(1)
+    expect(status.needsApproval).toBe(true)
+    expect(status.message).toEqual(
+      'Uploaded successfully. Awaiting approval.'
+    )
+  })
+
+  it('finishes the upload from the task API when websocket updates are missed', () => {
+    jest.useFakeTimers()
+    const file = new File(
+      [new Blob(['testing'], { type: 'application/pdf' })],
+      'file.pdf'
+    )
+    uploadDocumentsService.uploadFile(file)
+
+    httpTestingController
+      .expectOne(`${environment.apiBaseUrl}documents/post_document/`)
+      .flush({ task_id: '123-456', needs_approval: false })
+
+    jest.advanceTimersByTime(1000)
+    const taskRequest = httpTestingController.expectOne(
+      (request) =>
+        request.url === `${environment.apiBaseUrl}tasks/` &&
+        request.params.get('task_id') === '123-456'
+    )
+    taskRequest.flush({
+      count: 1,
+      next: null,
+      previous: null,
+      all: [1],
+      results: [
+        {
+          task_id: '123-456',
+          status: PaperlessTaskStatus.Success,
+          related_document_ids: [42],
+        },
+      ],
+    })
+
+    const status = websocketStatusService.getConsumerStatusCompleted()[0]
+    expect(status.phase).toEqual(FileStatusPhase.SUCCESS)
+    expect(status.documentId).toEqual(42)
+    expect(status.message).toEqual('Upload successful.')
   })
 
   it('updates progress on failure', () => {

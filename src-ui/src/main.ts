@@ -9,7 +9,6 @@ import { DragDropModule } from '@angular/cdk/drag-drop'
 import { DatePipe, registerLocaleData } from '@angular/common'
 import {
   provideHttpClient,
-  withFetch,
   withInterceptors,
   withInterceptorsFromDi,
 } from '@angular/common/http'
@@ -402,14 +401,14 @@ bootstrapApplication(AppComponent, {
     CorrespondentNamePipe,
     DocumentTypeNamePipe,
     StoragePathNamePipe,
+    // Keep the default XHR backend: Fetch does not report upload progress.
     provideHttpClient(
       withInterceptorsFromDi(),
       withInterceptors([
         withCsrfInterceptor,
         withApiVersionInterceptor,
         withAuthExpiryInterceptor,
-      ]),
-      withFetch()
+      ])
     ),
     provideUiTour({
       enableBackdrop: true,
