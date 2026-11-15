@@ -79,10 +79,6 @@ const TASK_TYPE_OPTIONS: Array<{
     label: $localize`Empty Trash`,
   },
   {
-    value: PaperlessTaskType.CheckWorkflows,
-    label: $localize`Check Workflows`,
-  },
-  {
     value: PaperlessTaskType.BulkUpdate,
     label: $localize`Bulk Update`,
   },

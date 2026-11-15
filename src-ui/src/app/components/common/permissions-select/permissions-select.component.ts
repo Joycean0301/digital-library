@@ -101,12 +101,13 @@ export class PermissionsSelectComponent
     if (!this.settingsService.get(SETTINGS_KEYS.AUDITLOG_ENABLED)) {
       this.allowedTypes.splice(this.allowedTypes.indexOf('History'), 1)
     }
-    // Storage paths and mail import are disabled in this product
+    // Storage paths, mail import and workflows are disabled in this product
     for (const hidden of [
       'StoragePath',
       'MailAccount',
       'MailRule',
       'ProcessedMail',
+      'Workflow',
     ]) {
       this.allowedTypes.splice(this.allowedTypes.indexOf(hidden), 1)
     }

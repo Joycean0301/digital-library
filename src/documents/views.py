@@ -239,6 +239,8 @@ from documents.versioning import get_latest_version_for_root
 from documents.versioning import get_request_version_param
 from documents.versioning import get_root_document
 from documents.versioning import resolve_requested_version_for_root
+from documents.workflows.feature import WorkflowsReadOnlyWhenDisabledMixin
+from documents.workflows.feature import workflows_enabled
 from paperless import version
 from paperless.celery import app as celery_app
 from paperless.config import AIConfig
@@ -3727,7 +3729,7 @@ class GlobalSearchView(PassUserMixin):
         mail_accounts = mail_accounts[:OBJECT_LIMIT]
         workflows = (
             Workflow.objects.filter(name__icontains=query)
-            if request.user.has_perm("documents.view_workflow")
+            if workflows_enabled() and request.user.has_perm("documents.view_workflow")
             else []
         )
         workflows = workflows[:OBJECT_LIMIT]
@@ -5199,7 +5201,10 @@ class BulkEditObjectsView(PassUserMixin):
         return Response({"result": "OK"})
 
 
-class WorkflowTriggerViewSet(ModelViewSet[WorkflowTrigger]):
+class WorkflowTriggerViewSet(
+    WorkflowsReadOnlyWhenDisabledMixin,
+    ModelViewSet[WorkflowTrigger],
+):
     permission_classes = (IsAuthenticated, PaperlessObjectPermissions)
 
     serializer_class = WorkflowTriggerSerializer
@@ -5217,7 +5222,10 @@ class WorkflowTriggerViewSet(ModelViewSet[WorkflowTrigger]):
         return super().partial_update(request, *args, **kwargs)
 
 
-class WorkflowActionViewSet(ModelViewSet[WorkflowAction]):
+class WorkflowActionViewSet(
+    WorkflowsReadOnlyWhenDisabledMixin,
+    ModelViewSet[WorkflowAction],
+):
     permission_classes = (IsAuthenticated, PaperlessObjectPermissions)
 
     serializer_class = WorkflowActionSerializer
@@ -5242,7 +5250,7 @@ class WorkflowActionViewSet(ModelViewSet[WorkflowAction]):
         return super().partial_update(request, *args, **kwargs)
 
 
-class WorkflowViewSet(ModelViewSet[Workflow]):
+class WorkflowViewSet(WorkflowsReadOnlyWhenDisabledMixin, ModelViewSet[Workflow]):
     permission_classes = (IsAuthenticated, PaperlessObjectPermissions)
 
     serializer_class = WorkflowSerializer

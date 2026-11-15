@@ -205,14 +205,6 @@ export class AppComponent implements OnInit, OnDestroy {
         },
       },
       {
-        anchorId: 'tour.workflows',
-        content: $localize`Workflows give you more control over the document pipeline.`,
-        route: '/workflows',
-        backdropConfig: {
-          offset: 0,
-        },
-      },
-      {
         anchorId: 'tour.file-tasks',
         content: $localize`Tasks helps you track background work, what needs attention, and what recently completed.`,
         route: '/tasks',

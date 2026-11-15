@@ -51,7 +51,6 @@ import { EditDialogMode } from '../../common/edit-dialog/edit-dialog.component'
 import { GroupEditDialogComponent } from '../../common/edit-dialog/group-edit-dialog/group-edit-dialog.component'
 import { TagEditDialogComponent } from '../../common/edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
 import { UserEditDialogComponent } from '../../common/edit-dialog/user-edit-dialog/user-edit-dialog.component'
-import { WorkflowEditDialogComponent } from '../../common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component'
 
 @Component({
   selector: 'pngx-global-search',
@@ -168,10 +167,6 @@ export class GlobalSearchComponent implements OnInit {
         break
       case DataType.CustomField:
         editDialogComponent = CustomFieldEditDialogComponent
-        break
-      case DataType.Workflow:
-        editDialogComponent = WorkflowEditDialogComponent
-        size = 'xl'
         break
     }
 
@@ -363,14 +358,7 @@ export class GlobalSearchComponent implements OnInit {
   }
 
   public disablePrimaryButton(type: DataType, object: ObjectWithId): boolean {
-    if (
-      [
-        DataType.Workflow,
-        DataType.CustomField,
-        DataType.Group,
-        DataType.User,
-      ].includes(type)
-    ) {
+    if ([DataType.CustomField, DataType.Group, DataType.User].includes(type)) {
       return !this.permissionsService.currentUserHasObjectPermissions(
         PermissionAction.Change,
         object

@@ -65,17 +65,23 @@ def parse_redis_url(env_redis: str | None) -> tuple[str, str]:
 
 
 MAIL_BEAT_TASK = "paperless_mail.tasks.process_mail_accounts"
+WORKFLOWS_BEAT_TASK = "documents.tasks.check_scheduled_workflows"
 
 
-def parse_beat_schedule(*, include_mail: bool = True) -> dict:
+def parse_beat_schedule(
+    *,
+    include_mail: bool = True,
+    include_workflows: bool = True,
+) -> dict:
     """
     Configures the scheduled tasks, according to default or
     environment variables.  Task expiration is configured so the task will
     expire (and not run), shortly before the default frequency will put another
     of the same task into the queue
 
-    With include_mail=False the mail checking task is never scheduled
-    (the mail feature is disabled in this product).
+    With include_mail=False the mail checking task is never scheduled, and with
+    include_workflows=False the scheduled workflows task is never scheduled
+    (both features are disabled in this product).
 
 
     https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html#beat-entries
@@ -143,7 +149,7 @@ def parse_beat_schedule(*, include_mail: bool = True) -> dict:
             "env_key": "PAPERLESS_WORKFLOW_SCHEDULED_TASK_CRON",
             # Default hourly at 5 minutes past the hour
             "env_default": "5 */1 * * *",
-            "task": "documents.tasks.check_scheduled_workflows",
+            "task": WORKFLOWS_BEAT_TASK,
             "options": {
                 # 1 minute before default schedule sends again
                 "expires": 59.0 * 60.0,
@@ -179,6 +185,8 @@ def parse_beat_schedule(*, include_mail: bool = True) -> dict:
         if value == "disable":
             continue
         if not include_mail and task["task"] == MAIL_BEAT_TASK:
+            continue
+        if not include_workflows and task["task"] == WORKFLOWS_BEAT_TASK:
             continue
         # I find https://crontab.guru/ super helpful
         # crontab(5) format
