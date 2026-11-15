@@ -23,19 +23,16 @@ import {
   FILTER_HAS_ANY_TAG,
   FILTER_HAS_CORRESPONDENT_ANY,
   FILTER_HAS_DOCUMENT_TYPE_ANY,
-  FILTER_HAS_STORAGE_PATH_ANY,
   FILTER_HAS_TAGS_ALL,
   FILTER_HAS_TAGS_ANY,
   FILTER_IS_IN_INBOX,
   FILTER_MIME_TYPE,
 } from 'src/app/data/filter-rule-type'
-import { StoragePath } from 'src/app/data/storage-path'
 import { Tag } from 'src/app/data/tag'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import { AnalyticsService } from 'src/app/services/rest/analytics.service'
 import { CorrespondentService } from 'src/app/services/rest/correspondent.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { SelectComponent } from '../common/input/select/select.component'
 import { PageHeaderComponent } from '../common/page-header/page-header.component'
@@ -50,7 +47,6 @@ const QUERY_PARAMS = {
   DOCUMENT_TYPES: 'document_type__id__in',
   CORRESPONDENTS: 'correspondent__id__in',
   TAGS: 'tags__id__in',
-  STORAGE_PATHS: 'storage_path__id__in',
 }
 
 @Component({
@@ -74,7 +70,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
   private readonly documentTypeService = inject(DocumentTypeService)
   private readonly correspondentService = inject(CorrespondentService)
   private readonly tagService = inject(TagService)
-  private readonly storagePathService = inject(StoragePathService)
   private readonly destroy$ = new Subject<void>()
 
   readonly data = signal<AnalyticsResponse>(null)
@@ -84,7 +79,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
   documentTypes: DocumentType[] = []
   correspondents: Correspondent[] = []
   tags: Tag[] = []
-  storagePaths: StoragePath[] = []
   appliedFilters: AnalyticsFilters
   draftFilters: AnalyticsFilters = this.defaultFilters()
 
@@ -140,14 +134,12 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
       documentTypes: this.documentTypeService.listAll('name'),
       correspondents: this.correspondentService.listAll('name'),
       tags: this.tagService.listAll('name'),
-      storagePaths: this.storagePathService.listAll('name'),
     })
       .pipe(takeUntil(this.destroy$))
-      .subscribe(({ documentTypes, correspondents, tags, storagePaths }) => {
+      .subscribe(({ documentTypes, correspondents, tags }) => {
         this.documentTypes = documentTypes.results
         this.correspondents = correspondents.results
         this.tags = tags.results
-        this.storagePaths = storagePaths.results
       })
   }
 
@@ -161,7 +153,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
       documentTypeIds: [],
       correspondentIds: [],
       tagIds: [],
-      storagePathIds: [],
     }
   }
 
@@ -186,7 +177,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
       documentTypeIds: this.parseIds(params, QUERY_PARAMS.DOCUMENT_TYPES),
       correspondentIds: this.parseIds(params, QUERY_PARAMS.CORRESPONDENTS),
       tagIds: this.parseIds(params, QUERY_PARAMS.TAGS),
-      storagePathIds: this.parseIds(params, QUERY_PARAMS.STORAGE_PATHS),
     }
   }
 
@@ -196,7 +186,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
       documentTypeIds: [...filters.documentTypeIds],
       correspondentIds: [...filters.correspondentIds],
       tagIds: [...filters.tagIds],
-      storagePathIds: [...filters.storagePathIds],
     }
   }
 
@@ -215,9 +204,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
           : null,
         [QUERY_PARAMS.TAGS]: filters.tagIds.length
           ? filters.tagIds.join(',')
-          : null,
-        [QUERY_PARAMS.STORAGE_PATHS]: filters.storagePathIds.length
-          ? filters.storagePathIds.join(',')
           : null,
       },
     })
@@ -386,9 +372,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     )
     this.appliedFilters.tagIds.forEach((id) =>
       filters.push({ rule_type: FILTER_HAS_TAGS_ANY, value: `${id}` })
-    )
-    this.appliedFilters.storagePathIds.forEach((id) =>
-      filters.push({ rule_type: FILTER_HAS_STORAGE_PATH_ANY, value: `${id}` })
     )
     return filters
   }

@@ -224,10 +224,6 @@ export class AppFrameComponent
       ) ||
       this.permissionsService.currentUserCan(
         PermissionAction.View,
-        PermissionType.StoragePath
-      ) ||
-      this.permissionsService.currentUserCan(
-        PermissionAction.View,
         PermissionType.CustomField
       )
     )

@@ -33,7 +33,6 @@ describe('AnalyticsService', () => {
       documentTypeIds: [1, 2],
       correspondentIds: [3],
       tagIds: [4, 5],
-      storagePathIds: [6],
     }
 
     service.get(filters).subscribe()
@@ -47,7 +46,6 @@ describe('AnalyticsService', () => {
     expect(request.request.params.get('document_type__id__in')).toEqual('1,2')
     expect(request.request.params.get('correspondent__id__in')).toEqual('3')
     expect(request.request.params.get('tags__id__in')).toEqual('4,5')
-    expect(request.request.params.get('storage_path__id__in')).toEqual('6')
     request.flush({})
   })
 
@@ -59,7 +57,6 @@ describe('AnalyticsService', () => {
         documentTypeIds: [],
         correspondentIds: [],
         tagIds: [],
-        storagePathIds: [],
       })
       .subscribe()
 
@@ -69,7 +66,6 @@ describe('AnalyticsService', () => {
     expect(request.request.params.has('document_type__id__in')).toBeFalsy()
     expect(request.request.params.has('correspondent__id__in')).toBeFalsy()
     expect(request.request.params.has('tags__id__in')).toBeFalsy()
-    expect(request.request.params.has('storage_path__id__in')).toBeFalsy()
     request.flush({})
   })
 })

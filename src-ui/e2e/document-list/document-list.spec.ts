@@ -35,12 +35,12 @@ test('basic filtering', async ({ page }) => {
   // clear button
   await page.getByRole('button', { name: '2 selected', exact: true }).click()
   await expect(page.locator('pngx-document-list')).toHaveText(/61 documents/)
-  await page.getByRole('button', { name: 'Storage path' }).click()
-  await page.getByRole('menuitem', { name: 'Testing 12' }).click()
-  await expect(page).toHaveURL(/storage_path__id__in=5/)
-  await expect(page.locator('pngx-document-list')).toHaveText(/8 documents/)
-  await page.getByRole('button', { name: 'Reset filters' }).first().click()
-  await expect(page.locator('pngx-document-list')).toHaveText(/61 documents/)
+  // Storage paths are disabled in this product, so there is no filter for them
+  await expect(
+    page.locator('pngx-filter-editor').getByRole('button', {
+      name: 'Storage path',
+    })
+  ).toHaveCount(0)
 })
 
 test('text filtering', async ({ page }) => {

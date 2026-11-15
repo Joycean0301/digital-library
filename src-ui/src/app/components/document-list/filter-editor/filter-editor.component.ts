@@ -55,7 +55,6 @@ import {
   FILTER_DOCUMENT_TYPE,
   FILTER_DOES_NOT_HAVE_CORRESPONDENT,
   FILTER_DOES_NOT_HAVE_DOCUMENT_TYPE,
-  FILTER_DOES_NOT_HAVE_STORAGE_PATH,
   FILTER_DOES_NOT_HAVE_TAG,
   FILTER_FULLTEXT_MORELIKE,
   FILTER_FULLTEXT_QUERY,
@@ -64,7 +63,6 @@ import {
   FILTER_HAS_CUSTOM_FIELDS_ALL,
   FILTER_HAS_CUSTOM_FIELDS_ANY,
   FILTER_HAS_DOCUMENT_TYPE_ANY,
-  FILTER_HAS_STORAGE_PATH_ANY,
   FILTER_HAS_TAGS_ALL,
   FILTER_HAS_TAGS_ANY,
   FILTER_MIME_TYPE,
@@ -75,7 +73,6 @@ import {
   FILTER_SHARED_BY_USER,
   FILTER_SIMPLE_TEXT,
   FILTER_SIMPLE_TITLE,
-  FILTER_STORAGE_PATH,
   FILTER_TITLE,
   FILTER_TITLE_CONTENT,
   NEGATIVE_NULL_FILTER_VALUE,
@@ -91,7 +88,6 @@ import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { SearchService } from 'src/app/services/rest/search.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import {
   CustomFieldQueryAtom,
@@ -265,7 +261,6 @@ export class FilterEditorComponent
   private tagService = inject(TagService)
   private correspondentService = inject(CorrespondentService)
   private documentService = inject(DocumentService)
-  private storagePathService = inject(StoragePathService)
   permissionsService = inject(PermissionsService)
   private customFieldService = inject(CustomFieldsService)
   private searchService = inject(SearchService)
@@ -296,18 +291,6 @@ export class FilterEditorComponent
             }`
           } else {
             return $localize`Without document type`
-          }
-
-        case FILTER_STORAGE_PATH:
-        case FILTER_HAS_STORAGE_PATH_ANY:
-          if (rule.value) {
-            return $localize`Storage path: ${
-              this.storagePathSelectionModel.items.find(
-                (sp) => sp.id == +rule.value
-              )?.name
-            }`
-          } else {
-            return $localize`Without storage path`
           }
 
         case FILTER_HAS_TAGS_ALL:
@@ -356,7 +339,6 @@ export class FilterEditorComponent
   tagDocumentCounts: SelectionDataItem[]
   correspondentDocumentCounts: SelectionDataItem[]
   documentTypeDocumentCounts: SelectionDataItem[]
-  storagePathDocumentCounts: SelectionDataItem[]
   customFieldDocumentCounts: SelectionDataItem[]
 
   _textFilter = ''
@@ -398,7 +380,6 @@ export class FilterEditorComponent
   tagSelectionModel = new FilterableDropdownSelectionModel(true)
   correspondentSelectionModel = new FilterableDropdownSelectionModel()
   documentTypeSelectionModel = new FilterableDropdownSelectionModel()
-  storagePathSelectionModel = new FilterableDropdownSelectionModel()
   customFieldQueriesModel = new CustomFieldQueriesModel()
 
   dateCreatedTo: string
@@ -434,7 +415,6 @@ export class FilterEditorComponent
     this._filterRules = value
 
     this.documentTypeSelectionModel.clear(false)
-    this.storagePathSelectionModel.clear(false)
     this.tagSelectionModel.clear(false)
     this.correspondentSelectionModel.clear(false)
     this.customFieldQueriesModel.clear(false)
@@ -637,36 +617,6 @@ export class FilterEditorComponent
         case FILTER_DOES_NOT_HAVE_DOCUMENT_TYPE:
           this.documentTypeSelectionModel.intersection = Intersection.Exclude
           this.documentTypeSelectionModel.set(
-            rule.value ? +rule.value : null,
-            ToggleableItemState.Excluded,
-            false
-          )
-          break
-        case FILTER_STORAGE_PATH:
-          this.storagePathSelectionModel.intersection =
-            rule.value == NEGATIVE_NULL_FILTER_VALUE.toString()
-              ? Intersection.Exclude
-              : Intersection.Include
-          this.storagePathSelectionModel.set(
-            rule.value ? +rule.value : null,
-            this.storagePathSelectionModel.intersection == Intersection.Include
-              ? ToggleableItemState.Selected
-              : ToggleableItemState.Excluded,
-            false
-          )
-          break
-        case FILTER_HAS_STORAGE_PATH_ANY:
-          this.storagePathSelectionModel.logicalOperator = LogicalOperator.Or
-          this.storagePathSelectionModel.intersection = Intersection.Include
-          this.storagePathSelectionModel.set(
-            rule.value ? +rule.value : null,
-            ToggleableItemState.Selected,
-            false
-          )
-          break
-        case FILTER_DOES_NOT_HAVE_STORAGE_PATH:
-          this.storagePathSelectionModel.intersection = Intersection.Exclude
-          this.storagePathSelectionModel.set(
             rule.value ? +rule.value : null,
             ToggleableItemState.Excluded,
             false
@@ -946,39 +896,6 @@ export class FilterEditorComponent
           })
         })
     }
-    if (
-      this.storagePathSelectionModel.isNoneSelected() &&
-      this.storagePathSelectionModel.intersection == Intersection.Include
-    ) {
-      filterRules.push({ rule_type: FILTER_STORAGE_PATH, value: null })
-    } else {
-      if (
-        this.storagePathSelectionModel.isNoneSelected() &&
-        this.storagePathSelectionModel.intersection == Intersection.Exclude
-      ) {
-        filterRules.push({
-          rule_type: FILTER_STORAGE_PATH,
-          value: NEGATIVE_NULL_FILTER_VALUE.toString(),
-        })
-      }
-      this.storagePathSelectionModel
-        .getSelectedItems()
-        .forEach((storagePath) => {
-          filterRules.push({
-            rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-            value: storagePath.id?.toString(),
-          })
-        })
-      this.storagePathSelectionModel
-        .getExcludedItems()
-        .filter((storagePath) => storagePath.id > 0)
-        .forEach((storagePath) => {
-          filterRules.push({
-            rule_type: FILTER_DOES_NOT_HAVE_STORAGE_PATH,
-            value: storagePath.id?.toString(),
-          })
-        })
-    }
     let queries = this.customFieldQueriesModel.queries.map((query) =>
       query.serialize()
     )
@@ -1132,8 +1049,6 @@ export class FilterEditorComponent
       selectionData?.selected_document_types ?? null
     this.correspondentDocumentCounts =
       selectionData?.selected_correspondents ?? null
-    this.storagePathDocumentCounts =
-      selectionData?.selected_storage_paths ?? null
     this.customFieldDocumentCounts =
       selectionData?.selected_custom_fields ?? null
   }
@@ -1216,18 +1131,6 @@ export class FilterEditorComponent
     if (
       this.permissionsService.currentUserCan(
         PermissionAction.View,
-        PermissionType.StoragePath
-      )
-    ) {
-      this.loadingCountTotal++
-      this.storagePathService.listAll().subscribe((result) => {
-        this.storagePathSelectionModel.items = result.results
-        this.maybeCompleteLoading()
-      })
-    }
-    if (
-      this.permissionsService.currentUserCan(
-        PermissionAction.View,
         PermissionType.CustomField
       )
     ) {
@@ -1284,10 +1187,6 @@ export class FilterEditorComponent
     this.documentTypeSelectionModel.toggle(documentTypeId)
   }
 
-  toggleStoragePath(storagePathID: number) {
-    this.storagePathSelectionModel.toggle(storagePathID)
-  }
-
   onTagsDropdownOpen() {
     this.tagSelectionModel.apply()
   }
@@ -1298,10 +1197,6 @@ export class FilterEditorComponent
 
   onDocumentTypeDropdownOpen() {
     this.documentTypeSelectionModel.apply()
-  }
-
-  onStoragePathDropdownOpen() {
-    this.storagePathSelectionModel.apply()
   }
 
   updateTextFilter(text, updateRules = true) {

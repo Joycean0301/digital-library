@@ -98,7 +98,6 @@ const documentDetailFieldOptions = [
   },
   { id: DocumentDetailFieldID.Correspondent, label: $localize`Correspondent` },
   { id: DocumentDetailFieldID.DocumentType, label: $localize`Document type` },
-  { id: DocumentDetailFieldID.StoragePath, label: $localize`Storage path` },
   { id: DocumentDetailFieldID.Tags, label: $localize`Tags` },
 ]
 

@@ -64,10 +64,8 @@ import {
   FILTER_DOCUMENT_TYPE,
   FILTER_FULLTEXT_MORELIKE,
   FILTER_HAS_TAGS_ALL,
-  FILTER_STORAGE_PATH,
 } from 'src/app/data/filter-rule-type'
 import { ObjectWithId } from 'src/app/data/object-with-id'
-import { StoragePath } from 'src/app/data/storage-path'
 import { Tag } from 'src/app/data/tag'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { User } from 'src/app/data/user'
@@ -93,7 +91,6 @@ import {
   DocumentService,
 } from 'src/app/services/rest/document.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -109,7 +106,6 @@ import { CustomFieldsDropdownComponent } from '../common/custom-fields-dropdown/
 import { CorrespondentEditDialogComponent } from '../common/edit-dialog/correspondent-edit-dialog/correspondent-edit-dialog.component'
 import { DocumentTypeEditDialogComponent } from '../common/edit-dialog/document-type-edit-dialog/document-type-edit-dialog.component'
 import { EditDialogMode } from '../common/edit-dialog/edit-dialog.component'
-import { StoragePathEditDialogComponent } from '../common/edit-dialog/storage-path-edit-dialog/storage-path-edit-dialog.component'
 import { TagEditDialogComponent } from '../common/edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
 import { EmailDocumentDialogComponent } from '../common/email-document-dialog/email-document-dialog.component'
 import { CheckComponent } from '../common/input/check/check.component'
@@ -225,7 +221,6 @@ export class DocumentDetailComponent
   private documentTitlePipe = inject(DocumentTitlePipe)
   private toastService = inject(ToastService)
   private settings = inject(SettingsService)
-  private storagePathService = inject(StoragePathService)
   private permissionsService = inject(PermissionsService)
   private userService = inject(UserService)
   private customFieldsService = inject(CustomFieldsService)
@@ -273,7 +268,6 @@ export class DocumentDetailComponent
 
   readonly correspondents = signal<Correspondent[]>(undefined)
   readonly documentTypes = signal<DocumentType[]>(undefined)
-  readonly storagePaths = signal<StoragePath[]>(undefined)
 
   documentForm: FormGroup = new FormGroup({
     title: new FormControl(''),
@@ -1024,17 +1018,6 @@ export class DocumentDetailComponent
     if (
       this.permissionsService.currentUserCan(
         PermissionAction.View,
-        PermissionType.StoragePath
-      )
-    ) {
-      this.storagePathService
-        .listAll()
-        .pipe(first(), takeUntil(this.unsubscribeNotifier))
-        .subscribe((result) => this.storagePaths.set(result.results))
-    }
-    if (
-      this.permissionsService.currentUserCan(
-        PermissionAction.View,
         PermissionType.User
       )
     ) {
@@ -1390,28 +1373,6 @@ export class DocumentDetailComponent
       })
   }
 
-  createStoragePath(newName: string) {
-    var modal = this.modalService.open(StoragePathEditDialogComponent, {
-      backdrop: 'static',
-    })
-    modal.componentInstance.dialogMode.set(EditDialogMode.CREATE)
-    if (newName) modal.componentInstance.object = { name: newName }
-    modal.componentInstance.succeeded
-      .pipe(
-        switchMap((newStoragePath) => {
-          return this.storagePathService
-            .listAll()
-            .pipe(map((storagePaths) => ({ newStoragePath, storagePaths })))
-        })
-      )
-      .pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe(({ newStoragePath, storagePaths }) => {
-        this.storagePaths.set(storagePaths.results)
-        this.documentForm.get('storage_path').setValue(newStoragePath.id)
-        this.documentForm.get('storage_path').markAsDirty()
-      })
-  }
-
   createDisabled(dataType: DataType) {
     switch (dataType) {
       case DataType.Correspondent:
@@ -1423,11 +1384,6 @@ export class DocumentDetailComponent
         return !this.permissionsService.currentUserCan(
           PermissionAction.Add,
           PermissionType.DocumentType
-        )
-      case DataType.StoragePath:
-        return !this.permissionsService.currentUserCan(
-          PermissionAction.Add,
-          PermissionType.StoragePath
         )
       case DataType.Tag:
         return !this.permissionsService.currentUserCan(
@@ -1981,11 +1937,6 @@ export class DocumentDetailComponent
           return {
             rule_type: FILTER_DOCUMENT_TYPE,
             value: (i as DocumentType).id.toString(),
-          }
-        case DataType.StoragePath:
-          return {
-            rule_type: FILTER_STORAGE_PATH,
-            value: (i as StoragePath).id.toString(),
           }
         case DataType.Tag:
           return {

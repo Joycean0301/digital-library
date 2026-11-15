@@ -24,7 +24,6 @@ NORMAL_USER_PERMISSIONS = [
     "view_correspondent",
     "add_correspondent",
     "view_documenttype",
-    "view_storagepath",
     "view_customfield",
     # Personal saved searches: full control (they own them)
     "view_savedview",

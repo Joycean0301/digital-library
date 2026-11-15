@@ -35,7 +35,6 @@ import { CorrespondentService } from 'src/app/services/rest/correspondent.servic
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { MailRuleService } from 'src/app/services/rest/mail-rule.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { CustomFieldQueryExpression } from 'src/app/utils/custom-field-query-element'
 import { ConfirmButtonComponent } from '../../confirm-button/confirm-button.component'
@@ -132,20 +131,6 @@ describe('WorkflowEditDialogComponent', () => {
                   {
                     id: 1,
                     username: 'dt1',
-                  },
-                ],
-              }),
-          },
-        },
-        {
-          provide: StoragePathService,
-          useValue: {
-            listAll: () =>
-              of({
-                results: [
-                  {
-                    id: 1,
-                    username: 'sp1',
                   },
                 ],
               }),
@@ -739,8 +724,18 @@ describe('WorkflowEditDialogComponent', () => {
     component.ngOnInit()
     const triggerGroup = component.triggerFields.at(0) as FormGroup
     const filters = component.getFiltersFormArray(triggerGroup)
-    expect(filters).toHaveLength(13)
-    const customFieldFilter = filters.at(12) as FormGroup
+    // Storage path filters are disabled, so legacy values are not shown
+    expect(filters).toHaveLength(10)
+    expect(
+      filters.controls.some((filter) =>
+        [
+          TriggerFilterType.StoragePathIs,
+          TriggerFilterType.StoragePathAny,
+          TriggerFilterType.StoragePathNot,
+        ].includes(filter.get('type').value)
+      )
+    ).toBe(false)
+    const customFieldFilter = filters.at(9) as FormGroup
     expect(customFieldFilter.get('type').value).toBe(
       TriggerFilterType.CustomFieldQuery
     )
@@ -782,10 +777,7 @@ describe('WorkflowEditDialogComponent', () => {
     ).toEqual(component.documentTypes())
     expect(
       component.getFilterSelectItems(TriggerFilterType.StoragePathIs)
-    ).toEqual(component.storagePaths())
-    expect(
-      component.getFilterSelectItems(TriggerFilterType.StoragePathAny)
-    ).toEqual(component.storagePaths())
+    ).toEqual([])
     expect(component.getFilterSelectItems(TriggerFilterType.TagsAll)).toEqual(
       []
     )

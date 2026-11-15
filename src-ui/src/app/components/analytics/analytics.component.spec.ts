@@ -20,7 +20,6 @@ import {
 import { AnalyticsService } from 'src/app/services/rest/analytics.service'
 import { CorrespondentService } from 'src/app/services/rest/correspondent.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { AnalyticsComponent } from './analytics.component'
 
@@ -118,10 +117,6 @@ describe('AnalyticsComponent', () => {
           useValue: { listAll: () => emptyResults },
         },
         { provide: TagService, useValue: { listAll: () => emptyResults } },
-        {
-          provide: StoragePathService,
-          useValue: { listAll: () => emptyResults },
-        },
       ],
     }).compileComponents()
 

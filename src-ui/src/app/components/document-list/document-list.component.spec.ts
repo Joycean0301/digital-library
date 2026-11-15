@@ -789,7 +789,7 @@ describe('DocumentListComponent', () => {
 
     expect(
       fixture.debugElement.queryAll(By.directive(SortableDirective))
-    ).toHaveLength(10)
+    ).toHaveLength(9)
 
     expect(component.notesEnabled).toBeTruthy()
     settingsService.set(SETTINGS_KEYS.NOTES_ENABLED, false)
@@ -797,7 +797,7 @@ describe('DocumentListComponent', () => {
     expect(component.notesEnabled).toBeFalsy()
     expect(
       fixture.debugElement.queryAll(By.directive(SortableDirective))
-    ).toHaveLength(9)
+    ).toHaveLength(8)
 
     // insufficient perms
     permissionService.initialize([], { is_superuser: false } as any)
@@ -813,7 +813,6 @@ describe('DocumentListComponent', () => {
     component.clickTag(1)
     component.clickCorrespondent(2)
     component.clickDocumentType(3)
-    component.clickStoragePath(4)
   })
 
   it('should support quick filter on document more like', () => {

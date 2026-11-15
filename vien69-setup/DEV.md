@@ -133,7 +133,25 @@ pnpm start
 
 ---
 
-## 7. Sự cố thường gặp
+## 7. Chạy test e2e (Playwright)
+
+Cài trình duyệt Chromium cho Playwright (chỉ làm 1 lần):
+
+```bash
+cd src-ui
+pnpm exec playwright install chromium
+```
+
+Chạy test e2e (Playwright tự bật `ng serve` ở cổng 4200, dùng dữ liệu giả nên không cần backend):
+
+```bash
+cd src-ui
+pnpm playwright test
+```
+
+---
+
+## 8. Sự cố thường gặp
 
 | Triệu chứng | Nguyên nhân & cách xử lý |
 |---|---|
@@ -145,7 +163,7 @@ pnpm start
 
 ---
 
-## 8. Quay lại chạy Production (Docker)
+## 9. Quay lại chạy Production (Docker)
 
 Dừng các tiến trình dev, sau đó:
 

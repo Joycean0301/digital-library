@@ -503,7 +503,7 @@ describe('AppFrameComponent', () => {
     canSpy.mockImplementation((action, type) => {
       return type === PermissionType.StoragePath
     })
-    expect(component.canManageAttributes).toBe(true)
+    expect(component.canManageAttributes).toBe(false)
 
     canSpy.mockImplementation((action, type) => {
       return type === PermissionType.CustomField

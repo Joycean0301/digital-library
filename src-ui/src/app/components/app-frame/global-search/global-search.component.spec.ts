@@ -17,7 +17,6 @@ import {
   FILTER_FULLTEXT_QUERY,
   FILTER_HAS_CORRESPONDENT_ANY,
   FILTER_HAS_DOCUMENT_TYPE_ANY,
-  FILTER_HAS_STORAGE_PATH_ANY,
   FILTER_HAS_TAGS_ALL,
   FILTER_SIMPLE_TEXT,
 } from 'src/app/data/filter-rule-type'
@@ -333,23 +332,6 @@ describe('GlobalSearchComponent', () => {
       ),
     })
 
-    component.primaryAction(DataType.StoragePath, object)
-    expect(routerSpy).toHaveBeenCalledWith(['/documents'], {
-      queryParams: Object.assign(
-        {
-          page: 1,
-          reverse: 1,
-          sort: 'created',
-        },
-        queryParamsFromFilterRules([
-          {
-            rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-            value: object.id.toString(),
-          },
-        ])
-      ),
-    })
-
     component.primaryAction(DataType.Tag, object)
     expect(routerSpy).toHaveBeenCalledWith(['/documents'], {
       queryParams: Object.assign(
@@ -427,14 +409,6 @@ describe('GlobalSearchComponent', () => {
     component.secondaryAction(
       DataType.DocumentType,
       searchResults.document_types[0]
-    )
-    expect(modalSpy).toHaveBeenCalledWith(CorrespondentEditDialogComponent, {
-      size: 'md',
-    })
-
-    component.secondaryAction(
-      DataType.StoragePath,
-      searchResults.storage_paths[0]
     )
     expect(modalSpy).toHaveBeenCalledWith(CorrespondentEditDialogComponent, {
       size: 'md',

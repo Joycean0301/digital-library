@@ -202,7 +202,6 @@ import localeZhHant from '@angular/common/locales/zh-Hant'
 import { provideUiTour } from 'ngx-ui-tour-ng-bootstrap'
 import { CorrespondentNamePipe } from './app/pipes/correspondent-name.pipe'
 import { DocumentTypeNamePipe } from './app/pipes/document-type-name.pipe'
-import { StoragePathNamePipe } from './app/pipes/storage-path-name.pipe'
 
 registerLocaleData(localeAf)
 registerLocaleData(localeAr)
@@ -400,7 +399,6 @@ bootstrapApplication(AppComponent, {
     UsernamePipe,
     CorrespondentNamePipe,
     DocumentTypeNamePipe,
-    StoragePathNamePipe,
     // Keep the default XHR backend: Fetch does not report upload progress.
     provideHttpClient(
       withInterceptorsFromDi(),

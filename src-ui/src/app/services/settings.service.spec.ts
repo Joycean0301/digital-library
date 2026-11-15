@@ -403,7 +403,9 @@ describe('SettingsService', () => {
     settingsService.set(SETTINGS_KEYS.NOTES_ENABLED, false)
     settingsService.initializeDisplayFields()
     expect(
-      settingsService.allDisplayFields().includes(DEFAULT_DISPLAY_FIELDS[8])
+      settingsService
+        .allDisplayFields()
+        .some((f) => f.id === DisplayField.NOTES)
     ).toBeFalsy() // notes
 
     jest.spyOn(permissionService, 'currentUserCan').mockReturnValue(true)

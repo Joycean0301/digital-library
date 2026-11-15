@@ -130,7 +130,6 @@ export const routes: Routes = [
               action: PermissionAction.View,
               type: PermissionType.DocumentType,
             },
-            { action: PermissionAction.View, type: PermissionType.StoragePath },
             { action: PermissionAction.View, type: PermissionType.CustomField },
           ],
           componentName: 'DocumentAttributesComponent',
@@ -151,7 +150,6 @@ export const routes: Routes = [
               action: PermissionAction.View,
               type: PermissionType.DocumentType,
             },
-            { action: PermissionAction.View, type: PermissionType.StoragePath },
             { action: PermissionAction.View, type: PermissionType.CustomField },
           ],
           componentName: 'DocumentAttributesComponent',
@@ -184,7 +182,7 @@ export const routes: Routes = [
       },
       {
         path: 'storagepaths',
-        redirectTo: '/attributes/storagepaths',
+        redirectTo: '/attributes',
         pathMatch: 'full',
       },
       {

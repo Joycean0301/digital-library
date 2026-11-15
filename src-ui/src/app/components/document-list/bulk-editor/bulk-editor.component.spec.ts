@@ -15,7 +15,6 @@ import { CustomField, CustomFieldDataType } from 'src/app/data/custom-field'
 import { DocumentType } from 'src/app/data/document-type'
 import { FILTER_TITLE } from 'src/app/data/filter-rule-type'
 import { Results } from 'src/app/data/results'
-import { StoragePath } from 'src/app/data/storage-path'
 import { Tag } from 'src/app/data/tag'
 import { FilterPipe } from 'src/app/pipes/filter.pipe'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
@@ -29,7 +28,6 @@ import {
 } from 'src/app/services/rest/document.service'
 import { GroupService } from 'src/app/services/rest/group.service'
 import { ShareLinkBundleService } from 'src/app/services/rest/share-link-bundle.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -38,7 +36,6 @@ import { environment } from 'src/environments/environment'
 import { CorrespondentEditDialogComponent } from '../../common/edit-dialog/correspondent-edit-dialog/correspondent-edit-dialog.component'
 import { CustomFieldEditDialogComponent } from '../../common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
 import { DocumentTypeEditDialogComponent } from '../../common/edit-dialog/document-type-edit-dialog/document-type-edit-dialog.component'
-import { StoragePathEditDialogComponent } from '../../common/edit-dialog/storage-path-edit-dialog/storage-path-edit-dialog.component'
 import { TagEditDialogComponent } from '../../common/edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
 import { FilterableDropdownComponent } from '../../common/filterable-dropdown/filterable-dropdown.component'
 import { ShareLinkBundleDialogComponent } from '../../common/share-link-bundle-dialog/share-link-bundle-dialog.component'
@@ -74,7 +71,6 @@ describe('BulkEditorComponent', () => {
   let tagService: TagService
   let correspondentsService: CorrespondentService
   let documentTypeService: DocumentTypeService
-  let storagePathService: StoragePathService
   let customFieldsService: CustomFieldsService
   let httpTestingController: HttpTestingController
   let shareLinkBundleService: ShareLinkBundleService
@@ -111,18 +107,6 @@ describe('BulkEditorComponent', () => {
             listAll: () =>
               of({
                 results: [{ id: 44, name: 'doctype44' }],
-              }),
-          },
-        },
-        {
-          provide: StoragePathService,
-          useValue: {
-            listAll: () =>
-              of({
-                results: [
-                  { id: 66, name: 'storagepath66' },
-                  { id: 55, name: 'storagepath55' },
-                ],
               }),
           },
         },
@@ -181,7 +165,6 @@ describe('BulkEditorComponent', () => {
     tagService = TestBed.inject(TagService)
     correspondentsService = TestBed.inject(CorrespondentService)
     documentTypeService = TestBed.inject(DocumentTypeService)
-    storagePathService = TestBed.inject(StoragePathService)
     customFieldsService = TestBed.inject(CustomFieldsService)
     httpTestingController = TestBed.inject(HttpTestingController)
     shareLinkBundleService = TestBed.inject(ShareLinkBundleService)
@@ -285,22 +268,6 @@ describe('BulkEditorComponent', () => {
     expect(component.documentTypeSelectionModel.selectionSize()).toEqual(1)
   })
 
-  it('should apply selection data to storage path menu', () => {
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    fixture.detectChanges()
-    expect(
-      component.storagePathsSelectionModel.getSelectedItems()
-    ).toHaveLength(0)
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([3, 5, 7]))
-    jest
-      .spyOn(documentService, 'getSelectionData')
-      .mockReturnValue(of(selectionData))
-    component.openStoragePathDropdown()
-    expect(component.storagePathsSelectionModel.selectionSize()).toEqual(1)
-  })
-
   it('should apply selection data to custom fields menu', () => {
     jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
     fixture.detectChanges()
@@ -366,23 +333,6 @@ describe('BulkEditorComponent', () => {
     expect(getSelectionDataSpy).not.toHaveBeenCalled()
     expect(component.correspondentDocumentCounts()).toEqual(
       selectionData.selected_correspondents
-    )
-  })
-
-  it('should apply list selection data to storage paths menu when all filtered documents are selected', () => {
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    fixture.detectChanges()
-    jest
-      .spyOn(documentListViewService, 'allSelected', 'get')
-      .mockReturnValue(true)
-    documentListViewService.selectionData = selectionData
-    const getSelectionDataSpy = jest.spyOn(documentService, 'getSelectionData')
-
-    component.openStoragePathDropdown()
-
-    expect(getSelectionDataSpy).not.toHaveBeenCalled()
-    expect(component.storagePathDocumentCounts()).toEqual(
-      selectionData.selected_storage_paths
     )
   })
 
@@ -765,104 +715,6 @@ describe('BulkEditorComponent', () => {
     )
   })
 
-  it('should execute modify storage path bulk operation', () => {
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 3 }, { id: 4 }])
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([3, 4]))
-    jest
-      .spyOn(permissionsService, 'currentUserHasObjectPermissions')
-      .mockReturnValue(true)
-    component.showConfirmationDialogs = false
-    fixture.detectChanges()
-    component.setStoragePaths({
-      itemsToAdd: [{ id: 101 }],
-      itemsToRemove: [],
-    })
-    let req = httpTestingController.expectOne(
-      `${environment.apiBaseUrl}documents/bulk_edit/`
-    )
-    req.flush(true)
-    expect(req.request.body).toEqual({
-      documents: [3, 4],
-      method: 'set_storage_path',
-      parameters: { storage_path: 101 },
-    })
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=50&ordering=-created&truncate_content=true&include_selection_data=true`
-    ) // list reload
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
-    ) // listAllFilteredIds
-  })
-
-  it('should execute modify storage path bulk operation with confirmation dialog if enabled', () => {
-    let modal: NgbModalRef
-    modalService.activeInstances.subscribe((m) => (modal = m[0]))
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 3 }, { id: 4 }])
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([3, 4]))
-    jest
-      .spyOn(permissionsService, 'currentUserHasObjectPermissions')
-      .mockReturnValue(true)
-    component.showConfirmationDialogs = true
-    fixture.detectChanges()
-    component.setStoragePaths({
-      itemsToAdd: [{ id: 101 }],
-      itemsToRemove: [],
-    })
-    expect(modal).not.toBeUndefined()
-    modal.componentInstance.confirm()
-    httpTestingController
-      .expectOne(`${environment.apiBaseUrl}documents/bulk_edit/`)
-      .flush(true)
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=50&ordering=-created&truncate_content=true&include_selection_data=true`
-    ) // list reload
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
-    ) // listAllFilteredIds
-  })
-
-  it('should set modal dialog text accordingly for storage path edit confirmation', () => {
-    let modal: NgbModalRef
-    modalService.activeInstances.subscribe((m) => (modal = m[m.length - 1]))
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 3 }, { id: 4 }])
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([3, 4]))
-    jest
-      .spyOn(permissionsService, 'currentUserHasObjectPermissions')
-      .mockReturnValue(true)
-    component.showConfirmationDialogs = true
-    fixture.detectChanges()
-    component.setStoragePaths({
-      itemsToAdd: [],
-      itemsToRemove: [{ id: 101, name: 'StoragePath 101' }],
-    })
-    expect(modal.componentInstance.message).toEqual(
-      'This operation will remove the storage path from 2 selected document(s).'
-    )
-    modal.close()
-    component.setStoragePaths({
-      itemsToAdd: [{ id: 101, name: 'StoragePath 101' }],
-      itemsToRemove: [],
-    })
-    expect(modal.componentInstance.message).toEqual(
-      'This operation will assign the storage path "StoragePath 101" to 2 selected document(s).'
-    )
-  })
-
   it('should execute modify custom fields bulk operation', () => {
     jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
     jest
@@ -989,10 +841,6 @@ describe('BulkEditorComponent', () => {
       itemsToRemove: [],
     })
     component.setDocumentTypes({
-      itemsToAdd: [],
-      itemsToRemove: [],
-    })
-    component.setStoragePaths({
       itemsToAdd: [],
       itemsToRemove: [],
     })
@@ -1355,16 +1203,12 @@ describe('BulkEditorComponent', () => {
     expect(component.tagSelectionModel.items.length).toEqual(0)
     expect(component.correspondentSelectionModel.items.length).toEqual(0)
     expect(component.documentTypeSelectionModel.items.length).toEqual(0)
-    expect(component.storagePathsSelectionModel.items.length).toEqual(0)
     httpTestingController.expectNone(`${environment.apiBaseUrl}documents/tags/`)
     httpTestingController.expectNone(
       `${environment.apiBaseUrl}documents/correspondents/`
     )
     httpTestingController.expectNone(
       `${environment.apiBaseUrl}documents/document_types/`
-    )
-    httpTestingController.expectNone(
-      `${environment.apiBaseUrl}documents/storage_paths/`
     )
   })
 
@@ -1503,52 +1347,6 @@ describe('BulkEditorComponent', () => {
     )
     expect(component.documentTypeSelectionModel.items).toEqual(
       [{ id: null, name: 'Not assigned' }].concat(documentTypes.results as any)
-    )
-  })
-
-  it('should support create new storage path', () => {
-    const name = 'New Storage Path'
-    const newStoragePath = { id: 101, name: 'New Storage Path' }
-    const storagePaths: Results<StoragePath> = {
-      results: [
-        { id: 1, name: 'Storage Path 1' },
-        { id: 2, name: 'Storage Path 2' },
-      ],
-      count: 2,
-      all: [1, 2],
-    }
-
-    const modalInstance = {
-      componentInstance: {
-        dialogMode: { set: jest.fn() },
-        object: { name },
-        succeeded: of(newStoragePath),
-      },
-    }
-    const storagePathsListAllSpy = jest.spyOn(storagePathService, 'listAll')
-    storagePathsListAllSpy.mockReturnValue(of(storagePaths))
-
-    const storagePathsSelectionModelToggleSpy = jest.spyOn(
-      component.storagePathsSelectionModel,
-      'toggle'
-    )
-
-    const modalServiceOpenSpy = jest.spyOn(modalService, 'open')
-    modalServiceOpenSpy.mockReturnValue(modalInstance as any)
-
-    component.createStoragePath(name)
-
-    expect(modalServiceOpenSpy).toHaveBeenCalledWith(
-      StoragePathEditDialogComponent,
-      { backdrop: 'static' }
-    )
-    expect(storagePathsListAllSpy).toHaveBeenCalled()
-
-    expect(storagePathsSelectionModelToggleSpy).toHaveBeenCalledWith(
-      newStoragePath.id
-    )
-    expect(component.storagePathsSelectionModel.items).toEqual(
-      [{ id: null, name: 'Not assigned' }].concat(storagePaths.results as any)
     )
   })
 

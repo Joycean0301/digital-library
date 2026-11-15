@@ -224,6 +224,8 @@ from documents.serialisers import WorkflowActionSerializer
 from documents.serialisers import WorkflowSerializer
 from documents.serialisers import WorkflowTriggerSerializer
 from documents.signals import document_updated
+from documents.storage_paths import STORAGE_PATHS_DISABLED_MESSAGE
+from documents.storage_paths import storage_paths_enabled
 from documents.tasks import build_share_link_bundle
 from documents.tasks import consume_file
 from documents.tasks import empty_trash
@@ -1204,7 +1206,7 @@ class DocumentViewSet(
         request=inline_serializer(
             name="BulkApproveRequest",
             fields={
-                "documents": serializers.ListField(child=serializers.IntegerField())
+                "documents": serializers.ListField(child=serializers.IntegerField()),
             },
         ),
         responses={200: OpenApiTypes.OBJECT, 403: OpenApiTypes.STR},
@@ -3684,7 +3686,8 @@ class GlobalSearchView(PassUserMixin):
                 "view_storagepath",
                 StoragePath,
             ).filter(name__icontains=query)
-            if request.user.has_perm("documents.view_storagepath")
+            if storage_paths_enabled()
+            and request.user.has_perm("documents.view_storagepath")
             else []
         )
         storage_paths = storage_paths[:OBJECT_LIMIT]
@@ -4282,6 +4285,12 @@ class StoragePathViewSet(PermissionsAwareDocumentCountMixin, ModelViewSet[Storag
             # Test action does not require object level permissions
             self.permission_classes = (IsAuthenticated,)
         return super().get_permissions()
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        # Storage paths are read-only while the feature is disabled
+        if not storage_paths_enabled() and self.action not in ("list", "retrieve"):
+            raise PermissionDenied(STORAGE_PATHS_DISABLED_MESSAGE)
 
     def destroy(self, request, *args, **kwargs):
         """
