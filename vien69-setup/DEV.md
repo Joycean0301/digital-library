@@ -118,7 +118,22 @@ cd src-ui && pnpm start
 
 ---
 
-## 6. Sự cố thường gặp
+## 6. Build lại Frontend
+
+Chạy trong thư mục `src-ui/`:
+
+```bash
+cd src-ui
+pnpm build --configuration production
+pnpm start
+```
+
+- `pnpm build --configuration production`: build frontend bản production, đặt vào thư mục static để Django phục vụ ở cổng 8000.
+- `pnpm start`: khởi động lại dev server Angular ở cổng 4200.
+
+---
+
+## 7. Sự cố thường gặp
 
 | Triệu chứng | Nguyên nhân & cách xử lý |
 |---|---|
@@ -130,7 +145,7 @@ cd src-ui && pnpm start
 
 ---
 
-## 7. Quay lại chạy Production (Docker)
+## 8. Quay lại chạy Production (Docker)
 
 Dừng các tiến trình dev, sau đó:
 

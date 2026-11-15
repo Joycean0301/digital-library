@@ -115,3 +115,7 @@ celerybeat-schedule*
 
 # Git worktree local folder
 .worktrees
+
+# Claude AI local folder
+.claude/
+CLAUDE.md
