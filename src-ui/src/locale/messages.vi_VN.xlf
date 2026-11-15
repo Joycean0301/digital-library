@@ -13409,6 +13409,278 @@
         <source>Unable to copy citation.</source>
         <target state="final">Không thể sao chép trích dẫn.</target>
       </trans-unit>
+      <trans-unit id="6692919563141606330" datatype="html">
+        <source>Hàng chờ duyệt</source>
+        <target state="final">Hàng chờ duyệt</target>
+      </trans-unit>
+      <trans-unit id="4404716128017160262" datatype="html">
+        <source>Tài liệu do người dùng tải lên đang chờ phê duyệt.</source>
+        <target state="final">Tài liệu do người dùng tải lên đang chờ phê duyệt.</target>
+      </trans-unit>
+      <trans-unit id="3176460988504622618" datatype="html">
+        <source>Duyệt đã chọn</source>
+        <target state="final">Duyệt đã chọn</target>
+      </trans-unit>
+      <trans-unit id="1972573341960611481" datatype="html">
+        <source>Từ chối đã chọn</source>
+        <target state="final">Từ chối đã chọn</target>
+      </trans-unit>
+      <trans-unit id="8409085156890262323" datatype="html">
+        <source>Tài liệu</source>
+        <target state="final">Tài liệu</target>
+      </trans-unit>
+      <trans-unit id="7236951728196973695" datatype="html">
+        <source> Người tải lên </source>
+        <target state="final"> Người tải lên </target>
+      </trans-unit>
+      <trans-unit id="2395882677459737213" datatype="html">
+        <source> Tải lên </source>
+        <target state="final"> Tải lên </target>
+      </trans-unit>
+      <trans-unit id="5582582185568966195" datatype="html">
+        <source>Hành động</source>
+        <target state="final">Hành động</target>
+      </trans-unit>
+      <trans-unit id="3161569964161033374" datatype="html">
+        <source>Đang tải...</source>
+        <target state="final">Đang tải...</target>
+      </trans-unit>
+      <trans-unit id="7727137025863488151" datatype="html">
+        <source> Không có tài liệu nào đang chờ duyệt. </source>
+        <target state="final"> Không có tài liệu nào đang chờ duyệt. </target>
+      </trans-unit>
+      <trans-unit id="2148218333513015643" datatype="html">
+        <source>Duyệt</source>
+        <target state="final">Duyệt</target>
+      </trans-unit>
+      <trans-unit id="2778555849387928798" datatype="html">
+        <source>Từ chối</source>
+        <target state="final">Từ chối</target>
+      </trans-unit>
+      <trans-unit id="568632639574302557" datatype="html">
+        <source>Error loading the approval queue</source>
+        <target state="final">Lỗi khi tải hàng chờ duyệt</target>
+      </trans-unit>
+      <trans-unit id="2654927139277419758" datatype="html">
+        <source>(no owner)</source>
+        <target state="final">(không có chủ sở hữu)</target>
+      </trans-unit>
+      <trans-unit id="7060125919943181110" datatype="html">
+        <source>Approved <x id="PH" equiv-text="documentIds.length"/> document(s)</source>
+        <target state="final">Đã duyệt <x id="PH" equiv-text="documentIds.length"/> tài liệu</target>
+      </trans-unit>
+      <trans-unit id="6605897721393140317" datatype="html">
+        <source>Error approving documents</source>
+        <target state="final">Lỗi khi duyệt tài liệu</target>
+      </trans-unit>
+      <trans-unit id="9032477681986787889" datatype="html">
+        <source>Rejected <x id="PH" equiv-text="documentIds.length"/> document(s)</source>
+        <target state="final">Đã từ chối <x id="PH" equiv-text="documentIds.length"/> tài liệu</target>
+      </trans-unit>
+      <trans-unit id="5919822741251163280" datatype="html">
+        <source>Error rejecting documents</source>
+        <target state="final">Lỗi khi từ chối tài liệu</target>
+      </trans-unit>
+      <trans-unit id="8469819226311399102" datatype="html">
+        <source>Import users</source>
+        <target state="final">Nhập người dùng</target>
+      </trans-unit>
+      <trans-unit id="530212483569567936" datatype="html">
+        <source>Tài liệu đang chờ phê duyệt</source>
+        <target state="final">Tài liệu đang chờ phê duyệt</target>
+      </trans-unit>
+      <trans-unit id="6506629850815261444" datatype="html">
+        <source>Chờ duyệt</source>
+        <target state="final">Chờ duyệt</target>
+      </trans-unit>
+      <trans-unit id="6138847761653992196" datatype="html">
+        <source>Tài liệu đã bị từ chối</source>
+        <target state="final">Tài liệu đã bị từ chối</target>
+      </trans-unit>
+      <trans-unit id="3327333053504167367" datatype="html">
+        <source>Bị từ chối</source>
+        <target state="final">Bị từ chối</target>
+      </trans-unit>
+      <trans-unit id="1958948646970751179" datatype="html">
+        <source>Import users from file</source>
+        <target state="final">Nhập người dùng từ tệp</target>
+      </trans-unit>
+      <trans-unit id="7908301224331313909" datatype="html">
+        <source> Upload a CSV or Excel (.xlsx) file to create multiple user accounts at once. </source>
+        <target state="final"> Tải lên tệp CSV hoặc Excel (.xlsx) để tạo nhiều tài khoản người dùng cùng lúc. </target>
+      </trans-unit>
+      <trans-unit id="1565149712997737115" datatype="html">
+        <source>The first row must be a header. Supported columns:</source>
+        <target state="final">Dòng đầu tiên phải là tiêu đề. Các cột được hỗ trợ:</target>
+      </trans-unit>
+      <trans-unit id="2083306153840951484" datatype="html">
+        <source>(required)</source>
+        <target state="final">(bắt buộc)</target>
+      </trans-unit>
+      <trans-unit id="2802787695495759657" datatype="html">
+        <source>existing group names separated by <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>;<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/></source>
+        <target state="final">tên các nhóm đã có, phân cách bằng <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>;<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/></target>
+      </trans-unit>
+      <trans-unit id="6840004804241102067" datatype="html">
+        <source>use <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>1<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>/<x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>true<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>/<x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>yes<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> (superusers only)</source>
+        <target state="final">dùng <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>1<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>/<x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>true<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>/<x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>yes<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> (chỉ dành cho siêu quản trị)</target>
+      </trans-unit>
+      <trans-unit id="2540100587380843583" datatype="html">
+        <source>optional; left blank a strong password is generated</source>
+        <target state="final">không bắt buộc; để trống sẽ tự tạo mật khẩu mạnh</target>
+      </trans-unit>
+      <trans-unit id="3602772156965053166" datatype="html">
+        <source>Created <x id="INTERPOLATION" equiv-text="{{ result().created }}"/> user(s)</source>
+        <target state="final">Đã tạo <x id="INTERPOLATION" equiv-text="{{ result().created }}"/> người dùng</target>
+      </trans-unit>
+      <trans-unit id="8925546535181922383" datatype="html">
+        <source>, <x id="INTERPOLATION" equiv-text="{{ result().failed }}"/> failed</source>
+        <target state="final">, <x id="INTERPOLATION" equiv-text="{{ result().failed }}"/> thất bại</target>
+      </trans-unit>
+      <trans-unit id="6860873101737155283" datatype="html">
+        <source>Copy password</source>
+        <target state="final">Sao chép mật khẩu</target>
+      </trans-unit>
+      <trans-unit id="3026895967499004864" datatype="html">
+        <source> Generated passwords are shown once only — copy and share them securely now. </source>
+        <target state="final"> Mật khẩu được tạo chỉ hiển thị một lần, hãy sao chép và chia sẻ an toàn ngay bây giờ. </target>
+      </trans-unit>
+      <trans-unit id="2330577642930707695" datatype="html">
+        <source> Cancel </source>
+        <target state="final"> Hủy </target>
+      </trans-unit>
+      <trans-unit id="1071721880474488785" datatype="html">
+        <source>Import</source>
+        <target state="final">Nhập</target>
+      </trans-unit>
+      <trans-unit id="1464435073936969366" datatype="html">
+        <source> Done </source>
+        <target state="final"> Xong </target>
+      </trans-unit>
+      <trans-unit id="448213597565149630" datatype="html">
+        <source>Error importing users</source>
+        <target state="final">Lỗi khi nhập người dùng</target>
+      </trans-unit>
+      <trans-unit id="1865979130627401248" datatype="html">
+        <source>Password copied to clipboard</source>
+        <target state="final">Đã sao chép mật khẩu</target>
+      </trans-unit>
+      <trans-unit id="63679568923579290" datatype="html">
+        <source>Approval</source>
+        <target state="final">Phê duyệt</target>
+      </trans-unit>
+      <trans-unit id="8125716000162754489" datatype="html">
+        <source>Bypass approval</source>
+        <target state="final">Bỏ qua phê duyệt</target>
+      </trans-unit>
+      <trans-unit id="6782783432124282260" datatype="html">
+        <source>Từ chối tài liệu</source>
+        <target state="final">Từ chối tài liệu</target>
+      </trans-unit>
+      <trans-unit id="7998745430359043001" datatype="html">
+        <source> Từ chối <x id="INTERPOLATION" equiv-text="{{ count }}"/> tài liệu. Nêu lý do để người tải lên biết cần chỉnh sửa gì. </source>
+        <target state="final"> Từ chối <x id="INTERPOLATION" equiv-text="{{ count }}"/> tài liệu. Nêu lý do để người tải lên biết cần chỉnh sửa gì. </target>
+      </trans-unit>
+      <trans-unit id="3558646388509815164" datatype="html">
+        <source>Lý do từ chối</source>
+        <target state="final">Lý do từ chối</target>
+      </trans-unit>
+      <trans-unit id="2673972981011128523" datatype="html">
+        <source>Ví dụ: nội dung không phù hợp, thiếu thông tin…</source>
+        <target state="final">Ví dụ: nội dung không phù hợp, thiếu thông tin…</target>
+      </trans-unit>
+      <trans-unit id="3804493353698624418" datatype="html">
+        <source> Hủy </source>
+        <target state="final"> Hủy </target>
+      </trans-unit>
+      <trans-unit id="3101843074569340406" datatype="html">
+        <source> Xác nhận từ chối </source>
+        <target state="final"> Xác nhận từ chối </target>
+      </trans-unit>
+      <trans-unit id="7443046088763736500" datatype="html">
+        <source>Tài liệu này đang chờ phê duyệt.</source>
+        <target state="final">Tài liệu này đang chờ phê duyệt.</target>
+      </trans-unit>
+      <trans-unit id="321250089638439737" datatype="html">
+        <source>Tài liệu này đã bị từ chối.</source>
+        <target state="final">Tài liệu này đã bị từ chối.</target>
+      </trans-unit>
+      <trans-unit id="1088369789669610926" datatype="html">
+        <source>Lý do:</source>
+        <target state="final">Lý do:</target>
+      </trans-unit>
+      <trans-unit id="7801185819254525489" datatype="html">
+        <source> Related <x id="START_BLOCK_IF" equiv-text="@if ((document()?.children?.length + document()?.related?.length) &gt; 0) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="dren?.length + document()?.related?.length }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></source>
+        <target state="final"> Liên quan <x id="START_BLOCK_IF" equiv-text="@if ((document()?.children?.length + document()?.related?.length) &gt; 0) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="dren?.length + document()?.related?.length }}"/><x id="CLOSE_TAG_SPAN" ctype="x-span"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></target>
+      </trans-unit>
+      <trans-unit id="4183062115219965665" datatype="html">
+        <source>Parent document</source>
+        <target state="final">Tài liệu cha</target>
+      </trans-unit>
+      <trans-unit id="2720128051079198064" datatype="html">
+        <source>Search for a parent document</source>
+        <target state="final">Tìm tài liệu cha</target>
+      </trans-unit>
+      <trans-unit id="3059592814806804521" datatype="html">
+        <source>Set a parent document</source>
+        <target state="final">Chọn tài liệu cha</target>
+      </trans-unit>
+      <trans-unit id="238186360262415779" datatype="html">
+        <source>A document can have at most one parent.</source>
+        <target state="final">Mỗi tài liệu chỉ có tối đa một tài liệu cha.</target>
+      </trans-unit>
+      <trans-unit id="635817939520502669" datatype="html">
+        <source>No parent document.</source>
+        <target state="final">Không có tài liệu cha.</target>
+      </trans-unit>
+      <trans-unit id="3978826053420452353" datatype="html">
+        <source>Child documents</source>
+        <target state="final">Tài liệu con</target>
+      </trans-unit>
+      <trans-unit id="3434713884807155703" datatype="html">
+        <source>Search for child documents</source>
+        <target state="final">Tìm tài liệu con</target>
+      </trans-unit>
+      <trans-unit id="1553364597962529037" datatype="html">
+        <source>Add a child document</source>
+        <target state="final">Thêm tài liệu con</target>
+      </trans-unit>
+      <trans-unit id="6475367079157928341" datatype="html">
+        <source>No child documents.</source>
+        <target state="final">Không có tài liệu con.</target>
+      </trans-unit>
+      <trans-unit id="893501769587112180" datatype="html">
+        <source>Related documents</source>
+        <target state="final">Tài liệu liên quan</target>
+      </trans-unit>
+      <trans-unit id="3430131398986866348" datatype="html">
+        <source>Documents that share the same parent.</source>
+        <target state="final">Các tài liệu có cùng tài liệu cha.</target>
+      </trans-unit>
+      <trans-unit id="5321566767577812346" datatype="html">
+        <source>No related documents.</source>
+        <target state="final">Không có tài liệu liên quan.</target>
+      </trans-unit>
+      <trans-unit id="5753765666116638676" datatype="html">
+        <source>Parent document set</source>
+        <target state="final">Đã đặt tài liệu cha</target>
+      </trans-unit>
+      <trans-unit id="2809451800148548374" datatype="html">
+        <source>Parent document removed</source>
+        <target state="final">Đã gỡ tài liệu cha</target>
+      </trans-unit>
+      <trans-unit id="6896927218720650112" datatype="html">
+        <source>Child documents updated</source>
+        <target state="final">Đã cập nhật tài liệu con</target>
+      </trans-unit>
+      <trans-unit id="1819889132310383147" datatype="html">
+        <source>Error updating document relationships</source>
+        <target state="final">Lỗi khi cập nhật quan hệ tài liệu</target>
+      </trans-unit>
+      <trans-unit id="8923330365979759722" datatype="html">
+        <source>Document processing failed.</source>
+        <target state="final">Xử lý tài liệu thất bại.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
