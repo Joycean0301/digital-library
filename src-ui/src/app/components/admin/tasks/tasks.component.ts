@@ -73,7 +73,6 @@ const TASK_TYPE_OPTIONS: Array<{
     value: PaperlessTaskType.SanityCheck,
     label: $localize`Sanity Check`,
   },
-  { value: PaperlessTaskType.MailFetch, label: $localize`Mail Fetch` },
   { value: PaperlessTaskType.LlmIndex, label: $localize`LLM Index` },
   {
     value: PaperlessTaskType.EmptyTrash,
@@ -117,10 +116,6 @@ const TRIGGER_SOURCE_OPTIONS: Array<{
   {
     value: PaperlessTaskTriggerSource.FolderConsume,
     label: $localize`Folder Consume`,
-  },
-  {
-    value: PaperlessTaskTriggerSource.EmailConsume,
-    label: $localize`Email Consume`,
   },
   { value: PaperlessTaskTriggerSource.System, label: $localize`System` },
   { value: PaperlessTaskTriggerSource.Manual, label: $localize`Manual` },

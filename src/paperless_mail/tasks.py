@@ -2,6 +2,7 @@ import logging
 
 from celery import shared_task
 
+from paperless_mail.feature import mail_enabled
 from paperless_mail.mail import MailAccountHandler
 from paperless_mail.mail import MailError
 from paperless_mail.models import MailAccount
@@ -12,6 +13,9 @@ logger = logging.getLogger("paperless.mail.tasks")
 
 @shared_task
 def process_mail_accounts(account_ids: list[int] | None = None) -> str:
+    if not mail_enabled():
+        logger.info("Mail is disabled, not fetching mail.")
+        return "Mail is disabled."
     total_new_documents = 0
     accounts = (
         MailAccount.objects.filter(pk__in=account_ids)

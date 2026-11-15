@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from guardian.admin import GuardedModelAdmin
 
+from paperless_mail.feature import mail_enabled
 from paperless_mail.models import MailAccount
 from paperless_mail.models import MailRule
 from paperless_mail.models import ProcessedMail
@@ -148,6 +149,7 @@ class ProcessedMailAdmin(admin.ModelAdmin):
     list_filter = ("status", "rule")
 
 
-admin.site.register(MailAccount, MailAccountAdmin)
-admin.site.register(MailRule, MailRuleAdmin)
-admin.site.register(ProcessedMail, ProcessedMailAdmin)
+if mail_enabled():
+    admin.site.register(MailAccount, MailAccountAdmin)
+    admin.site.register(MailRule, MailRuleAdmin)
+    admin.site.register(ProcessedMail, ProcessedMailAdmin)

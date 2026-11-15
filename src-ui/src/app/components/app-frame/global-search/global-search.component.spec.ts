@@ -30,14 +30,13 @@ import { queryParamsFromFilterRules } from 'src/app/utils/query-params'
 import { CorrespondentEditDialogComponent } from '../../common/edit-dialog/correspondent-edit-dialog/correspondent-edit-dialog.component'
 import { CustomFieldEditDialogComponent } from '../../common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
 import { GroupEditDialogComponent } from '../../common/edit-dialog/group-edit-dialog/group-edit-dialog.component'
-import { MailAccountEditDialogComponent } from '../../common/edit-dialog/mail-account-edit-dialog/mail-account-edit-dialog.component'
-import { MailRuleEditDialogComponent } from '../../common/edit-dialog/mail-rule-edit-dialog/mail-rule-edit-dialog.component'
 import { UserEditDialogComponent } from '../../common/edit-dialog/user-edit-dialog/user-edit-dialog.component'
 import { WorkflowEditDialogComponent } from '../../common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component'
 import { GlobalSearchComponent } from './global-search.component'
 
+// Storage paths and mail import are disabled, so the backend returns none of them
 const searchResults = {
-  total: 11,
+  total: 9,
   documents: [
     {
       id: 1,
@@ -69,12 +68,7 @@ const searchResults = {
       name: 'TestDocumentType',
     },
   ],
-  storage_paths: [
-    {
-      id: 1,
-      name: 'TestStoragePath',
-    },
-  ],
+  storage_paths: [],
   tags: [
     {
       id: 1,
@@ -93,18 +87,8 @@ const searchResults = {
       name: 'TestGroup',
     },
   ],
-  mail_accounts: [
-    {
-      id: 1,
-      name: 'TestMailAccount',
-    },
-  ],
-  mail_rules: [
-    {
-      id: 1,
-      name: 'TestMailRule',
-    },
-  ],
+  mail_accounts: [],
+  mail_rules: [],
   custom_fields: [
     {
       id: 1,
@@ -354,16 +338,6 @@ describe('GlobalSearchComponent', () => {
     component.primaryAction(DataType.Group, object)
     expect(modalSpy).toHaveBeenCalledWith(GroupEditDialogComponent, {
       size: 'lg',
-    })
-
-    component.primaryAction(DataType.MailAccount, object)
-    expect(modalSpy).toHaveBeenCalledWith(MailAccountEditDialogComponent, {
-      size: 'xl',
-    })
-
-    component.primaryAction(DataType.MailRule, object)
-    expect(modalSpy).toHaveBeenCalledWith(MailRuleEditDialogComponent, {
-      size: 'xl',
     })
 
     component.primaryAction(DataType.CustomField, object)

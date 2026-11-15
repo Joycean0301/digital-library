@@ -50,10 +50,17 @@ describe('PermissionsSelectComponent', () => {
   })
 
   it('should create controls for all PermissionType and PermissionAction', () => {
-    // Storage paths are disabled in this product, so StoragePath has no row
-    expect(component.allowedTypes).not.toContain('StoragePath')
+    // Storage paths and mail import are disabled in this product, so they have no rows
+    for (const hidden of [
+      'StoragePath',
+      'MailAccount',
+      'MailRule',
+      'ProcessedMail',
+    ]) {
+      expect(component.allowedTypes).not.toContain(hidden)
+    }
     expect(Object.values(component.form.controls)).toHaveLength(
-      Object.keys(PermissionType).length - 1
+      Object.keys(PermissionType).length - 4
     )
     for (var type in component.form.controls) {
       expect(

@@ -34,7 +34,6 @@ import { IfPermissionsDirective } from 'src/app/directives/if-permissions.direct
 import { CorrespondentService } from 'src/app/services/rest/correspondent.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
-import { MailRuleService } from 'src/app/services/rest/mail-rule.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { CustomFieldQueryExpression } from 'src/app/utils/custom-field-query-element'
 import { ConfirmButtonComponent } from '../../confirm-button/confirm-button.component'
@@ -133,15 +132,6 @@ describe('WorkflowEditDialogComponent', () => {
                     username: 'dt1',
                   },
                 ],
-              }),
-          },
-        },
-        {
-          provide: MailRuleService,
-          useValue: {
-            listAll: () =>
-              of({
-                results: [],
               }),
           },
         },
