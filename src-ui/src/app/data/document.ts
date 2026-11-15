@@ -50,10 +50,6 @@ export const DEFAULT_DISPLAY_FIELDS = [
     name: $localize`Document type`,
   },
   {
-    id: DisplayField.STORAGE_PATH,
-    name: $localize`Storage path`,
-  },
-  {
     id: DisplayField.NOTES,
     name: $localize`Notes`,
   },

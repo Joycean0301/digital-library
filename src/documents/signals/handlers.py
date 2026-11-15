@@ -53,6 +53,7 @@ from documents.models import WorkflowRun
 from documents.models import WorkflowTrigger
 from documents.permissions import get_objects_for_user_owner_aware
 from documents.plugins.helpers import DocumentsStatusManager
+from documents.storage_paths import storage_paths_enabled
 from documents.templating.utils import convert_format_str_to_template_format
 from documents.utils import compute_checksum
 from documents.workflows.actions import build_workflow_action_context
@@ -306,6 +307,9 @@ def set_storage_path(
         The storage path that was (or would be) assigned, or None if no match
         was found or assignment was skipped.
     """
+    if not storage_paths_enabled():
+        return None
+
     if document.storage_path and not replace:
         return None
 

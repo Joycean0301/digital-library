@@ -24,7 +24,6 @@ import {
   FILTER_FULLTEXT_MORELIKE,
   FILTER_HAS_TAGS_ALL,
   FILTER_OWNER_ANY,
-  FILTER_STORAGE_PATH,
 } from 'src/app/data/filter-rule-type'
 import { SavedView } from 'src/app/data/saved-view'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
@@ -64,7 +63,6 @@ const savedView: SavedView = {
     DisplayField.TAGS,
     DisplayField.CORRESPONDENT,
     DisplayField.DOCUMENT_TYPE,
-    DisplayField.STORAGE_PATH,
     DisplayField.PAGE_COUNT,
     `${DisplayField.CUSTOM_FIELD}11` as any,
     `${DisplayField.CUSTOM_FIELD}15` as any,
@@ -310,15 +308,6 @@ describe('SavedViewWidgetComponent', () => {
     component.clickDocType(11) // coverage
   })
 
-  it('should navigate via quickfilter on click storage path', () => {
-    const qfSpy = jest.spyOn(documentListViewService, 'quickFilter')
-    component.clickStoragePath(11, new MouseEvent('click'))
-    expect(qfSpy).toHaveBeenCalledWith([
-      { rule_type: FILTER_STORAGE_PATH, value: '11' },
-    ])
-    component.clickStoragePath(11) // coverage
-  })
-
   it('should navigate via quickfilter on click owner', () => {
     const qfSpy = jest.spyOn(documentListViewService, 'quickFilter')
     component.clickOwner(11, new MouseEvent('click'))
@@ -347,9 +336,8 @@ describe('SavedViewWidgetComponent', () => {
     expect(component.getColumnTitle(DisplayField.DOCUMENT_TYPE)).toEqual(
       'Document type'
     )
-    expect(component.getColumnTitle(DisplayField.STORAGE_PATH)).toEqual(
-      'Storage path'
-    )
+    // Storage paths are disabled, so the field has no column title
+    expect(component.getColumnTitle(DisplayField.STORAGE_PATH)).toBeUndefined()
     expect(component.getColumnTitle(DisplayField.PAGE_COUNT)).toEqual('Pages')
   })
 

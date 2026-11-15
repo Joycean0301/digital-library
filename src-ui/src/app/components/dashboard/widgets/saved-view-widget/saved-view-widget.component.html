@@ -83,11 +83,6 @@
                         <a class="btn-link text-dark text-decoration-none" type="button" (click)="clickDocType(doc.document_type, $event)" title="Filter by document type" i18n-title>{{doc.document_type | documentTypeName | async}}</a>
                       }
                     }
-                    @case (DisplayField.STORAGE_PATH) {
-                      @if (doc.storage_path) {
-                        <a class="btn-link text-dark text-decoration-none" type="button" (click)="clickStoragePath(doc.storage_path, $event)" title="Filter by storage path" i18n-title>{{doc.storage_path | storagePathName | async}}</a>
-                      }
-                    }
                     @case (DisplayField.OWNER) {
                       @if (doc.owner) {
                         <a class="btn-link text-dark text-decoration-none" type="button" (click)="clickOwner(doc.owner, $event)" title="Filter by owner" i18n-title>{{doc.owner | username | async}}</a>
@@ -153,7 +148,6 @@
           [displayFields]="displayFields()"
           (clickTag)="clickTag($event)"
           (clickCorrespondent)="clickCorrespondent($event)"
-          (clickStoragePath)="clickStoragePath($event)"
           (clickDocumentType)="clickDocumentType($event)">
         </pngx-document-card-small>
       }
@@ -177,7 +171,6 @@
           [displayFields]="displayFields()"
           (clickTag)="clickTag($event)"
           (clickCorrespondent)="clickCorrespondent($event)"
-          (clickStoragePath)="clickStoragePath($event)"
           (clickDocumentType)="clickDocumentType($event)"
           (clickMoreLike)="clickMoreLike(d.id)">
         </pngx-document-card-large>

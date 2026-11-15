@@ -175,7 +175,6 @@
             (clickTag)="clickTag($event)"
             (clickCorrespondent)="clickCorrespondent($event)"
             (clickDocumentType)="clickDocumentType($event)"
-            (clickStoragePath)="clickStoragePath($event)"
             (clickMoreLike)="clickMoreLike(d.id)">
           </pngx-document-card-large>
         }
@@ -244,15 +243,6 @@
                   [currentSortReverse]="list.sortReverse"
                   (sort)="onSort($event)"
                   i18n>Document type</th>
-              }
-              @if (activeDisplayFields.includes(DisplayField.STORAGE_PATH) && permissionService.currentUserCan(PermissionAction.View, PermissionType.StoragePath)) {
-                <th class="cursor-pointer"
-                  pngxSortable="storage_path__name"
-                  title="Sort by storage path" i18n-title
-                  [currentSortField]="list.sortField"
-                  [currentSortReverse]="list.sortReverse"
-                  (sort)="onSort($event)"
-                  i18n>Storage path</th>
               }
               @if (activeDisplayFields.includes(DisplayField.CREATED)) {
                 <th class="cursor-pointer"
@@ -360,13 +350,6 @@
                     }
                   </td>
                 }
-                @if (activeDisplayFields.includes(DisplayField.STORAGE_PATH) && permissionService.currentUserCan(PermissionAction.View, PermissionType.StoragePath)) {
-                  <td class="">
-                    @if (d.storage_path) {
-                      <a (click)="clickStoragePath(d.storage_path);$event.stopPropagation()" title="Filter by storage path" i18n-title>{{d.storage_path | storagePathName | async}}</a>
-                    }
-                  </td>
-                }
                 @if (activeDisplayFields.includes(DisplayField.CREATED)) {
                   <td>
                     {{d.created | customDate}}
@@ -410,7 +393,6 @@
             (clickTag)="clickTag($event)"
             [displayFields]="activeDisplayFields"
             (clickCorrespondent)="clickCorrespondent($event)"
-            (clickStoragePath)="clickStoragePath($event)"
             (clickDocumentType)="clickDocumentType($event)">
           </pngx-document-card-small>
         }

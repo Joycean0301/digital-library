@@ -19,7 +19,6 @@ export class AnalyticsService {
       document_type__id__in: filters.documentTypeIds,
       correspondent__id__in: filters.correspondentIds,
       tags__id__in: filters.tagIds,
-      storage_path__id__in: filters.storagePathIds,
     }
     Object.entries(multiValueFilters).forEach(([name, values]) => {
       if (values.length) params = params.set(name, values.join(','))

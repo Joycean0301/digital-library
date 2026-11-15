@@ -84,6 +84,9 @@ from documents.permissions import get_objects_for_user_owner_aware
 from documents.permissions import has_perms_owner_aware
 from documents.permissions import set_permissions_for_object
 from documents.regex import validate_regex_pattern
+from documents.storage_paths import STORAGE_PATHS_DISABLED_MESSAGE
+from documents.storage_paths import reject_storage_path_values
+from documents.storage_paths import storage_paths_enabled
 from documents.templating.filepath import validate_filepath_template_and_render
 from documents.templating.utils import convert_format_str_to_template_format
 from documents.validators import uri_validator
@@ -1268,6 +1271,15 @@ class DocumentSerializer(
                     ],
                 },
             )
+        if (
+            not storage_paths_enabled()
+            and "storage_path" in attrs
+            and attrs["storage_path"]
+            != (self.instance.storage_path if self.instance else None)
+        ):
+            raise serializers.ValidationError(
+                {"storage_path": [STORAGE_PATHS_DISABLED_MESSAGE]},
+            )
         return super().validate(attrs)
 
     def update(self, instance: Document, validated_data):
@@ -1955,6 +1967,8 @@ class BulkEditSerializer(
         elif method == "set_document_type":
             return bulk_edit.set_document_type
         elif method == "set_storage_path":
+            if not storage_paths_enabled():
+                raise serializers.ValidationError(STORAGE_PATHS_DISABLED_MESSAGE)
             return bulk_edit.set_storage_path
         elif method == "add_tag":
             return bulk_edit.add_tag
@@ -2362,6 +2376,8 @@ class PostDocumentSerializer(serializers.Serializer[dict[str, Any]]):
 
     def validate_storage_path(self, storage_path):
         if storage_path:
+            if not storage_paths_enabled():
+                raise serializers.ValidationError(STORAGE_PATHS_DISABLED_MESSAGE)
             return storage_path.id
         else:
             return None
@@ -3066,6 +3082,10 @@ class BulkEditObjectsSerializer(SerializerWithPerms, SetPermissionsMixin):
 
     def validate(self, attrs):
         object_type = attrs["object_type"]
+        if object_type == "storage_paths" and not storage_paths_enabled():
+            raise serializers.ValidationError(
+                {"object_type": [STORAGE_PATHS_DISABLED_MESSAGE]},
+            )
         objects = attrs.get("objects")
         apply_to_all = attrs.get("all", False)
         operation = attrs.get("operation")
@@ -3139,6 +3159,14 @@ class WorkflowTriggerSerializer(serializers.ModelSerializer[WorkflowTrigger]):
         ]
 
     def validate(self, attrs):
+        reject_storage_path_values(
+            attrs,
+            [
+                "filter_has_any_storage_paths",
+                "filter_has_not_storage_paths",
+                "filter_has_storage_path",
+            ],
+        )
         # Empty strings treated as None to avoid unexpected behavior
         if (
             "filter_filename" in attrs
@@ -3285,6 +3313,14 @@ class WorkflowActionSerializer(serializers.ModelSerializer[WorkflowAction]):
         ]
 
     def validate(self, attrs):
+        reject_storage_path_values(
+            attrs,
+            [
+                "assign_storage_path",
+                "remove_storage_paths",
+                "remove_all_storage_paths",
+            ],
+        )
         if "assign_title" in attrs and attrs["assign_title"] is not None:
             if len(attrs["assign_title"]) == 0:
                 # Empty strings treated as None to avoid unexpected behavior

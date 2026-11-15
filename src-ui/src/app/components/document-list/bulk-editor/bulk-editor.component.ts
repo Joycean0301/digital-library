@@ -44,7 +44,6 @@ import {
 } from 'src/app/services/rest/document.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { ShareLinkBundleService } from 'src/app/services/rest/share-link-bundle.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
@@ -56,7 +55,6 @@ import { CorrespondentEditDialogComponent } from '../../common/edit-dialog/corre
 import { CustomFieldEditDialogComponent } from '../../common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
 import { DocumentTypeEditDialogComponent } from '../../common/edit-dialog/document-type-edit-dialog/document-type-edit-dialog.component'
 import { EditDialogMode } from '../../common/edit-dialog/edit-dialog.component'
-import { StoragePathEditDialogComponent } from '../../common/edit-dialog/storage-path-edit-dialog/storage-path-edit-dialog.component'
 import { TagEditDialogComponent } from '../../common/edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
 import { EmailDocumentDialogComponent } from '../../common/email-document-dialog/email-document-dialog.component'
 import {
@@ -97,7 +95,6 @@ export class BulkEditorComponent
   private openDocumentService = inject(OpenDocumentsService)
   private settings = inject(SettingsService)
   private toastService = inject(ToastService)
-  private storagePathService = inject(StoragePathService)
   private customFieldService = inject(CustomFieldsService)
   private permissionService = inject(PermissionsService)
   private savedViewService = inject(SavedViewService)
@@ -106,12 +103,10 @@ export class BulkEditorComponent
   tagSelectionModel = new FilterableDropdownSelectionModel(true)
   correspondentSelectionModel = new FilterableDropdownSelectionModel()
   documentTypeSelectionModel = new FilterableDropdownSelectionModel()
-  storagePathsSelectionModel = new FilterableDropdownSelectionModel()
   customFieldsSelectionModel = new FilterableDropdownSelectionModel(true)
   readonly tagDocumentCounts = signal<SelectionDataItem[]>(undefined)
   readonly correspondentDocumentCounts = signal<SelectionDataItem[]>(undefined)
   readonly documentTypeDocumentCounts = signal<SelectionDataItem[]>(undefined)
-  readonly storagePathDocumentCounts = signal<SelectionDataItem[]>(undefined)
   readonly customFieldDocumentCounts = signal<SelectionDataItem[]>(undefined)
   readonly awaitingDownload = signal(false)
 
@@ -210,19 +205,6 @@ export class BulkEditorComponent
         .pipe(first())
         .subscribe(
           (result) => (this.documentTypeSelectionModel.items = result.results)
-        )
-    }
-    if (
-      this.permissionService.currentUserCan(
-        PermissionAction.View,
-        PermissionType.StoragePath
-      )
-    ) {
-      this.storagePathService
-        .listAll()
-        .pipe(first())
-        .subscribe(
-          (result) => (this.storagePathsSelectionModel.items = result.results)
         )
     }
     if (
@@ -436,31 +418,6 @@ export class BulkEditorComponent
       })
   }
 
-  openStoragePathDropdown() {
-    if (this.list.allSelected) {
-      const selectionData = this.list.selectionData
-      this.storagePathDocumentCounts.set(
-        selectionData?.selected_storage_paths ?? []
-      )
-      this.applySelectionData(
-        this.storagePathDocumentCounts(),
-        this.storagePathsSelectionModel
-      )
-      return
-    }
-
-    this.documentService
-      .getSelectionData(Array.from(this.list.selected))
-      .pipe(first())
-      .subscribe((s) => {
-        this.storagePathDocumentCounts.set(s.selected_storage_paths)
-        this.applySelectionData(
-          s.selected_storage_paths,
-          this.storagePathsSelectionModel
-        )
-      })
-  }
-
   openCustomFieldsDropdown() {
     if (this.list.allSelected) {
       const selectionData = this.list.selectionData
@@ -646,44 +603,6 @@ export class BulkEditorComponent
     }
   }
 
-  setStoragePaths(changedDocumentPaths: ChangedItems) {
-    if (
-      changedDocumentPaths.itemsToAdd.length == 0 &&
-      changedDocumentPaths.itemsToRemove.length == 0
-    )
-      return
-
-    let storagePath =
-      changedDocumentPaths.itemsToAdd.length > 0
-        ? changedDocumentPaths.itemsToAdd[0]
-        : null
-
-    if (this.showConfirmationDialogs) {
-      let modal = this.modalService.open(ConfirmDialogComponent, {
-        backdrop: 'static',
-      })
-      modal.componentInstance.title = $localize`Confirm storage path assignment`
-      if (storagePath) {
-        modal.componentInstance.message = $localize`This operation will assign the storage path "${storagePath.name}" to ${this.getSelectionSize()} selected document(s).`
-      } else {
-        modal.componentInstance.message = $localize`This operation will remove the storage path from ${this.getSelectionSize()} selected document(s).`
-      }
-      modal.componentInstance.btnClass = 'btn-warning'
-      modal.componentInstance.btnCaption = $localize`Confirm`
-      modal.componentInstance.confirmClicked
-        .pipe(takeUntil(this.unsubscribeNotifier))
-        .subscribe(() => {
-          this.executeBulkEditMethod(modal, 'set_storage_path', {
-            storage_path: storagePath ? storagePath.id : null,
-          })
-        })
-    } else {
-      this.executeBulkEditMethod(null, 'set_storage_path', {
-        storage_path: storagePath ? storagePath.id : null,
-      })
-    }
-  }
-
   setCustomFields(changedCustomFields: ChangedItems) {
     if (
       changedCustomFields.itemsToAdd.length == 0 &&
@@ -814,27 +733,6 @@ export class BulkEditorComponent
       .subscribe(({ newDocumentType, documentTypes }) => {
         this.documentTypeSelectionModel.items = documentTypes.results
         this.documentTypeSelectionModel.toggle(newDocumentType.id)
-      })
-  }
-
-  createStoragePath(name: string) {
-    let modal = this.modalService.open(StoragePathEditDialogComponent, {
-      backdrop: 'static',
-    })
-    modal.componentInstance.dialogMode.set(EditDialogMode.CREATE)
-    modal.componentInstance.object = { name }
-    modal.componentInstance.succeeded
-      .pipe(
-        switchMap((newStoragePath) => {
-          return this.storagePathService
-            .listAll()
-            .pipe(map((storagePaths) => ({ newStoragePath, storagePaths })))
-        })
-      )
-      .pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe(({ newStoragePath, storagePaths }) => {
-        this.storagePathsSelectionModel.items = storagePaths.results
-        this.storagePathsSelectionModel.toggle(newStoragePath.id)
       })
   }
 

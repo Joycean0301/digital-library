@@ -28,14 +28,12 @@ import { CustomFieldsComponent } from './custom-fields/custom-fields.component'
 import { CorrespondentListComponent } from './management-list/correspondent-list/correspondent-list.component'
 import { DocumentTypeListComponent } from './management-list/document-type-list/document-type-list.component'
 import { ManagementListComponent } from './management-list/management-list.component'
-import { StoragePathListComponent } from './management-list/storage-path-list/storage-path-list.component'
 import { TagListComponent } from './management-list/tag-list/tag-list.component'
 
 enum DocumentAttributesNavIDs {
   Tags = 1,
   Correspondents = 2,
   DocumentTypes = 3,
-  StoragePaths = 4,
   CustomFields = 5,
 }
 
@@ -108,16 +106,6 @@ export class DocumentAttributesComponent implements OnInit, OnDestroy {
       permissionType: PermissionType.DocumentType,
       kind: DocumentAttributesSectionKind.ManagementList,
       component: DocumentTypeListComponent,
-    },
-    {
-      id: DocumentAttributesNavIDs.StoragePaths,
-      path: 'storagepaths',
-      label: $localize`Storage paths`,
-      icon: 'folder',
-      infoLink: 'usage/#terms-and-definitions',
-      permissionType: PermissionType.StoragePath,
-      kind: DocumentAttributesSectionKind.ManagementList,
-      component: StoragePathListComponent,
     },
     {
       id: DocumentAttributesNavIDs.CustomFields,

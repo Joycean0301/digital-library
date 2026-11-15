@@ -13671,6 +13671,14 @@
         <source>Document processing failed.</source>
         <target state="final">Xử lý tài liệu thất bại.</target>
       </trans-unit>
+      <trans-unit id="2131993992644373382" datatype="html">
+        <source>Manage tags, correspondents, document types, and custom fields.</source>
+        <target state="final">Quản lý thẻ, đối tác, loại tài liệu và trường tùy chỉnh.</target>
+      </trans-unit>
+      <trans-unit id="9161476728680871607" datatype="html">
+        <source>Attributes like tags, correspondents, document types and custom fields can all be managed here. They can also be created from the document edit view.</source>
+        <target state="final">Các thuộc tính như thẻ, đối tác, loại tài liệu và trường tùy chỉnh đều có thể được quản lý ở đây. Chúng cũng có thể được tạo từ chế độ chỉnh sửa tài liệu.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

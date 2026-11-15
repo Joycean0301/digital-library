@@ -39,9 +39,7 @@ import {
   FILTER_DOCUMENT_TYPE,
   FILTER_FULLTEXT_MORELIKE,
   FILTER_HAS_TAGS_ALL,
-  FILTER_STORAGE_PATH,
 } from 'src/app/data/filter-rule-type'
-import { StoragePath } from 'src/app/data/storage-path'
 import { Tag } from 'src/app/data/tag'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { PermissionsGuard } from 'src/app/guards/permissions.guard'
@@ -55,7 +53,6 @@ import { CorrespondentService } from 'src/app/services/rest/correspondent.servic
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -219,20 +216,6 @@ describe('DocumentDetailComponent', () => {
                   {
                     id: 21,
                     name: 'DocumentType21',
-                  },
-                ],
-              }),
-          },
-        },
-        {
-          provide: StoragePathService,
-          useValue: {
-            listAll: () =>
-              of({
-                results: [
-                  {
-                    id: 31,
-                    name: 'StoragePath31',
                   },
                 ],
               }),
@@ -586,7 +569,6 @@ describe('DocumentDetailComponent', () => {
     initNormally()
     expect(component.correspondents()).toBeUndefined()
     expect(component.documentTypes()).toBeUndefined()
-    expect(component.storagePaths()).toBeUndefined()
     expect(component.users()).toBeUndefined()
     httpTestingController.expectNone(`${environment.apiBaseUrl}documents/tags/`)
     httpTestingController.expectNone(
@@ -594,9 +576,6 @@ describe('DocumentDetailComponent', () => {
     )
     httpTestingController.expectNone(
       `${environment.apiBaseUrl}documents/document_types/`
-    )
-    httpTestingController.expectNone(
-      `${environment.apiBaseUrl}documents/storage_paths/`
     )
     currentUserCan = true
   })
@@ -657,20 +636,6 @@ describe('DocumentDetailComponent', () => {
     expect(component.suggestions().suggested_correspondents).not.toContain(
       'NewCorrrespondent12'
     )
-  })
-
-  it('should support creating storage path', () => {
-    initNormally()
-    let openModal: NgbModalRef
-    modalService.activeInstances.subscribe((modal) => (openModal = modal[0]))
-    const modalSpy = jest.spyOn(modalService, 'open')
-    component.createStoragePath('NewStoragePath12')
-    expect(modalSpy).toHaveBeenCalled()
-    openModal.componentInstance.succeeded.next({
-      id: 12,
-      name: 'NewStoragePath12',
-    })
-    expect(component.documentForm.get('storage_path').value).toEqual(12)
   })
 
   it('should allow dischard changes', () => {
@@ -1215,23 +1180,6 @@ describe('DocumentDetailComponent', () => {
     expect(qfSpy).toHaveBeenCalledWith([
       {
         rule_type: FILTER_DOCUMENT_TYPE,
-        value: object.id.toString(),
-      },
-    ])
-  })
-
-  it('should support quick filtering by storage path', () => {
-    initNormally()
-    const object = {
-      id: 22,
-      name: 'StoragePath22',
-      path: '/foo/bar/',
-    } as StoragePath
-    const qfSpy = jest.spyOn(documentListViewService, 'quickFilter')
-    component.filterDocuments([object], DataType.StoragePath)
-    expect(qfSpy).toHaveBeenCalledWith([
-      {
-        rule_type: FILTER_STORAGE_PATH,
         value: object.id.toString(),
       },
     ])
@@ -2043,7 +1991,6 @@ describe('DocumentDetailComponent', () => {
     currentUserCan = false
     expect(component.createDisabled(DataType.Correspondent)).toBeTruthy()
     expect(component.createDisabled(DataType.DocumentType)).toBeTruthy()
-    expect(component.createDisabled(DataType.StoragePath)).toBeTruthy()
     expect(component.createDisabled(DataType.Tag)).toBeTruthy()
   })
 
@@ -2051,7 +1998,6 @@ describe('DocumentDetailComponent', () => {
     currentUserCan = true
     expect(component.createDisabled(DataType.Correspondent)).toBeFalsy()
     expect(component.createDisabled(DataType.DocumentType)).toBeFalsy()
-    expect(component.createDisabled(DataType.StoragePath)).toBeFalsy()
     expect(component.createDisabled(DataType.Tag)).toBeFalsy()
   })
 

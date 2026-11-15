@@ -43,7 +43,6 @@ import { CorrespondentNamePipe } from 'src/app/pipes/correspondent-name.pipe'
 import { CustomDatePipe } from 'src/app/pipes/custom-date.pipe'
 import { DocumentTitlePipe } from 'src/app/pipes/document-title.pipe'
 import { DocumentTypeNamePipe } from 'src/app/pipes/document-type-name.pipe'
-import { StoragePathNamePipe } from 'src/app/pipes/storage-path-name.pipe'
 import { UsernamePipe } from 'src/app/pipes/username.pipe'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import { HotKeyService } from 'src/app/services/hot-key.service'
@@ -95,7 +94,6 @@ import { SaveViewConfigDialogComponent } from './save-view-config-dialog/save-vi
     UsernamePipe,
     CorrespondentNamePipe,
     DocumentTypeNamePipe,
-    StoragePathNamePipe,
     NgxBootstrapIconsModule,
     AsyncPipe,
     FormsModule,
@@ -561,11 +559,6 @@ export class DocumentListComponent
   clickDocumentType(documentTypeID: number) {
     this.list.selectNone()
     this.filterEditor.toggleDocumentType(documentTypeID)
-  }
-
-  clickStoragePath(storagePathID: number) {
-    this.list.selectNone()
-    this.filterEditor.toggleStoragePath(storagePathID)
   }
 
   clickMoreLike(documentID: number) {

@@ -26,7 +26,6 @@ import {
   MATCH_AUTO,
   MATCH_NONE,
 } from 'src/app/data/matching-model'
-import { StoragePath } from 'src/app/data/storage-path'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { Workflow } from 'src/app/data/workflow'
 import {
@@ -43,7 +42,6 @@ import { CorrespondentService } from 'src/app/services/rest/correspondent.servic
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { MailRuleService } from 'src/app/services/rest/mail-rule.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { WorkflowService } from 'src/app/services/rest/workflow.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -172,7 +170,7 @@ interface TriggerFilterDefinition {
   inputType: 'tags' | 'select' | 'customFieldQuery'
   allowMultipleEntries: boolean
   allowMultipleValues: boolean
-  selectItems?: 'correspondents' | 'documentTypes' | 'storagePaths'
+  selectItems?: 'correspondents' | 'documentTypes'
   disabled?: boolean
 }
 
@@ -281,30 +279,6 @@ const TRIGGER_FILTER_DEFINITIONS: TriggerFilterDefinition[] = [
     allowMultipleEntries: false,
     allowMultipleValues: true,
     selectItems: 'documentTypes',
-  },
-  {
-    id: TriggerFilterType.StoragePathIs,
-    name: $localize`Has storage path`,
-    inputType: 'select',
-    allowMultipleEntries: false,
-    allowMultipleValues: false,
-    selectItems: 'storagePaths',
-  },
-  {
-    id: TriggerFilterType.StoragePathAny,
-    name: $localize`Has any of these storage paths`,
-    inputType: 'select',
-    allowMultipleEntries: false,
-    allowMultipleValues: true,
-    selectItems: 'storagePaths',
-  },
-  {
-    id: TriggerFilterType.StoragePathNot,
-    name: $localize`Does not have storage paths`,
-    inputType: 'select',
-    allowMultipleEntries: false,
-    allowMultipleValues: true,
-    selectItems: 'storagePaths',
   },
   {
     id: TriggerFilterType.CustomFieldQuery,
@@ -473,7 +447,6 @@ export class WorkflowEditDialogComponent
 
   private readonly correspondentService = inject(CorrespondentService)
   private readonly documentTypeService = inject(DocumentTypeService)
-  private readonly storagePathService = inject(StoragePathService)
   private readonly mailRuleService = inject(MailRuleService)
   private readonly customFieldsService = inject(CustomFieldsService)
 
@@ -485,10 +458,6 @@ export class WorkflowEditDialogComponent
   readonly documentTypes = toSignal(
     this.documentTypeService.listAll().pipe(map((result) => result.results)),
     { initialValue: undefined as DocumentType[] }
-  )
-  readonly storagePaths = toSignal(
-    this.storagePathService.listAll().pipe(map((result) => result.results)),
-    { initialValue: undefined as StoragePath[] }
   )
   readonly mailRules = toSignal(
     this.mailRuleService.listAll().pipe(map((result) => result.results)),
@@ -942,8 +911,6 @@ export class WorkflowEditDialogComponent
         return this.correspondents()
       case 'documentTypes':
         return this.documentTypes()
-      case 'storagePaths':
-        return this.storagePaths()
       default:
         return []
     }

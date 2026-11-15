@@ -4,7 +4,6 @@ export interface AnalyticsFilters {
   documentTypeIds: number[]
   correspondentIds: number[]
   tagIds: number[]
-  storagePathIds: number[]
 }
 
 export interface AnalyticsPeriod {

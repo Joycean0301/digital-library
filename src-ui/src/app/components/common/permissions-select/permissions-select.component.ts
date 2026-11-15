@@ -101,6 +101,8 @@ export class PermissionsSelectComponent
     if (!this.settingsService.get(SETTINGS_KEYS.AUDITLOG_ENABLED)) {
       this.allowedTypes.splice(this.allowedTypes.indexOf('History'), 1)
     }
+    // Storage paths are disabled in this product
+    this.allowedTypes.splice(this.allowedTypes.indexOf('StoragePath'), 1)
     this.allowedTypes.forEach((type) => {
       const control = new FormGroup({})
       for (const action of Object.keys(PermissionAction)) {

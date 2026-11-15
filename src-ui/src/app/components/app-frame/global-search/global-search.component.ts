@@ -24,7 +24,6 @@ import {
   FILTER_FULLTEXT_QUERY,
   FILTER_HAS_CORRESPONDENT_ANY,
   FILTER_HAS_DOCUMENT_TYPE_ANY,
-  FILTER_HAS_STORAGE_PATH_ANY,
   FILTER_HAS_TAGS_ALL,
   FILTER_SIMPLE_TEXT,
 } from 'src/app/data/filter-rule-type'
@@ -52,7 +51,6 @@ import { EditDialogMode } from '../../common/edit-dialog/edit-dialog.component'
 import { GroupEditDialogComponent } from '../../common/edit-dialog/group-edit-dialog/group-edit-dialog.component'
 import { MailAccountEditDialogComponent } from '../../common/edit-dialog/mail-account-edit-dialog/mail-account-edit-dialog.component'
 import { MailRuleEditDialogComponent } from '../../common/edit-dialog/mail-rule-edit-dialog/mail-rule-edit-dialog.component'
-import { StoragePathEditDialogComponent } from '../../common/edit-dialog/storage-path-edit-dialog/storage-path-edit-dialog.component'
 import { TagEditDialogComponent } from '../../common/edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
 import { UserEditDialogComponent } from '../../common/edit-dialog/user-edit-dialog/user-edit-dialog.component'
 import { WorkflowEditDialogComponent } from '../../common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component'
@@ -159,9 +157,6 @@ export class GlobalSearchComponent implements OnInit {
       case DataType.DocumentType:
         filterRuleType = FILTER_HAS_DOCUMENT_TYPE_ANY
         break
-      case DataType.StoragePath:
-        filterRuleType = FILTER_HAS_STORAGE_PATH_ANY
-        break
       case DataType.Tag:
         filterRuleType = FILTER_HAS_TAGS_ALL
         break
@@ -231,9 +226,6 @@ export class GlobalSearchComponent implements OnInit {
         break
       case DataType.DocumentType:
         editDialogComponent = DocumentTypeEditDialogComponent
-        break
-      case DataType.StoragePath:
-        editDialogComponent = StoragePathEditDialogComponent
         break
       case DataType.Tag:
         editDialogComponent = TagEditDialogComponent

@@ -849,6 +849,14 @@ ENABLE_DOCUMENT_APPROVAL: Final[bool] = get_bool_from_env(
     "yes",
 )
 
+# Storage paths are not used by this product: the UI hides them and the API
+# rejects any write to storage path data while this is off (the model is kept).
+# Set PAPERLESS_ENABLE_STORAGE_PATHS=yes to restore the upstream behaviour.
+STORAGE_PATHS_ENABLED: Final[bool] = get_bool_from_env(
+    "PAPERLESS_ENABLE_STORAGE_PATHS",
+    "no",
+)
+
 CONSUMER_BARCODE_TIFF_SUPPORT: Final[bool] = get_bool_from_env(
     "PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT",
 )

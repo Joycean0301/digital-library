@@ -44,7 +44,6 @@ import {
   FILTER_DOCUMENT_TYPE,
   FILTER_DOES_NOT_HAVE_CORRESPONDENT,
   FILTER_DOES_NOT_HAVE_DOCUMENT_TYPE,
-  FILTER_DOES_NOT_HAVE_STORAGE_PATH,
   FILTER_DOES_NOT_HAVE_TAG,
   FILTER_FULLTEXT_MORELIKE,
   FILTER_FULLTEXT_QUERY,
@@ -53,7 +52,6 @@ import {
   FILTER_HAS_CUSTOM_FIELDS_ALL,
   FILTER_HAS_CUSTOM_FIELDS_ANY,
   FILTER_HAS_DOCUMENT_TYPE_ANY,
-  FILTER_HAS_STORAGE_PATH_ANY,
   FILTER_HAS_TAGS_ALL,
   FILTER_HAS_TAGS_ANY,
   FILTER_MIME_TYPE,
@@ -64,12 +62,10 @@ import {
   FILTER_SHARED_BY_USER,
   FILTER_SIMPLE_TEXT,
   FILTER_SIMPLE_TITLE,
-  FILTER_STORAGE_PATH,
   FILTER_TITLE,
   FILTER_TITLE_CONTENT,
   NEGATIVE_NULL_FILTER_VALUE,
 } from 'src/app/data/filter-rule-type'
-import { StoragePath } from 'src/app/data/storage-path'
 import { Tag } from 'src/app/data/tag'
 import { User } from 'src/app/data/user'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
@@ -84,7 +80,6 @@ import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { SearchService } from 'src/app/services/rest/search.service'
-import { StoragePathService } from 'src/app/services/rest/storage-path.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -141,17 +136,6 @@ const document_types: DocumentType[] = [
   {
     id: 23,
     name: 'DocType23',
-  },
-]
-
-const storage_paths: StoragePath[] = [
-  {
-    id: 32,
-    name: 'StoragePath32',
-  },
-  {
-    id: 33,
-    name: 'StoragePath33',
   },
 ]
 
@@ -234,12 +218,6 @@ describe('FilterEditorComponent', () => {
           },
         },
         {
-          provide: StoragePathService,
-          useValue: {
-            listAll: () => of({ results: storage_paths }),
-          },
-        },
-        {
           provide: CustomFieldsService,
           useValue: {
             listAll: () => of({ results: custom_fields }),
@@ -295,9 +273,6 @@ describe('FilterEditorComponent', () => {
     )
     httpTestingController.expectNone(
       `${environment.apiBaseUrl}documents/document_types/`
-    )
-    httpTestingController.expectNone(
-      `${environment.apiBaseUrl}documents/storage_paths/`
     )
   })
 
@@ -866,99 +841,6 @@ describe('FilterEditorComponent', () => {
     ]
   })
 
-  it('should ingest filter rules for has storage path', () => {
-    expect(component.storagePathSelectionModel.getSelectedItems()).toHaveLength(
-      0
-    )
-    component.filterRules = [
-      {
-        rule_type: FILTER_STORAGE_PATH,
-        value: '32',
-      },
-    ]
-    expect(component.storagePathSelectionModel.intersection).toEqual(
-      Intersection.Include
-    )
-    expect(component.storagePathSelectionModel.getSelectedItems()).toEqual([
-      storage_paths[0],
-    ])
-    component.toggleStoragePath(32) // coverage
-
-    component.filterRules = [
-      {
-        rule_type: FILTER_STORAGE_PATH,
-        value: NEGATIVE_NULL_FILTER_VALUE.toString(),
-      },
-    ]
-    expect(component.storagePathSelectionModel.intersection).toEqual(
-      Intersection.Exclude
-    )
-    expect(component.storagePathSelectionModel.getExcludedItems()).toEqual([
-      { id: NEGATIVE_NULL_FILTER_VALUE, name: 'Not assigned' },
-    ])
-  })
-
-  it('should ingest filter rules for has any of storage paths', () => {
-    expect(component.storagePathSelectionModel.getSelectedItems()).toHaveLength(
-      0
-    )
-    component.filterRules = [
-      {
-        rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-        value: '32',
-      },
-      {
-        rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-        value: '33',
-      },
-    ]
-    expect(component.storagePathSelectionModel.logicalOperator).toEqual(
-      LogicalOperator.Or
-    )
-    expect(component.storagePathSelectionModel.intersection).toEqual(
-      Intersection.Include
-    )
-    expect(component.storagePathSelectionModel.getSelectedItems()).toEqual(
-      storage_paths
-    )
-    // coverage
-    component.filterRules = [
-      {
-        rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-        value: null,
-      },
-    ]
-  })
-
-  it('should ingest filter rules for does not have any of storage paths', () => {
-    expect(component.storagePathSelectionModel.getExcludedItems()).toHaveLength(
-      0
-    )
-    component.filterRules = [
-      {
-        rule_type: FILTER_DOES_NOT_HAVE_STORAGE_PATH,
-        value: '32',
-      },
-      {
-        rule_type: FILTER_DOES_NOT_HAVE_STORAGE_PATH,
-        value: '33',
-      },
-    ]
-    expect(component.storagePathSelectionModel.intersection).toEqual(
-      Intersection.Exclude
-    )
-    expect(component.storagePathSelectionModel.getExcludedItems()).toEqual(
-      storage_paths
-    )
-    // coverage
-    component.filterRules = [
-      {
-        rule_type: FILTER_DOES_NOT_HAVE_STORAGE_PATH,
-        value: null,
-      },
-    ]
-  })
-
   it('should ingest filter rules for custom fields all', () => {
     expect(component.customFieldQueriesModel.isEmpty()).toBeTruthy()
     component.filterRules = [
@@ -1520,78 +1402,6 @@ describe('FilterEditorComponent', () => {
     ])
   })
 
-  it('should convert user input to correct filter rules on storage path selections', () => {
-    const storagePathFilterableDropdown = fixture.debugElement.queryAll(
-      By.directive(FilterableDropdownComponent)
-    )[3] // StoragePath dropdown
-    storagePathFilterableDropdown.componentInstance.dropdownOpenChange(true)
-    fixture.detectChanges()
-    const storagePathButtons = storagePathFilterableDropdown.queryAll(
-      By.directive(ToggleableDropdownButtonComponent)
-    )
-    storagePathButtons[1].triggerEventHandler('toggled')
-    storagePathButtons[2].triggerEventHandler('toggled')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-        value: storage_paths[0].id.toString(),
-      },
-      {
-        rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-        value: storage_paths[1].id.toString(),
-      },
-    ])
-    const toggleIntersectionButtons = storagePathFilterableDropdown.queryAll(
-      By.css('input[type=radio]')
-    )
-    toggleIntersectionButtons[1].nativeElement.checked = true
-    toggleIntersectionButtons[1].triggerEventHandler('change')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_DOES_NOT_HAVE_STORAGE_PATH,
-        value: storage_paths[0].id.toString(),
-      },
-      {
-        rule_type: FILTER_DOES_NOT_HAVE_STORAGE_PATH,
-        value: storage_paths[1].id.toString(),
-      },
-    ])
-  })
-
-  it('should convert user input to correct filter rules on storage path select not assigned', () => {
-    const storagePathsFilterableDropdown = fixture.debugElement.queryAll(
-      By.directive(FilterableDropdownComponent)
-    )[3]
-    storagePathsFilterableDropdown.componentInstance.dropdownOpenChange(true)
-    fixture.detectChanges()
-    const notAssignedButton = storagePathsFilterableDropdown.queryAll(
-      By.directive(ToggleableDropdownButtonComponent)
-    )[0]
-    notAssignedButton.triggerEventHandler('toggled')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_STORAGE_PATH,
-        value: null,
-      },
-    ])
-
-    const excludeButton = storagePathsFilterableDropdown.queryAll(
-      By.css('input[value=exclude]')
-    )[0]
-    excludeButton.nativeElement.checked = true
-    excludeButton.triggerEventHandler('change')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_STORAGE_PATH,
-        value: NEGATIVE_NULL_FILTER_VALUE.toString(),
-      },
-    ])
-  })
-
   it('should convert user input to correct filter rules on custom field selections', () => {
     const customFieldsQueryDropdown = fixture.debugElement.queryAll(
       By.directive(CustomFieldsQueryDropdownComponent)
@@ -2016,24 +1826,6 @@ describe('FilterEditorComponent', () => {
       },
     ]
     expect(component.generateFilterName()).toEqual('Without document type')
-
-    component.filterRules = [
-      {
-        rule_type: FILTER_HAS_STORAGE_PATH_ANY,
-        value: '32',
-      },
-    ]
-    expect(component.generateFilterName()).toEqual(
-      `Storage path: ${storage_paths[0].name}`
-    )
-
-    component.filterRules = [
-      {
-        rule_type: FILTER_STORAGE_PATH,
-        value: null,
-      },
-    ]
-    expect(component.generateFilterName()).toEqual('Without storage path')
 
     component.filterRules = [
       {
