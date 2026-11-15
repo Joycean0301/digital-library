@@ -20,7 +20,6 @@ import { Subscription, map, takeUntil } from 'rxjs'
 import { Correspondent } from 'src/app/data/correspondent'
 import { CustomField, CustomFieldDataType } from 'src/app/data/custom-field'
 import { DocumentType } from 'src/app/data/document-type'
-import { MailRule } from 'src/app/data/mail-rule'
 import {
   MATCHING_ALGORITHMS,
   MATCH_AUTO,
@@ -41,7 +40,6 @@ import {
 import { CorrespondentService } from 'src/app/services/rest/correspondent.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
-import { MailRuleService } from 'src/app/services/rest/mail-rule.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { WorkflowService } from 'src/app/services/rest/workflow.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -72,10 +70,6 @@ export const DOCUMENT_SOURCE_OPTIONS = [
   {
     id: DocumentSource.ApiUpload,
     name: $localize`API Upload`,
-  },
-  {
-    id: DocumentSource.MailFetch,
-    name: $localize`Mail Fetch`,
   },
   {
     id: DocumentSource.WebUI,
@@ -447,7 +441,6 @@ export class WorkflowEditDialogComponent
 
   private readonly correspondentService = inject(CorrespondentService)
   private readonly documentTypeService = inject(DocumentTypeService)
-  private readonly mailRuleService = inject(MailRuleService)
   private readonly customFieldsService = inject(CustomFieldsService)
 
   readonly templates = signal<Workflow[]>(undefined)
@@ -458,10 +451,6 @@ export class WorkflowEditDialogComponent
   readonly documentTypes = toSignal(
     this.documentTypeService.listAll().pipe(map((result) => result.results)),
     { initialValue: undefined as DocumentType[] }
-  )
-  readonly mailRules = toSignal(
-    this.mailRuleService.listAll().pipe(map((result) => result.results)),
-    { initialValue: undefined as MailRule[] }
   )
   readonly customFields = toSignal(
     this.customFieldsService.listAll().pipe(map((result) => result.results)),

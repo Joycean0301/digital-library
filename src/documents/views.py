@@ -256,6 +256,7 @@ from paperless_ai.matching import match_correspondents_by_name
 from paperless_ai.matching import match_document_types_by_name
 from paperless_ai.matching import match_storage_paths_by_name
 from paperless_ai.matching import match_tags_by_name
+from paperless_mail.feature import mail_enabled
 from paperless_mail.models import MailAccount
 from paperless_mail.models import MailRule
 from paperless_mail.oauth import PaperlessMailOAuth2Manager
@@ -3709,7 +3710,7 @@ class GlobalSearchView(PassUserMixin):
                 "view_mailrule",
                 MailRule,
             ).filter(name__icontains=query)
-            if request.user.has_perm("paperless_mail.view_mailrule")
+            if mail_enabled() and request.user.has_perm("paperless_mail.view_mailrule")
             else []
         )
         mail_rules = mail_rules[:OBJECT_LIMIT]
@@ -3719,7 +3720,8 @@ class GlobalSearchView(PassUserMixin):
                 "view_mailaccount",
                 MailAccount,
             ).filter(name__icontains=query)
-            if request.user.has_perm("paperless_mail.view_mailaccount")
+            if mail_enabled()
+            and request.user.has_perm("paperless_mail.view_mailaccount")
             else []
         )
         mail_accounts = mail_accounts[:OBJECT_LIMIT]
@@ -4372,7 +4374,9 @@ class UiSettingsView(GenericAPIView[Any]):
 
         ui_settings["auditlog_enabled"] = settings.AUDIT_LOG_ENABLED
 
-        if settings.GMAIL_OAUTH_ENABLED or settings.OUTLOOK_OAUTH_ENABLED:
+        if mail_enabled() and (
+            settings.GMAIL_OAUTH_ENABLED or settings.OUTLOOK_OAUTH_ENABLED
+        ):
             manager = PaperlessMailOAuth2Manager()
             if settings.GMAIL_OAUTH_ENABLED:
                 ui_settings["gmail_oauth_url"] = manager.get_gmail_authorization_url()

@@ -708,8 +708,13 @@ CELERY_TASK_SERIALIZER = "signed-pickle"
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#std-setting-accept_content
 CELERY_ACCEPT_CONTENT = ["application/json", "application/x-signed-pickle"]
 
+# Mail import (IMAP accounts, mail rules) is not used by this product: the UI
+# hides it, the API rejects writes and mail is never fetched while this is off.
+# Set PAPERLESS_ENABLE_MAIL=yes to restore the upstream behaviour.
+MAIL_ENABLED: Final[bool] = get_bool_from_env("PAPERLESS_ENABLE_MAIL", "no")
+
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#beat-schedule
-CELERY_BEAT_SCHEDULE = parse_beat_schedule()
+CELERY_BEAT_SCHEDULE = parse_beat_schedule(include_mail=MAIL_ENABLED)
 
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#beat-schedule-filename
 CELERY_BEAT_SCHEDULE_FILENAME = str(DATA_DIR / "celerybeat-schedule.db")

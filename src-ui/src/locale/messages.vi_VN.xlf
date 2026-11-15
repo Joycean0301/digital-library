@@ -13679,6 +13679,14 @@
         <source>Attributes like tags, correspondents, document types and custom fields can all be managed here. They can also be created from the document edit view.</source>
         <target state="final">Các thuộc tính như thẻ, đối tác, loại tài liệu và trường tùy chỉnh đều có thể được quản lý ở đây. Chúng cũng có thể được tạo từ chế độ chỉnh sửa tài liệu.</target>
       </trans-unit>
+      <trans-unit id="6755179608744571775" datatype="html">
+        <source> Settings apply to this user account for objects (Tags, Correspondents, etc.) created via the web UI. These settings do not apply to documents. </source>
+        <target state="final"> Các thiết lập này áp dụng cho tài khoản người dùng này đối với các đối tượng (Thẻ, Đối tác, v.v.) được tạo qua giao diện web. Các thiết lập này không áp dụng cho tài liệu. </target>
+      </trans-unit>
+      <trans-unit id="8210103534545651618" datatype="html">
+        <source>Review the log files for the application.</source>
+        <target state="final">Xem các tệp nhật ký của ứng dụng.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

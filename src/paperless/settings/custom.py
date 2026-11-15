@@ -64,12 +64,18 @@ def parse_redis_url(env_redis: str | None) -> tuple[str, str]:
     return (env_redis, env_redis)
 
 
-def parse_beat_schedule() -> dict:
+MAIL_BEAT_TASK = "paperless_mail.tasks.process_mail_accounts"
+
+
+def parse_beat_schedule(*, include_mail: bool = True) -> dict:
     """
     Configures the scheduled tasks, according to default or
     environment variables.  Task expiration is configured so the task will
     expire (and not run), shortly before the default frequency will put another
     of the same task into the queue
+
+    With include_mail=False the mail checking task is never scheduled
+    (the mail feature is disabled in this product).
 
 
     https://docs.celeryq.dev/en/stable/userguide/periodic-tasks.html#beat-entries
@@ -82,7 +88,7 @@ def parse_beat_schedule() -> dict:
             "env_key": "PAPERLESS_EMAIL_TASK_CRON",
             # Default every ten minutes
             "env_default": "*/10 * * * *",
-            "task": "paperless_mail.tasks.process_mail_accounts",
+            "task": MAIL_BEAT_TASK,
             "options": {
                 # 1 minute before default schedule sends again
                 "expires": 9.0 * 60.0,
@@ -171,6 +177,8 @@ def parse_beat_schedule() -> dict:
         value = os.getenv(task["env_key"], task["env_default"])
         # Don't add disabled tasks to the schedule
         if value == "disable":
+            continue
+        if not include_mail and task["task"] == MAIL_BEAT_TASK:
             continue
         # I find https://crontab.guru/ super helpful
         # crontab(5) format

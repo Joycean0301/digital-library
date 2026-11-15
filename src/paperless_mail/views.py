@@ -16,6 +16,7 @@ from drf_spectacular.utils import inline_serializer
 from httpx_oauth.oauth2 import GetAccessTokenError
 from rest_framework import serializers
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter
 from rest_framework.generics import GenericAPIView
 from rest_framework.permissions import IsAuthenticated
@@ -29,6 +30,8 @@ from documents.permissions import PaperlessObjectPermissions
 from documents.permissions import has_perms_owner_aware
 from documents.views import PassUserMixin
 from paperless.views import StandardPagination
+from paperless_mail.feature import MAIL_DISABLED_MESSAGE
+from paperless_mail.feature import mail_enabled
 from paperless_mail.filters import ProcessedMailFilterSet
 from paperless_mail.mail import MailError
 from paperless_mail.mail import get_mailbox
@@ -41,6 +44,18 @@ from paperless_mail.serialisers import MailAccountSerializer
 from paperless_mail.serialisers import MailRuleSerializer
 from paperless_mail.serialisers import ProcessedMailSerializer
 from paperless_mail.tasks import process_mail_accounts
+
+
+class MailReadOnlyWhenDisabledMixin:
+    """
+    While the mail feature is disabled, only list/retrieve are allowed; every
+    other action (create, update, delete, test, process, bulk_delete) is denied.
+    """
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not mail_enabled() and self.action not in ("list", "retrieve"):
+            raise PermissionDenied(MAIL_DISABLED_MESSAGE)
 
 
 @extend_schema_view(
@@ -68,7 +83,11 @@ from paperless_mail.tasks import process_mail_accounts
         },
     ),
 )
-class MailAccountViewSet(PassUserMixin, ModelViewSet[MailAccount]):
+class MailAccountViewSet(
+    MailReadOnlyWhenDisabledMixin,
+    PassUserMixin,
+    ModelViewSet[MailAccount],
+):
     model = MailAccount
 
     queryset = MailAccount.objects.all().order_by("pk")
@@ -190,7 +209,11 @@ class MailAccountViewSet(PassUserMixin, ModelViewSet[MailAccount]):
         },
     ),
 )
-class ProcessedMailViewSet(PassUserMixin, ReadOnlyModelViewSet[ProcessedMail]):
+class ProcessedMailViewSet(
+    MailReadOnlyWhenDisabledMixin,
+    PassUserMixin,
+    ReadOnlyModelViewSet[ProcessedMail],
+):
     permission_classes = (IsAuthenticated, PaperlessObjectPermissions)
     serializer_class = ProcessedMailSerializer
     pagination_class = StandardPagination
@@ -218,7 +241,11 @@ class ProcessedMailViewSet(PassUserMixin, ReadOnlyModelViewSet[ProcessedMail]):
         return Response({"result": "OK", "deleted_mail_ids": mail_ids})
 
 
-class MailRuleViewSet(PassUserMixin, ModelViewSet[MailRule]):
+class MailRuleViewSet(
+    MailReadOnlyWhenDisabledMixin,
+    PassUserMixin,
+    ModelViewSet[MailRule],
+):
     model = MailRule
 
     queryset = MailRule.objects.all().order_by("order")
@@ -238,6 +265,8 @@ class OauthCallbackView(GenericAPIView[Any]):
     permission_classes = (IsAuthenticated,)
 
     def get(self, request, format=None):
+        if not mail_enabled():
+            return HttpResponseForbidden(MAIL_DISABLED_MESSAGE)
         if not (
             request.user and request.user.has_perms(["paperless_mail.add_mailaccount"])
         ):

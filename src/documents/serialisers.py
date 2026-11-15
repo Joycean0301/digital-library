@@ -91,6 +91,8 @@ from documents.templating.filepath import validate_filepath_template_and_render
 from documents.templating.utils import convert_format_str_to_template_format
 from documents.validators import uri_validator
 from documents.validators import url_validator
+from paperless_mail.feature import MAIL_DISABLED_MESSAGE
+from paperless_mail.feature import mail_enabled
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -3167,6 +3169,10 @@ class WorkflowTriggerSerializer(serializers.ModelSerializer[WorkflowTrigger]):
                 "filter_has_storage_path",
             ],
         )
+        if not mail_enabled() and attrs.get("filter_mailrule"):
+            raise serializers.ValidationError(
+                {"filter_mailrule": [MAIL_DISABLED_MESSAGE]},
+            )
         # Empty strings treated as None to avoid unexpected behavior
         if (
             "filter_filename" in attrs
