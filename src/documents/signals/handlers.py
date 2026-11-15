@@ -61,6 +61,7 @@ from documents.workflows.actions import execute_email_action
 from documents.workflows.actions import execute_move_to_trash_action
 from documents.workflows.actions import execute_password_removal_action
 from documents.workflows.actions import execute_webhook_action
+from documents.workflows.feature import workflows_enabled
 from documents.workflows.mutations import apply_assignment_to_document
 from documents.workflows.mutations import apply_assignment_to_overrides
 from documents.workflows.mutations import apply_removal_to_document
@@ -885,6 +886,14 @@ def run_workflows(
     """
 
     use_overrides = overrides is not None
+
+    if not workflows_enabled():
+        # Workflows are disabled in this product: never run any of them.
+        if use_overrides:
+            if TYPE_CHECKING:
+                assert overrides is not None
+            return overrides, ""
+        return None
 
     if isinstance(document, Document) and document.root_document_id is not None:
         logger.debug(

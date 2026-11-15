@@ -15,7 +15,6 @@ import { DocumentDetailComponent } from './components/document-detail/document-d
 import { DocumentListComponent } from './components/document-list/document-list.component'
 import { DocumentAttributesComponent } from './components/manage/document-attributes/document-attributes.component'
 import { SavedViewsComponent } from './components/manage/saved-views/saved-views.component'
-import { WorkflowsComponent } from './components/manage/workflows/workflows.component'
 import { NotFoundComponent } from './components/not-found/not-found.component'
 import { DirtyDocGuard } from './guards/dirty-doc.guard'
 import { DirtyFormGuard } from './guards/dirty-form.guard'
@@ -218,13 +217,17 @@ export const routes: Routes = [
         },
       },
       // redirect old paths
-      // mail import is disabled in this product
+      // mail import and workflows are disabled in this product
       {
         path: 'settings/mail',
         redirectTo: '/dashboard',
       },
       {
         path: 'mail',
+        redirectTo: '/dashboard',
+      },
+      {
+        path: 'workflows',
         redirectTo: '/dashboard',
       },
       {
@@ -289,18 +292,6 @@ export const routes: Routes = [
         path: 'customfields',
         redirectTo: '/attributes/customfields',
         pathMatch: 'full',
-      },
-      {
-        path: 'workflows',
-        component: WorkflowsComponent,
-        canActivate: [PermissionsGuard],
-        data: {
-          requiredPermission: {
-            action: PermissionAction.View,
-            type: PermissionType.Workflow,
-          },
-          componentName: 'WorkflowsComponent',
-        },
       },
       {
         path: 'usersgroups',

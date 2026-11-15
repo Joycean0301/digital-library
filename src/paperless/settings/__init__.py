@@ -713,8 +713,19 @@ CELERY_ACCEPT_CONTENT = ["application/json", "application/x-signed-pickle"]
 # Set PAPERLESS_ENABLE_MAIL=yes to restore the upstream behaviour.
 MAIL_ENABLED: Final[bool] = get_bool_from_env("PAPERLESS_ENABLE_MAIL", "no")
 
+# Workflows are not used by this product: the UI hides them, the API rejects
+# writes and no workflow (including existing ones) is ever run while this is off.
+# Set PAPERLESS_ENABLE_WORKFLOWS=yes to restore the upstream behaviour.
+WORKFLOWS_ENABLED: Final[bool] = get_bool_from_env(
+    "PAPERLESS_ENABLE_WORKFLOWS",
+    "no",
+)
+
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#beat-schedule
-CELERY_BEAT_SCHEDULE = parse_beat_schedule(include_mail=MAIL_ENABLED)
+CELERY_BEAT_SCHEDULE = parse_beat_schedule(
+    include_mail=MAIL_ENABLED,
+    include_workflows=WORKFLOWS_ENABLED,
+)
 
 # https://docs.celeryq.dev/en/stable/userguide/configuration.html#beat-schedule-filename
 CELERY_BEAT_SCHEDULE_FILENAME = str(DATA_DIR / "celerybeat-schedule.db")

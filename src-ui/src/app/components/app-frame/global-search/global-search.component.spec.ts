@@ -31,12 +31,11 @@ import { CorrespondentEditDialogComponent } from '../../common/edit-dialog/corre
 import { CustomFieldEditDialogComponent } from '../../common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
 import { GroupEditDialogComponent } from '../../common/edit-dialog/group-edit-dialog/group-edit-dialog.component'
 import { UserEditDialogComponent } from '../../common/edit-dialog/user-edit-dialog/user-edit-dialog.component'
-import { WorkflowEditDialogComponent } from '../../common/edit-dialog/workflow-edit-dialog/workflow-edit-dialog.component'
 import { GlobalSearchComponent } from './global-search.component'
 
-// Storage paths and mail import are disabled, so the backend returns none of them
+// Storage paths, mail import and workflows are disabled, so the backend returns none of them
 const searchResults = {
-  total: 9,
+  total: 8,
   documents: [
     {
       id: 1,
@@ -95,12 +94,7 @@ const searchResults = {
       name: 'TestCustomField',
     },
   ],
-  workflows: [
-    {
-      id: 1,
-      name: 'TestWorkflow',
-    },
-  ],
+  workflows: [],
 }
 
 describe('GlobalSearchComponent', () => {
@@ -343,11 +337,6 @@ describe('GlobalSearchComponent', () => {
     component.primaryAction(DataType.CustomField, object)
     expect(modalSpy).toHaveBeenCalledWith(CustomFieldEditDialogComponent, {
       size: 'md',
-    })
-
-    component.primaryAction(DataType.Workflow, object)
-    expect(modalSpy).toHaveBeenCalledWith(WorkflowEditDialogComponent, {
-      size: 'xl',
     })
 
     const editDialog = modal.componentInstance as CustomFieldEditDialogComponent

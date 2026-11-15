@@ -327,6 +327,8 @@ PAPERLESS_CHANNELS_BACKEND = "channels.layers.InMemoryChannelLayer"
 PAPERLESS_ENABLE_STORAGE_PATHS = "true"
 # Mail import is disabled by default in this fork; upstream tests expect it on
 PAPERLESS_ENABLE_MAIL = "true"
+# Workflows are disabled by default in this fork; upstream tests expect them on
+PAPERLESS_ENABLE_WORKFLOWS = "true"
 # I don't think anything hits this, but just in case, basically infinite
 PAPERLESS_TOKEN_THROTTLE_RATE = "1000/min"
 
