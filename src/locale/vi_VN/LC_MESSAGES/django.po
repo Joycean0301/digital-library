@@ -108,11 +108,11 @@ msgstr "không nhạy cảm"
 
 #: documents/models.py:98 documents/models.py:166
 msgid "correspondent"
-msgstr "người gửi"
+msgstr "đối tác"
 
 #: documents/models.py:99
 msgid "correspondents"
-msgstr "người gửi"
+msgstr "đối tác"
 
 #: documents/models.py:103
 msgid "color"
@@ -378,7 +378,7 @@ msgstr "ASN là"
 
 #: documents/models.py:587
 msgid "correspondent is"
-msgstr "người gửi là"
+msgstr "đối tác là"
 
 #: documents/models.py:588
 msgid "document type is"
@@ -470,11 +470,11 @@ msgstr "đường dẫn lưu trữ"
 
 #: documents/models.py:610
 msgid "has correspondent in"
-msgstr "có người gửi ở"
+msgstr "có đối tác trong"
 
 #: documents/models.py:611
 msgid "does not have correspondent in"
-msgstr "không có người gửi trong"
+msgstr "không có đối tác trong"
 
 #: documents/models.py:612
 msgid "has document type in"
@@ -979,15 +979,15 @@ msgstr "không có các loại tài liệu này"
 
 #: documents/models.py:1392
 msgid "has this correspondent"
-msgstr "có người gửi này"
+msgstr "có đối tác này"
 
 #: documents/models.py:1399
 msgid "does not have these correspondent(s)"
-msgstr "không có các người gửi này"
+msgstr "không có (các) đối tác này"
 
 #: documents/models.py:1406
 msgid "has one of these correspondents"
-msgstr "có một trong số những phóng viên này"
+msgstr "có một trong các đối tác này"
 
 #: documents/models.py:1414
 msgid "has this storage path"
@@ -1176,7 +1176,7 @@ msgstr "gán loại tài liệu này"
 
 #: documents/models.py:1642 paperless_mail/models.py:296
 msgid "assign this correspondent"
-msgstr "gán người gửi này"
+msgstr "gán đối tác này"
 
 #: documents/models.py:1651
 msgid "assign this storage path"
@@ -1232,11 +1232,11 @@ msgstr "loại bỏ tất cả các loại tài liệu"
 
 #: documents/models.py:1736
 msgid "remove these correspondent(s)"
-msgstr "xóa (các) người gửi này"
+msgstr "gỡ (các) đối tác này"
 
 #: documents/models.py:1741
 msgid "remove all correspondents"
-msgstr "xóa tất cả người gửi"
+msgstr "gỡ tất cả đối tác"
 
 #: documents/models.py:1748
 msgid "remove these storage path(s)"
@@ -2102,7 +2102,7 @@ msgstr "Siêu dữ liệu"
 
 #: paperless_mail/admin.py:92
 msgid "Assign metadata to documents consumed from this rule automatically. If you do not assign tags, types or correspondents here, paperless will still process all matching rules that you have defined."
-msgstr "Gán siêu dữ liệu cho các tài liệu được sử dụng tự động từ quy tắc này. Nếu bạn không gán thẻ, loại hoặc người gửi ở đây, không cần giấy tờ sẽ vẫn xử lý tất cả các quy tắc phù hợp mà bạn đã xác định."
+msgstr "Gán siêu dữ liệu cho các tài liệu được sử dụng tự động từ quy tắc này. Nếu bạn không gán thẻ, loại hoặc đối tác ở đây, không cần giấy tờ sẽ vẫn xử lý tất cả các quy tắc phù hợp mà bạn đã xác định."
 
 #: paperless_mail/apps.py:8
 msgid "Paperless mail"
@@ -2270,7 +2270,7 @@ msgstr "Không gán tiêu đề từ quy tắc"
 
 #: paperless_mail/models.py:138
 msgid "Do not assign a correspondent"
-msgstr "Không gán người gửi"
+msgstr "Không gán đối tác"
 
 #: paperless_mail/models.py:139
 msgid "Use mail address"
@@ -2282,7 +2282,7 @@ msgstr "Tên người dùng (hoặc địa chỉ thư điện tử nếu có)"
 
 #: paperless_mail/models.py:141
 msgid "Use correspondent selected below"
-msgstr "Sử dụng người gửi"
+msgstr "Dùng đối tác được chọn bên dưới"
 
 #: paperless_mail/models.py:151
 msgid "account"
@@ -2366,7 +2366,7 @@ msgstr "gán tiêu đề từ"
 
 #: paperless_mail/models.py:286
 msgid "assign correspondent from"
-msgstr "gán người gửi từ"
+msgstr "gán đối tác từ"
 
 #: paperless_mail/models.py:300
 msgid "Assign the rule owner to documents"
