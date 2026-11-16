@@ -1428,6 +1428,19 @@ describe('DocumentDetailComponent', () => {
     expect(refreshSpy).toHaveBeenCalled()
   })
 
+  it('should not fetch suggestions automatically on load', () => {
+    const suggestionsSpy = jest.spyOn(documentService, 'getSuggestions')
+    const aiSuggestionsSpy = jest.spyOn(documentService, 'getAiSuggestions')
+    initNormally()
+    expect(suggestionsSpy).not.toHaveBeenCalled()
+    expect(aiSuggestionsSpy).not.toHaveBeenCalled()
+    expect(component.suggestions()).toBeNull()
+    // The Suggest button is hidden in this product
+    expect(
+      fixture.debugElement.query(By.css('pngx-suggestions-dropdown'))
+    ).toBeNull()
+  })
+
   it('should get suggestions', () => {
     const suggestionsSpy = jest.spyOn(documentService, 'getSuggestions')
     const aiSuggestionsSpy = jest.spyOn(documentService, 'getAiSuggestions')
@@ -1440,6 +1453,7 @@ describe('DocumentDetailComponent', () => {
       })
     )
     initNormally()
+    component.getSuggestions()
     expect(suggestionsSpy).toHaveBeenCalled()
     expect(aiSuggestionsSpy).not.toHaveBeenCalled()
     expect(component.suggestions()).toEqual({
@@ -1468,6 +1482,7 @@ describe('DocumentDetailComponent', () => {
       })
     )
     initNormally()
+    component.getSuggestions()
     expect(suggestionsSpy).not.toHaveBeenCalled()
     expect(aiSuggestionsSpy).toHaveBeenCalled()
     expect(component.suggestions()).toEqual({
@@ -1485,6 +1500,7 @@ describe('DocumentDetailComponent', () => {
       throwError(() => new Error('failed to get suggestions'))
     )
     initNormally()
+    component.getSuggestions()
     expect(suggestionsSpy).toHaveBeenCalled()
     expect(errorSpy).toHaveBeenCalled()
   })

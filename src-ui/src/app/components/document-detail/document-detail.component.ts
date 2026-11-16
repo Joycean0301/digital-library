@@ -130,7 +130,6 @@ import {
   PngxPdfDocumentProxy,
 } from '../common/pdf-viewer/pdf-viewer.types'
 import { ShareLinksDialogComponent } from '../common/share-links-dialog/share-links-dialog.component'
-import { SuggestionsDropdownComponent } from '../common/suggestions-dropdown/suggestions-dropdown.component'
 import { DocumentNotesComponent } from '../document-notes/document-notes.component'
 import { ComponentWithPermissions } from '../with-permissions/with-permissions.component'
 import { DocumentHistoryComponent } from './document-history/document-history.component'
@@ -183,7 +182,6 @@ interface IncomingDocumentUpdate {
     NumberComponent,
     MonetaryComponent,
     UrlComponent,
-    SuggestionsDropdownComponent,
     CustomDatePipe,
     FileSizePipe,
     IfPermissionsDirective,
@@ -1144,23 +1142,7 @@ export class DocumentDetailComponent
     this.requiresPassword = false
     this.updateFormForCustomFields()
     this.loadMetadataForSelectedVersion()
-    if (
-      this.permissionsService.currentUserHasObjectPermissions(
-        PermissionAction.Change,
-        doc
-      ) &&
-      this.permissionsService.currentUserCan(
-        PermissionAction.Change,
-        PermissionType.Document
-      )
-    ) {
-      this.tagService.getCachedMany(doc.tags).subscribe((tags) => {
-        // only show suggestions if document has inbox tags
-        if (tags.some((tag) => tag.is_inbox_tag)) {
-          this.getSuggestions()
-        }
-      })
-    }
+    // Suggestions are not fetched automatically in this product
     this.title.set(this.documentTitlePipe.transform(doc.title))
     this.prepareForm(doc)
 
