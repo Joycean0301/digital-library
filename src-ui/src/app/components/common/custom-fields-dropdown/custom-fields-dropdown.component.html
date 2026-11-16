@@ -1,6 +1,6 @@
 <div ngbDropdown #fieldDropdown="ngbDropdown" (openChange)="onOpenClose($event)" [popperOptions]="popperOptions">
     <button type="button" class="btn btn-sm btn-outline-primary" id="customFieldsDropdown" [disabled]="disabled" ngbDropdownToggle>
-      <i-bs name="ui-radios"></i-bs><div class="d-none d-lg-inline ms-1"><ng-container i18n>Custom Fields</ng-container></div>
+      <i-bs name="plus"></i-bs><span class="ms-1"><ng-container i18n>Custom Fields</ng-container></span>
     </button>
     <div ngbDropdownMenu aria-labelledby="customFieldsDropdown" class="shadow custom-fields-dropdown">
         <div class="list-group list-group-flush" (keydown)="listKeyDown($event)">
@@ -9,10 +9,28 @@
                   <input class="form-control" type="text" [(ngModel)]="filterText" placeholder="Search fields" i18n-placeholder (keyup.enter)="listFilterEnter()" #listFilterTextInput>
                 </div>
             </div>
-            @for (field of filteredFields; track field.id) {
-                <button type="button" class="list-group-item list-group-item-action bg-light" (click)="addField(field)" #button>
-                    <small class="d-flex">{{field.name}} <small class="ms-auto text-muted">{{getDataTypeLabel(field.data_type)}}</small></small>
-                </button>
+            @for (field of listedFields; track field.id) {
+                <div class="list-group-item bg-light d-flex align-items-center gap-1 py-1 pe-1">
+                    @if (renamingFieldId === field.id) {
+                        <input type="text" class="form-control form-control-sm rename-field" [(ngModel)]="renameText"
+                          (keydown.enter)="saveRename(field); $event.preventDefault()"
+                          (keydown.escape)="cancelRename(); $event.stopPropagation()"
+                          (blur)="saveRename(field)" #renameInput>
+                    } @else {
+                        <small class="d-flex flex-grow-1 field-name" [class.text-muted]="isFieldUsed(field)" (dblclick)="startRename(field)"
+                          [title]="canChangeFields ? doubleClickToRenameText : ''">
+                            {{field.name}} <small class="ms-auto me-2 text-muted">{{getDataTypeLabel(field.data_type)}}</small>
+                        </small>
+                    }
+                    <button type="button" class="btn btn-sm btn-link p-1 add-field" title="Add" i18n-title (click)="addField(field)" [disabled]="isFieldUsed(field)" #button>
+                        <i-bs width=".9em" height=".9em" name="plus"></i-bs>
+                    </button>
+                    @if (canDeleteFields) {
+                        <button type="button" class="btn btn-sm btn-link p-1 text-danger delete-field" title="Delete" i18n-title (click)="deleteField(field); $event.stopPropagation()">
+                            <i-bs width=".9em" height=".9em" name="trash"></i-bs>
+                        </button>
+                    }
+                </div>
             }
             @if (!filterText?.length || filteredFields.length === 0) {
                 <button type="button" class="list-group-item list-group-item-action bg-light" (click)="createField(filterText)" [disabled]="!canCreateFields" #button>
