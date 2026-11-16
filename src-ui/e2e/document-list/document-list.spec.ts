@@ -166,15 +166,23 @@ test('bulk edit', async ({ page }) => {
     /Selected 4 of 61 documents/i
   )
 
-  await page.getByRole('button', { name: 'Page' }).click()
+  // The "Select: Page / All" buttons are hidden in this product; the
+  // keyboard shortcuts and the "Clear selection" link remain
+  await expect(
+    page.getByRole('button', { name: 'Page', exact: true })
+  ).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'All', exact: true })
+  ).toHaveCount(0)
+  await page.keyboard.press('p')
   await expect(page.locator('pngx-document-list')).toHaveText(
     /Selected 50 of 61 documents/i
   )
-  await page.getByRole('button', { name: 'All' }).click()
+  await page.keyboard.press('a')
   await expect(page.locator('pngx-document-list')).toHaveText(
     /Selected 61 of 61 documents/i
   )
-  await page.getByRole('button', { name: 'None' }).click()
+  await page.getByRole('button', { name: 'Clear selection' }).first().click()
 
   await page.locator('pngx-document-card-small').nth(1).click()
   await page.locator('pngx-document-card-small').nth(2).click()
