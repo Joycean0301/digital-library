@@ -134,7 +134,6 @@ import { SuggestionsDropdownComponent } from '../common/suggestions-dropdown/sug
 import { DocumentNotesComponent } from '../document-notes/document-notes.component'
 import { ComponentWithPermissions } from '../with-permissions/with-permissions.component'
 import { DocumentHistoryComponent } from './document-history/document-history.component'
-import { DocumentVersionDropdownComponent } from './document-version-dropdown/document-version-dropdown.component'
 import { MetadataCollapseComponent } from './metadata-collapse/metadata-collapse.component'
 
 enum DocumentDetailNavIDs {
@@ -199,7 +198,6 @@ interface IncomingDocumentUpdate {
     TextAreaComponent,
     RouterModule,
     PngxPdfViewerComponent,
-    DocumentVersionDropdownComponent,
     ClipboardModule,
   ],
 })
