@@ -1941,6 +1941,24 @@ export class DocumentDetailComponent
     this.getCustomFields()
   }
 
+  /**
+   * A custom field was deleted (from every document). If it was on this
+   * document, reload it from the server, or, when there are unsaved changes,
+   * just drop the field locally so those changes are kept.
+   */
+  public onCustomFieldDeleted(field: CustomField) {
+    this.refreshCustomFields()
+    const instance = this.document()?.custom_fields?.find(
+      (f) => f.field === field.id
+    )
+    if (!instance) return
+    if (this.openDocumentService.isDirty(this.document())) {
+      this.removeField(instance)
+    } else {
+      this.loadDocument(this.documentId(), true)
+    }
+  }
+
   public getCustomFieldFromInstance(
     instance: CustomFieldInstance
   ): CustomField {

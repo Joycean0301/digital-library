@@ -1428,6 +1428,52 @@ describe('DocumentDetailComponent', () => {
     expect(refreshSpy).toHaveBeenCalled()
   })
 
+  it('should refresh custom fields when one is renamed', () => {
+    initNormally()
+    const refreshSpy = jest.spyOn(component, 'refreshCustomFields')
+    fixture.debugElement
+      .query(By.directive(CustomFieldsDropdownComponent))
+      .triggerEventHandler('renamed', { id: 0, name: 'Renamed' })
+    expect(refreshSpy).toHaveBeenCalled()
+  })
+
+  it('should handle a deleted custom field', () => {
+    initNormally()
+    const refreshSpy = jest.spyOn(component, 'refreshCustomFields')
+    const loadSpy = jest
+      .spyOn(component as any, 'loadDocument')
+      .mockImplementation(() => {})
+    const removeSpy = jest.spyOn(component, 'removeField')
+    const dirtySpy = jest.spyOn(openDocumentsService, 'isDirty')
+
+    // field not on this document: only refresh the field list
+    fixture.debugElement
+      .query(By.directive(CustomFieldsDropdownComponent))
+      .triggerEventHandler('deleted', { id: 99, name: 'other' })
+    expect(refreshSpy).toHaveBeenCalled()
+    expect(loadSpy).not.toHaveBeenCalled()
+    expect(removeSpy).not.toHaveBeenCalled()
+
+    // field on this document, no unsaved changes: reload from server
+    component.document().custom_fields = [
+      { field: 0, document: 3, created: new Date(), value: 'foo' },
+    ]
+    dirtySpy.mockReturnValue(false)
+    component.onCustomFieldDeleted({ id: 0, name: 'Field 1' } as any)
+    expect(loadSpy).toHaveBeenCalledWith(component.documentId(), true)
+    expect(removeSpy).not.toHaveBeenCalled()
+
+    // field on this document with unsaved changes: drop it locally
+    loadSpy.mockClear()
+    dirtySpy.mockReturnValue(true)
+    component.onCustomFieldDeleted({ id: 0, name: 'Field 1' } as any)
+    expect(removeSpy).toHaveBeenCalled()
+    expect(loadSpy).not.toHaveBeenCalled()
+    expect(component.document().custom_fields.some((f) => f.field === 0)).toBe(
+      false
+    )
+  })
+
   it('should not fetch suggestions automatically on load', () => {
     const suggestionsSpy = jest.spyOn(documentService, 'getSuggestions')
     const aiSuggestionsSpy = jest.spyOn(documentService, 'getAiSuggestions')

@@ -4232,9 +4232,7 @@
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">85</context>
         </context-group>
-        <target state="final">
-     Trường đã lưu "".
-    </target>
+        <target state="final">Đã lưu trường "<x id="PH" equiv-text="newField.name"/>".</target>
       </trans-unit>
       <trans-unit id="1841172489943868696" datatype="html" approved="yes">
         <source>Error saving field.</source>
@@ -10706,7 +10704,7 @@
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">103</context>
         </context-group>
-        <target state="final">Thao tác này</target>
+        <target state="final">Thao tác này sẽ xóa vĩnh viễn trường này.</target>
       </trans-unit>
       <trans-unit id="4679555638382452936" datatype="html" approved="yes">
         <source>Deleted field &quot;<x id="PH" equiv-text="field.name"/>&quot;</source>
@@ -10714,9 +10712,7 @@
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">112</context>
         </context-group>
-        <target state="final">
-     Trường đã xóa ""
-    </target>
+        <target state="final">Đã xóa trường "<x id="PH" equiv-text="field.name"/>"</target>
       </trans-unit>
       <trans-unit id="4704551499967874824" datatype="html" approved="yes">
         <source>Error deleting field &quot;<x id="PH" equiv-text="field.name"/>&quot;.</source>
@@ -10724,9 +10720,7 @@
           <context context-type="sourcefile">src/app/components/manage/document-attributes/custom-fields/custom-fields.component.ts</context>
           <context context-type="linenumber">121</context>
         </context-group>
-        <target state="final">
-     Lỗi xóa trường "".
-    </target>
+        <target state="final">Lỗi khi xóa trường "<x id="PH" equiv-text="field.name"/>".</target>
       </trans-unit>
       <trans-unit id="2054916366712430316" datatype="html">
         <source>Manage tags, correspondents, document types, storage paths, and custom fields.</source>
@@ -13686,6 +13680,14 @@
       <trans-unit id="8210103534545651618" datatype="html">
         <source>Review the log files for the application.</source>
         <target state="final">Xem các tệp nhật ký của ứng dụng.</target>
+      </trans-unit>
+      <trans-unit id="3774492311873440808" datatype="html">
+        <source>The field &quot;<x id="PH" equiv-text="field.name"/>&quot; and its values will be removed from all documents. This operation cannot be undone.</source>
+        <target state="final">Trường "<x id="PH" equiv-text="field.name"/>" và các giá trị của nó sẽ bị xóa khỏi tất cả tài liệu. Thao tác này không thể hoàn tác.</target>
+      </trans-unit>
+      <trans-unit id="6990039297290439724" datatype="html">
+        <source>Double-click to rename</source>
+        <target state="final">Nhấp đúp để đổi tên</target>
       </trans-unit>
     </body>
   </file>

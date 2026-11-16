@@ -11,11 +11,13 @@ import {
 } from '@ng-bootstrap/ng-bootstrap'
 import { NgSelectModule } from '@ng-select/ng-select'
 import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
-import { of } from 'rxjs'
+import { of, throwError } from 'rxjs'
 import { CustomField, CustomFieldDataType } from 'src/app/data/custom-field'
+import { PermissionsService } from 'src/app/services/permissions.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component'
 import { CustomFieldEditDialogComponent } from '../edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
 import { SelectComponent } from '../input/select/select.component'
 import { CustomFieldsDropdownComponent } from './custom-fields-dropdown.component'
@@ -99,6 +101,165 @@ describe('CustomFieldsDropdownComponent', () => {
     expect(component['unusedFields']()[0].name).toEqual('Field 2')
   })
 
+  it('should list fields already on the document as disabled', () => {
+    component.existingFields = [{ field: fields[0].id } as any]
+    fixture.detectChanges()
+    expect(component.listedFields.map((f) => f.id)).toEqual([0, 1])
+    expect(component.isFieldUsed(fields[0])).toBeTruthy()
+    expect(component.isFieldUsed(fields[1])).toBeFalsy()
+    const fieldButtons = fixture.debugElement.queryAll(By.css('.add-field'))
+    expect(fieldButtons[0].nativeElement.disabled).toBeTruthy()
+    expect(fieldButtons[1].nativeElement.disabled).toBeFalsy()
+  })
+
+  it('should only show delete buttons with delete permission', () => {
+    expect(fixture.debugElement.queryAll(By.css('.delete-field'))).toHaveLength(
+      0
+    )
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(true)
+    fixture.detectChanges()
+    expect(fixture.debugElement.queryAll(By.css('.delete-field'))).toHaveLength(
+      fields.length
+    )
+  })
+
+  it('should delete a field from all documents after confirmation', () => {
+    let modal: NgbModalRef
+    modalService.activeInstances.subscribe((m) => (modal = m[m.length - 1]))
+    const deleteSpy = jest
+      .spyOn(customFieldService, 'delete')
+      .mockReturnValue(of(true))
+    const toastInfoSpy = jest.spyOn(toastService, 'showInfo')
+    const listAllSpy = jest.spyOn(customFieldService, 'listAll')
+    listAllSpy.mockClear()
+    let deletedField: CustomField
+    component.deleted.subscribe((f) => (deletedField = f))
+
+    component.deleteField(fields[1])
+    expect(modal.componentInstance).toBeInstanceOf(ConfirmDialogComponent)
+    expect(deleteSpy).not.toHaveBeenCalled()
+
+    modal.componentInstance.confirmClicked.emit()
+    expect(deleteSpy).toHaveBeenCalledWith(fields[1])
+    expect(toastInfoSpy).toHaveBeenCalled()
+    expect(listAllSpy).toHaveBeenCalled()
+    expect(deletedField).toEqual(fields[1])
+  })
+
+  it('should show an error if deleting a field fails', () => {
+    let modal: NgbModalRef
+    modalService.activeInstances.subscribe((m) => (modal = m[m.length - 1]))
+    jest
+      .spyOn(customFieldService, 'delete')
+      .mockReturnValue(throwError(() => new Error('failed')))
+    const toastErrorSpy = jest.spyOn(toastService, 'showError')
+    let deletedField: CustomField
+    component.deleted.subscribe((f) => (deletedField = f))
+
+    component.deleteField(fields[1])
+    modal.componentInstance.confirmClicked.emit()
+    expect(toastErrorSpy).toHaveBeenCalled()
+    expect(modal.componentInstance.buttonsEnabled).toBeTruthy()
+    expect(deletedField).toBeUndefined()
+  })
+
+  it('should only allow renaming with change permission', () => {
+    fixture.debugElement
+      .queryAll(By.css('.field-name'))[0]
+      .triggerEventHandler('dblclick')
+    fixture.detectChanges()
+    expect(component.renamingFieldId).toBeNull()
+    expect(fixture.debugElement.query(By.css('.rename-field'))).toBeNull()
+
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(true)
+    fixture.debugElement
+      .queryAll(By.css('.field-name'))[0]
+      .triggerEventHandler('dblclick')
+    fixture.detectChanges()
+    expect(component.renamingFieldId).toEqual(fields[0].id)
+    expect(component.renameText).toEqual(fields[0].name)
+    expect(fixture.debugElement.query(By.css('.rename-field'))).not.toBeNull()
+  })
+
+  it('should rename a field, sending only the new name', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(true)
+    const patchSpy = jest
+      .spyOn(customFieldService, 'patch')
+      .mockReturnValue(of({ ...fields[1], name: 'Renamed' }))
+    const toastInfoSpy = jest.spyOn(toastService, 'showInfo')
+    let renamedField: CustomField
+    component.renamed.subscribe((f) => (renamedField = f))
+
+    component.startRename(fields[1])
+    component.renameText = '  Renamed  '
+    component.saveRename(fields[1])
+    // the blur that follows enter must not save again
+    component.saveRename(fields[1])
+
+    expect(patchSpy).toHaveBeenCalledTimes(1)
+    expect(patchSpy).toHaveBeenCalledWith({ id: fields[1].id, name: 'Renamed' })
+    expect(toastInfoSpy).toHaveBeenCalled()
+    expect(renamedField.name).toEqual('Renamed')
+    expect(component.renamingFieldId).toBeNull()
+  })
+
+  it('should not save an empty or unchanged name, and support cancel', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(true)
+    const patchSpy = jest.spyOn(customFieldService, 'patch')
+
+    component.startRename(fields[0])
+    component.renameText = '   '
+    component.saveRename(fields[0])
+
+    component.startRename(fields[0])
+    component.renameText = fields[0].name
+    component.saveRename(fields[0])
+
+    component.startRename(fields[0])
+    component.renameText = 'Something'
+    component.cancelRename()
+    component.saveRename(fields[0])
+
+    expect(patchSpy).not.toHaveBeenCalled()
+    expect(component.renamingFieldId).toBeNull()
+  })
+
+  it('should show an error if renaming a field fails', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(true)
+    jest
+      .spyOn(customFieldService, 'patch')
+      .mockReturnValue(throwError(() => new Error('failed')))
+    const toastErrorSpy = jest.spyOn(toastService, 'showError')
+    let renamedField: CustomField
+    component.renamed.subscribe((f) => (renamedField = f))
+
+    component.startRename(fields[0])
+    component.renameText = 'Other'
+    component.saveRename(fields[0])
+
+    expect(toastErrorSpy).toHaveBeenCalled()
+    expect(renamedField).toBeUndefined()
+  })
+
+  it('should cancel renaming when the dropdown closes', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(true)
+    component.startRename(fields[0])
+    component.onOpenClose(false)
+    expect(component.renamingFieldId).toBeNull()
+  })
+
   it('should support getting data type label', () => {
     expect(component.getDataTypeLabel(CustomFieldDataType.Integer)).toEqual(
       'Integer'
@@ -159,9 +320,9 @@ describe('CustomFieldsDropdownComponent', () => {
     expect(document.activeElement).toEqual(filterInputEl)
     const itemButtons = Array.from(
       (fixture.nativeElement as HTMLDivElement).querySelectorAll(
-        '.custom-fields-dropdown button'
+        '.custom-fields-dropdown button.add-field'
       )
-    ).filter((b) => b.textContent.includes('Field'))
+    )
     filterInputEl.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })
     )
@@ -206,9 +367,9 @@ describe('CustomFieldsDropdownComponent', () => {
     expect(document.activeElement).toEqual(filterInputEl)
     const itemButtons = Array.from(
       (fixture.nativeElement as HTMLDivElement).querySelectorAll(
-        '.custom-fields-dropdown button'
+        '.custom-fields-dropdown button.add-field'
       )
-    ).filter((b) => b.textContent.includes('Field'))
+    )
     filterInputEl.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })
     )
