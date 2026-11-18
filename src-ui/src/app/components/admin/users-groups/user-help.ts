@@ -186,12 +186,12 @@ Quản trị viên (staff) và Quản trị tối cao luôn có quyền này.`,
   } as { [type: string]: string },
 }
 
-export const BULK_IMPORT_HELP = $localize`Chọn file CSV hoặc Excel (.xlsx); dòng đầu tiên là tên cột.
+export const BULK_IMPORT_HELP = $localize`Dùng file mẫu tải ở bước 1 (Excel .xlsx). File CSV cũ với tên cột tiếng Anh (username, email, groups…) vẫn dùng được.
 
-• username (bắt buộc): tên đăng nhập, không trùng với tài khoản đã có.
-• email, first_name, last_name: không bắt buộc.
-• groups: tên các nhóm đã có, cách nhau bởi dấu chấm phẩy (;). Nhóm chưa có sẽ báo lỗi ở dòng đó.
-• is_staff, is_superuser: điền 1 / true / yes để bật. Chỉ Quản trị tối cao mới tạo được tài khoản Quản trị viên hoặc Quản trị tối cao.
-• password: để trống thì hệ thống tự tạo mật khẩu mạnh.
+• Tên tài khoản (bắt buộc): tên đăng nhập, không trùng với tài khoản đã có và không lặp lại trong file.
+• Email, Tên, Họ: không bắt buộc; email nếu điền phải hợp lệ.
+• Nhóm: chọn trong danh sách hoặc gõ nhiều nhóm cách nhau bởi dấu chấm phẩy (;). Nhóm phải có sẵn.
+• Mật khẩu: để trống thì hệ thống tự tạo mật khẩu mạnh; nếu điền phải đủ mạnh.
+• Quản trị viên, Quản trị tối cao: chọn Có / Không. Chỉ Quản trị tối cao mới tạo được các tài khoản này.
 
-Mỗi dòng được xử lý riêng: dòng lỗi không làm hỏng các dòng khác, và kết quả cho biết dòng nào lỗi, vì sao. Mật khẩu tự tạo chỉ hiện MỘT lần sau khi nhập; hãy sao chép và gửi cho từng người.`
+Bấm "Kiểm tra" để xem từng dòng hợp lệ hay lỗi, vì sao; lúc này chưa tạo tài khoản nào. Sau đó bấm "Tạo tài khoản": chỉ các dòng hợp lệ được tạo. Mật khẩu tự tạo chỉ hiện MỘT lần; hãy sao chép và gửi cho từng người.`

@@ -16,6 +16,7 @@ from django.contrib.auth.models import User
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.db.models.functions import Lower
 from django.http import FileResponse
+from django.http import HttpResponse
 from django.http import HttpResponseBadRequest
 from django.http import HttpResponseForbidden
 from django.http import HttpResponseNotFound
@@ -43,6 +44,8 @@ from rest_framework.viewsets import ModelViewSet
 from documents.models import PaperlessTask
 from documents.permissions import PaperlessObjectPermissions
 from documents.tasks import llmindex_index
+from paperless.bulk_users import build_user_template
+from paperless.bulk_users import check_users_in_bulk
 from paperless.bulk_users import create_users_in_bulk
 from paperless.bulk_users import parse_user_file
 from paperless.filters import GroupFilterSet
@@ -231,6 +234,84 @@ class UserViewSet(ModelViewSet[User]):
         else:
             return HttpResponseNotFound("TOTP not found")
 
+    @staticmethod
+    def _can_bulk_add(request) -> bool:
+        return request.user.is_superuser or request.user.has_perm("auth.add_user")
+
+    def _read_bulk_rows(self, request):
+        """Return ``(rows, None)`` or ``(None, error response)``."""
+        if not self._can_bulk_add(request):
+            return None, HttpResponseForbidden(
+                "You do not have permission to add users.",
+            )
+        file_obj = request.FILES.get("file")
+        if file_obj is None:
+            return None, HttpResponseBadRequest(
+                "No file provided. Upload a CSV or XLSX file in the 'file' field.",
+            )
+        try:
+            rows = parse_user_file(file_obj.name, file_obj.read())
+        except ValueError as exc:
+            return None, HttpResponseBadRequest(str(exc))
+        if not rows:
+            return None, HttpResponseBadRequest("The file contains no data rows.")
+        return rows, None
+
+    @extend_schema(
+        responses={
+            (
+                200,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ): OpenApiTypes.BINARY,
+        },
+    )
+    @action(detail=False, methods=["get"])
+    def bulk_template(self, request):
+        """
+        Excel template for importing users: the "Người dùng" sheet to fill
+        in, a "Hướng dẫn" guide and a "Danh mục" sheet with existing groups.
+        """
+        if not self._can_bulk_add(request):
+            return HttpResponseForbidden(
+                "You do not have permission to add users.",
+            )
+        response = HttpResponse(
+            build_user_template(),
+            content_type=(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            ),
+        )
+        response["Content-Disposition"] = (
+            'attachment; filename="template_nguoi_dung.xlsx"'
+        )
+        return response
+
+    @extend_schema(
+        request={
+            "multipart/form-data": {
+                "type": "object",
+                "properties": {
+                    "file": {"type": "string", "format": "binary"},
+                },
+            },
+        },
+        responses={200: OpenApiTypes.OBJECT, 400: OpenApiTypes.STR},
+    )
+    @action(
+        detail=False,
+        methods=["post"],
+        parser_classes=[MultiPartParser, FormParser],
+    )
+    def bulk_check(self, request):
+        """
+        Validate an uploaded CSV or XLSX file of users without creating
+        anything. Passwords are never echoed.
+        """
+        rows, error = self._read_bulk_rows(request)
+        if error is not None:
+            return error
+        return Response(check_users_in_bulk(rows, request_user=request.user))
+
     @extend_schema(
         request={
             "multipart/form-data": {
@@ -250,26 +331,11 @@ class UserViewSet(ModelViewSet[User]):
     def bulk_create(self, request):
         """
         Create multiple users at once from an uploaded CSV or XLSX file.
+        Rows with errors are skipped and reported.
         """
-        if not (request.user.is_superuser or request.user.has_perm("auth.add_user")):
-            return HttpResponseForbidden(
-                "You do not have permission to add users.",
-            )
-
-        file_obj = request.FILES.get("file")
-        if file_obj is None:
-            return HttpResponseBadRequest(
-                "No file provided. Upload a CSV or XLSX file in the 'file' field.",
-            )
-
-        try:
-            rows = parse_user_file(file_obj.name, file_obj.read())
-        except ValueError as exc:
-            return HttpResponseBadRequest(str(exc))
-
-        if not rows:
-            return HttpResponseBadRequest("The file contains no data rows.")
-
+        rows, error = self._read_bulk_rows(request)
+        if error is not None:
+            return error
         report = create_users_in_bulk(rows, request_user=request.user)
         return Response(report)
 
