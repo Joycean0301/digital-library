@@ -58,7 +58,7 @@
                         <i-bs width="1em" height="1em" name="filter" class="me-1"></i-bs><span><ng-container i18n>Filter documents</ng-container></span>
                     }
                 </button>
-                @if (type !== DataType.SavedView && type !== DataType.CustomField && type !== DataType.Group && type !== DataType.User) {
+                @if (type !== DataType.SavedView && type !== DataType.CustomField && type !== DataType.Group && type !== DataType.User && (type !== DataType.Document || canDownload)) {
                     <button #secondaryButton type="button" class="btn btn-sm btn-outline-primary d-flex"
                     (click)="secondaryAction(type, item, $event); $event.stopImmediatePropagation()"
                     (keydown)="onButtonKeyDown($event)"

@@ -22,6 +22,7 @@ import {
 } from 'src/app/data/filter-rule-type'
 import { GlobalSearchType, SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
+import { PermissionsService } from 'src/app/services/permissions.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { SearchService } from 'src/app/services/rest/search.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -350,6 +351,27 @@ describe('GlobalSearchComponent', () => {
     // succeed
     editDialog.succeeded.emit(object as any)
     expect(toastInfoSpy).toHaveBeenCalled()
+  })
+
+  it('should only offer document download with download permission', () => {
+    const permissionsService = TestBed.inject(PermissionsService)
+    const canSpy = jest
+      .spyOn(permissionsService, 'currentUserCan')
+      .mockReturnValue(true)
+    component.searchResults.set(searchResults as any)
+    fixture.detectChanges()
+    const hasDownload = () =>
+      component.secondaryButtons
+        .toArray()
+        .some((b) => b.nativeElement.textContent.includes('Download'))
+    expect(component.canDownload).toBe(true)
+    expect(hasDownload()).toBe(true)
+
+    canSpy.mockReturnValue(false)
+    component.searchResults.set({ ...searchResults } as any)
+    fixture.detectChanges()
+    expect(component.canDownload).toBe(false)
+    expect(hasDownload()).toBe(false)
   })
 
   it('should support secondary action', () => {

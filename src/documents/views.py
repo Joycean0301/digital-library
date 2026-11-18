@@ -134,6 +134,8 @@ from documents.conditionals import thumbnail_last_modified
 from documents.data_models import ConsumableDocument
 from documents.data_models import DocumentMetadataOverrides
 from documents.data_models import DocumentSource
+from documents.downloads import DOWNLOAD_DENIED_MESSAGE
+from documents.downloads import user_can_download
 from documents.file_handling import format_filename
 from documents.filters import CorrespondentFilterSet
 from documents.filters import CustomFieldFilterSet
@@ -1764,6 +1766,8 @@ class DocumentViewSet(
 
     @action(methods=["get"], detail=True)
     def download(self, request, pk=None):
+        if not user_can_download(request.user):
+            raise PermissionDenied(DOWNLOAD_DENIED_MESSAGE)
         try:
             return self.file_response(pk, request, "attachment")
         except (FileNotFoundError, Document.DoesNotExist):
@@ -2005,6 +2009,8 @@ class DocumentViewSet(
         permission_classes=[IsAuthenticated, ViewDocumentsPermissions],
     )
     def email_documents(self, request, data=None):
+        if not user_can_download(request.user):
+            raise PermissionDenied(DOWNLOAD_DENIED_MESSAGE)
         serializer = EmailSerializer(data=data or request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -4194,6 +4200,8 @@ class BulkDownloadView(DocumentSelectionMixin, GenericAPIView[Any]):
     parser_classes = (parsers.JSONParser,)
 
     def post(self, request, format=None):
+        if not user_can_download(request.user):
+            raise PermissionDenied(DOWNLOAD_DENIED_MESSAGE)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -4800,7 +4808,25 @@ class TasksViewSet(ReadOnlyModelViewSet[PaperlessTask]):
             )
 
 
+class DownloadRequiredToShareMixin:
+    """
+    Share links hand the file to anyone holding the link, so creating or
+    re-building one needs the download permission. Listing, viewing and
+    deleting existing links stay available.
+    """
+
+    SHARING_ACTIONS = frozenset({"create", "update", "partial_update", "rebuild"})
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if self.action in self.SHARING_ACTIONS and not user_can_download(
+            request.user,
+        ):
+            raise PermissionDenied(DOWNLOAD_DENIED_MESSAGE)
+
+
 class ShareLinkViewSet(
+    DownloadRequiredToShareMixin,
     PassUserMixin,
     CreateModelMixin,
     RetrieveModelMixin,
@@ -4837,7 +4863,11 @@ class ShareLinkViewSet(
         },
     ),
 )
-class ShareLinkBundleViewSet(PassUserMixin, ModelViewSet[ShareLinkBundle]):
+class ShareLinkBundleViewSet(
+    DownloadRequiredToShareMixin,
+    PassUserMixin,
+    ModelViewSet[ShareLinkBundle],
+):
     model = ShareLinkBundle
 
     queryset = ShareLinkBundle.objects.all()

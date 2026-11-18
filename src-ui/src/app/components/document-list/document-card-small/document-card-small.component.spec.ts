@@ -5,6 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { RouterTestingModule } from '@angular/router/testing'
 import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
+import { PermissionsService } from 'src/app/services/permissions.service'
 import { TagComponent } from '../../common/tag/tag.component'
 import { DocumentCardSmallComponent } from './document-card-small.component'
 
@@ -49,6 +50,29 @@ describe('DocumentCardSmallComponent', () => {
     fixture.componentRef.setInput('document', Object.assign({}, doc))
     fixture.detectChanges()
     jest.useFakeTimers()
+  })
+
+  it('should only show the download link with download permission', () => {
+    const permissionsService = TestBed.inject(PermissionsService)
+    const user = { id: 1, username: 'user' }
+    const downloadLink = () =>
+      fixture.debugElement
+        .queryAll(By.css('a'))
+        .find((a) => a.attributes['href'] === component.getDownloadUrl())
+
+    permissionsService.initialize(['view_document'], user)
+    fixture = TestBed.createComponent(DocumentCardSmallComponent)
+    component = fixture.componentInstance
+    fixture.componentRef.setInput('document', { ...doc })
+    fixture.detectChanges()
+    expect(downloadLink()).toBeUndefined()
+
+    permissionsService.initialize(['view_document', 'download_document'], user)
+    fixture = TestBed.createComponent(DocumentCardSmallComponent)
+    component = fixture.componentInstance
+    fixture.componentRef.setInput('document', { ...doc })
+    fixture.detectChanges()
+    expect(downloadLink()).toBeDefined()
   })
 
   it('should show the card', () => {

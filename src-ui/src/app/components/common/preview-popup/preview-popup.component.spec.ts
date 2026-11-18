@@ -10,6 +10,7 @@ import { By } from '@angular/platform-browser'
 import { allIcons, NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { of, throwError } from 'rxjs'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
+import { PermissionsService } from 'src/app/services/permissions.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { PngxPdfViewerComponent } from '../pdf-viewer/pdf-viewer.component'
@@ -29,6 +30,7 @@ describe('PreviewPopupComponent', () => {
   let fixture: ComponentFixture<PreviewPopupComponent>
   let settingsService: SettingsService
   let documentService: DocumentService
+  let permissionsService: PermissionsService
   let http: HttpClient
 
   beforeEach(() => {
@@ -41,6 +43,7 @@ describe('PreviewPopupComponent', () => {
     })
     settingsService = TestBed.inject(SettingsService)
     documentService = TestBed.inject(DocumentService)
+    permissionsService = TestBed.inject(PermissionsService)
     http = TestBed.inject(HttpClient)
     jest
       .spyOn(documentService, 'getPreviewUrl')
@@ -61,6 +64,7 @@ describe('PreviewPopupComponent', () => {
   })
 
   it('should return settings for native PDF viewer', () => {
+    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
     settingsService.set(SETTINGS_KEYS.USE_NATIVE_PDF_VIEWER, false)
     expect(component.useNativePdfViewer).toBeFalsy()
     settingsService.set(SETTINGS_KEYS.USE_NATIVE_PDF_VIEWER, true)
@@ -71,7 +75,29 @@ describe('PreviewPopupComponent', () => {
     expect(component.popperOptions({}).strategy).toEqual('fixed')
   })
 
+  it('should never use the native PDF viewer without download permission', () => {
+    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(false)
+    settingsService.set(SETTINGS_KEYS.USE_NATIVE_PDF_VIEWER, true)
+    expect(component.useNativePdfViewer).toBeFalsy()
+    component.popover.open()
+    fixture.detectChanges()
+    expect(fixture.debugElement.query(By.css('object'))).toBeNull()
+    expect(fixture.debugElement.query(By.css('pngx-pdf-viewer'))).not.toBeNull()
+  })
+
+  it('should only link to the raw file with download permission', () => {
+    const canSpy = jest
+      .spyOn(permissionsService, 'currentUserCan')
+      .mockReturnValue(true)
+    expect(component.linkHref).toEqual(doc.original_file_name)
+    canSpy.mockReturnValue(false)
+    expect(component.linkHref).toEqual('/documents/10/details')
+    component.link = '/custom'
+    expect(component.linkHref).toEqual('/custom')
+  })
+
   it('should render object if native PDF viewer enabled', () => {
+    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
     settingsService.set(SETTINGS_KEYS.USE_NATIVE_PDF_VIEWER, true)
     component.popover.open()
     fixture.detectChanges()

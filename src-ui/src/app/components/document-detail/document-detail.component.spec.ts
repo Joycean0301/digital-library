@@ -1261,6 +1261,34 @@ describe('DocumentDetailComponent', () => {
     expect(fixture.debugElement.query(By.css('object'))).not.toBeNull()
   })
 
+  it('should show the download button with download permission', () => {
+    initNormally()
+    fixture.detectChanges()
+    expect(component.canDownload).toBe(true)
+    expect(
+      fixture.debugElement
+        .queryAll(By.css('button'))
+        .find((b) => b.nativeElement.textContent.includes('Download'))
+    ).toBeDefined()
+  })
+
+  it('should hide download and force built-in pdf viewer without download permission', () => {
+    currentUserCan = false
+    initNormally()
+    component.document().archived_file_name = 'file.pdf'
+    settingsService.set(SETTINGS_KEYS.USE_NATIVE_PDF_VIEWER, true)
+    fixture.detectChanges()
+    expect(component.canDownload).toBe(false)
+    expect(component.useNativePdfViewer).toBe(false)
+    expect(
+      fixture.debugElement
+        .queryAll(By.css('button'))
+        .find((b) => b.nativeElement.textContent.includes('Download'))
+    ).toBeUndefined()
+    expect(fixture.debugElement.query(By.css('object'))).toBeNull()
+    currentUserCan = true
+  })
+
   it('should attempt to retrieve metadata', () => {
     const metadataSpy = jest.spyOn(documentService, 'getMetadata')
     metadataSpy.mockReturnValue(of({ has_archive_version: true }))

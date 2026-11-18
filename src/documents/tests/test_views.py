@@ -10,6 +10,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.models import Permission
 from django.contrib.auth.models import User
 from django.db import connection
+from django.db.models import Q
 from django.test import TestCase
 from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
@@ -139,7 +140,7 @@ class TestViews(DirectoriesMixin, TestCase):
         )
 
         sharelink_permissions = Permission.objects.filter(
-            codename__contains="sharelink",
+            Q(codename__contains="sharelink") | Q(codename="download_document"),
         )
         self.user.user_permissions.add(*sharelink_permissions)
         self.user.save()
@@ -200,7 +201,7 @@ class TestViews(DirectoriesMixin, TestCase):
         )
 
         sharelink_permissions = Permission.objects.filter(
-            codename__contains="sharelink",
+            Q(codename__contains="sharelink") | Q(codename="download_document"),
         )
         self.user.user_permissions.add(*sharelink_permissions)
         self.client.force_login(self.user)

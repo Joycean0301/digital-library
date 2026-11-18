@@ -405,6 +405,7 @@ class Document(SoftDeleteModel, ModelWithOwner):  # type: ignore[django-manager-
         permissions = [
             ("approve_document", "Can approve or reject documents"),
             ("bypass_document_approval", "Uploads bypass the approval queue"),
+            ("download_document", "Can download documents"),
         ]
         indexes = [
             models.Index(fields=["owner", "created"]),

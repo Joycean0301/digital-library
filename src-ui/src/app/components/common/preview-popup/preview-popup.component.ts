@@ -15,6 +15,11 @@ import { Document } from 'src/app/data/document'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { DocumentTitlePipe } from 'src/app/pipes/document-title.pipe'
 import { SafeUrlPipe } from 'src/app/pipes/safeurl.pipe'
+import {
+  PermissionAction,
+  PermissionsService,
+  PermissionType,
+} from 'src/app/services/permissions.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { PngxPdfViewerComponent } from '../pdf-viewer/pdf-viewer.component'
@@ -35,6 +40,7 @@ import { PdfRenderMode } from '../pdf-viewer/pdf-viewer.types'
 export class PreviewPopupComponent implements OnDestroy {
   PdfRenderMode = PdfRenderMode
   private settingsService = inject(SettingsService)
+  private permissionsService = inject(PermissionsService)
   public readonly documentService = inject(DocumentService)
   private http = inject(HttpClient)
 
@@ -88,7 +94,25 @@ export class PreviewPopupComponent implements OnDestroy {
     return this.documentService.getPreviewUrl(this.document.id)
   }
 
+  get canDownload(): boolean {
+    return this.permissionsService.currentUserCan(
+      PermissionAction.Download,
+      PermissionType.DocumentDownload
+    )
+  }
+
+  // Without the download permission the link must not hand out the raw file,
+  // so it opens the document's detail page instead.
+  get linkHref(): string {
+    if (this.link) return this.link
+    return this.canDownload
+      ? this.previewUrl
+      : `/documents/${this.document.id}/details`
+  }
+
   get useNativePdfViewer(): boolean {
+    // The browser's own PDF viewer has save/print buttons.
+    if (!this.canDownload) return false
     return this.settingsService.get(SETTINGS_KEYS.USE_NATIVE_PDF_VIEWER)
   }
 

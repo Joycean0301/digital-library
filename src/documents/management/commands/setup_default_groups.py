@@ -45,6 +45,8 @@ NORMAL_USER_PERMISSIONS = [
 APPROVER_PERMISSIONS = [
     *NORMAL_USER_PERMISSIONS,
     "approve_document",
+    # Reviewers usually need the file itself; normal users do not get it.
+    "download_document",
 ]
 
 GROUPS = {
@@ -57,7 +59,7 @@ class Command(BaseCommand):
     help = (
         "Creates (or updates) the default permission groups:\n"
         '  "Người dùng thông thường" — upload & read, uploads await approval\n'
-        '  "Người phê duyệt"         — the above plus approve/reject documents\n'
+        '  "Người phê duyệt"         — the above plus approve/reject and download\n'
         "Safe to run repeatedly: each group's permissions are synced exactly."
     )
 

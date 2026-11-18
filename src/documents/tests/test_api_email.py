@@ -339,7 +339,11 @@ class TestEmail(DirectoriesMixin, SampleDirMixin, APITestCase):
             - Request succeeds
         """
         user1 = User.objects.create_user(username="test1")
-        user1.user_permissions.add(*Permission.objects.filter(codename="view_document"))
+        user1.user_permissions.add(
+            *Permission.objects.filter(
+                codename__in=["view_document", "download_document"],
+            ),
+        )
 
         self.client.force_authenticate(user1)
 

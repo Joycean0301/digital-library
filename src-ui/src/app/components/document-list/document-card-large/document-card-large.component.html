@@ -81,7 +81,7 @@
               <pngx-preview-popup [document]="document()" #popupPreview>
                 <i-bs name="eye" class="me-1"></i-bs><span class="d-none d-md-inline" i18n>View</span>
               </pngx-preview-popup>
-              <a class="btn btn-sm btn-outline-secondary" [href]="getDownloadUrl()">
+              <a class="btn btn-sm btn-outline-secondary" [href]="getDownloadUrl()" *pngxIfPermissions="{ action: PermissionAction.Download, type: PermissionType.DocumentDownload }">
                 <i-bs name="download" class="me-1"></i-bs><span class="d-none d-md-inline" i18n>Download</span>
               </a>
             } @else {

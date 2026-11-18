@@ -34,6 +34,7 @@ import { DocumentListViewService } from 'src/app/services/document-list-view.ser
 import { HotKeyService } from 'src/app/services/hot-key.service'
 import {
   PermissionAction,
+  PermissionType,
   PermissionsService,
 } from 'src/app/services/permissions.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
@@ -366,6 +367,14 @@ export class GlobalSearchComponent implements OnInit {
     }
 
     return false
+  }
+
+  // The secondary action on a document is "Download", which needs its own permission.
+  public get canDownload(): boolean {
+    return this.permissionsService.currentUserCan(
+      PermissionAction.Download,
+      PermissionType.DocumentDownload
+    )
   }
 
   public disableSecondaryButton(type: DataType, object: ObjectWithId): boolean {
