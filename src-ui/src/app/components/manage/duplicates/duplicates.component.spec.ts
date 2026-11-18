@@ -2,10 +2,15 @@ import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
-import { provideRouter } from '@angular/router'
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+  Router,
+} from '@angular/router'
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap'
-import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
-import { of, Subject, throwError } from 'rxjs'
+import { allIcons, NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs'
 import {
   DocumentDuplicate,
   DocumentDuplicateStatus,
@@ -110,9 +115,7 @@ describe('DuplicatesComponent', () => {
 
   it('ignores a pair', () => {
     create([pair(1)])
-    const ignoreSpy = jest
-      .spyOn(service, 'ignore')
-      .mockReturnValue(of(pair(1)))
+    const ignoreSpy = jest.spyOn(service, 'ignore').mockReturnValue(of(pair(1)))
     const infoSpy = jest.spyOn(toastService, 'showInfo')
     const listSpy = jest.spyOn(service, 'list')
     fixture.debugElement.query(By.css('.ignore-pair')).nativeElement.click()
@@ -183,6 +186,70 @@ describe('DuplicatesComponent', () => {
     create([pair(1)])
     const listSpy = jest.spyOn(service, 'list')
     component.onPageChange(2)
-    expect(listSpy).toHaveBeenLastCalledWith(2, 25)
+    expect(listSpy).toHaveBeenLastCalledWith(2, 25, {})
+  })
+
+  it('shows the case id of each pair', () => {
+    create([pair(7)])
+    const row = fixture.debugElement.query(By.css('.duplicate-row'))
+    expect(row.nativeElement.id).toEqual('duplicate-7')
+    expect(row.query(By.css('.case-id')).nativeElement.textContent).toContain(
+      '#7'
+    )
+  })
+})
+
+describe('DuplicatesComponent with ?case=', () => {
+  let fixture: ComponentFixture<DuplicatesComponent>
+  let service: DocumentDuplicateService
+  const queryParams = new BehaviorSubject(convertToParamMap({ case: '12' }))
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [DuplicatesComponent, NgxBootstrapIconsModule.pick(allIcons)],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { queryParamMap: queryParams } },
+      ],
+    })
+    service = TestBed.inject(DocumentDuplicateService)
+    jest.spyOn(service, 'refreshCount').mockImplementation(() => {})
+  })
+
+  it('shows only that case and can go back to all', () => {
+    const listSpy = jest
+      .spyOn(service, 'list')
+      .mockReturnValue(of({ count: 1, results: [pair(12)] }))
+    fixture = TestBed.createComponent(DuplicatesComponent)
+    fixture.detectChanges()
+    expect(listSpy).toHaveBeenCalledWith(1, 25, { id: 12 })
+    expect(
+      fixture.debugElement.query(By.css('.case-filter')).nativeElement
+        .textContent
+    ).toContain('Showing case #12')
+    // the badge keeps counting every case
+    expect(service.refreshCount).toHaveBeenCalled()
+
+    const router = TestBed.inject(Router)
+    const navigateSpy = jest.spyOn(router, 'navigate').mockResolvedValue(true)
+    fixture.debugElement.query(By.css('.show-all')).nativeElement.click()
+    expect(navigateSpy).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: {},
+      })
+    )
+  })
+
+  it('says when the case was already handled', () => {
+    jest.spyOn(service, 'list').mockReturnValue(of({ count: 0, results: [] }))
+    fixture = TestBed.createComponent(DuplicatesComponent)
+    fixture.detectChanges()
+    expect(
+      fixture.debugElement.query(By.css('.case-filter')).nativeElement
+        .textContent
+    ).toContain('already been handled')
   })
 })

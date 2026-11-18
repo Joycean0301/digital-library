@@ -91,16 +91,34 @@
           </td>
           <td>
             <div class="d-flex align-items-center gap-2">
-              <span class="fw-semibold">{{
-                document.title || '#' + document.id
-              }}</span>
-              <pngx-preview-popup
-                [document]="document"
-                linkClasses="btn btn-sm btn-link p-0"
+              <a
+                class="fw-semibold doc-link"
+                [routerLink]="['/documents', document.id, 'details']"
+                >{{ document.title || '#' + document.id }}</a
               >
-                <i-bs name="eye"></i-bs>
-              </pngx-preview-popup>
             </div>
+            @for (pair of duplicatesOf(document); track pair.id) {
+              <a
+                class="badge text-bg-warning text-decoration-none duplicate-warning me-1"
+                [routerLink]="['/duplicates']"
+                [queryParams]="{ case: pair.id }"
+                title="Similar to #{{ pair.existing_document.id }} “{{
+                  pair.existing_document.title
+                }}”"
+                i18n-title
+              >
+                <i-bs
+                  name="exclamation-triangle-fill"
+                  width="0.9em"
+                  height="0.9em"
+                  class="me-1"
+                ></i-bs
+                ><ng-container i18n
+                  >Possible duplicate #{{ pair.id }} ·
+                  {{ pair.similarity }}%</ng-container
+                >
+              </a>
+            }
           </td>
           <td class="d-none d-sm-table-cell">{{ ownerName(document) }}</td>
           <td class="d-none d-md-table-cell text-muted">

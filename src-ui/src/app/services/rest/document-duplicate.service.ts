@@ -5,6 +5,13 @@ import { DocumentDuplicate } from 'src/app/data/document-duplicate'
 import { Results } from 'src/app/data/results'
 import { environment } from 'src/environments/environment'
 
+export interface DuplicateFilters {
+  /** a single duplicate case */
+  id?: number
+  /** pairs whose new document is one of these */
+  newDocumentIds?: number[]
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -16,10 +23,20 @@ export class DocumentDuplicateService {
   /** Pending duplicate pairs visible to the user (sidebar badge). */
   readonly count = signal(0)
 
-  list(page = 1, pageSize = 25): Observable<Results<DocumentDuplicate>> {
-    const params = new HttpParams()
+  list(
+    page = 1,
+    pageSize = 25,
+    filters: DuplicateFilters = {}
+  ): Observable<Results<DocumentDuplicate>> {
+    let params = new HttpParams()
       .set('page', page.toString())
       .set('page_size', pageSize.toString())
+    if (filters.id != null) params = params.set('id', filters.id.toString())
+    if (filters.newDocumentIds?.length)
+      params = params.set(
+        'new_document__id__in',
+        filters.newDocumentIds.join(',')
+      )
     return this.http.get<Results<DocumentDuplicate>>(this.baseUrl, { params })
   }
 

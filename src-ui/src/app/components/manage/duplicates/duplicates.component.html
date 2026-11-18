@@ -6,6 +6,18 @@
   [loading]="loading()"
 ></pngx-page-header>
 
+@if (caseId()) {
+  <div class="alert alert-info d-flex align-items-center py-2 case-filter">
+    <i-bs name="funnel" class="me-2"></i-bs>
+    @if (!loading() && !pairs().length) {
+      <span i18n>Case #{{ caseId() }} has already been handled.</span>
+    } @else {
+      <span i18n>Showing case #{{ caseId() }}.</span>
+    }
+    <a href="javascript:void(0)" class="ms-2 show-all" (click)="showAll()" i18n>Show all</a>
+  </div>
+}
+
 @if (total() > pageSize) {
   <div class="row mb-3">
     <ngb-pagination class="col-auto" [pageSize]="pageSize" [collectionSize]="total()" [page]="page()" [maxSize]="5" (pageChange)="onPageChange($event)" size="sm"></ngb-pagination>
@@ -16,6 +28,7 @@
   <table class="table table-striped align-middle mb-0 duplicates-table">
     <thead>
       <tr>
+        <th scope="col" class="fw-normal">#</th>
         <th scope="col" class="fw-normal" i18n>New document</th>
         <th scope="col" class="fw-normal" i18n>Existing document</th>
         <th scope="col" class="fw-normal text-center" i18n>Similarity</th>
@@ -25,7 +38,8 @@
     </thead>
     <tbody>
       @for (pair of pairs(); track pair.id) {
-        <tr class="duplicate-row">
+        <tr class="duplicate-row" id="duplicate-{{ pair.id }}">
+          <td class="text-muted fw-semibold case-id">#{{ pair.id }}</td>
           @for (doc of [pair.new_document, pair.existing_document]; track $index) {
             <td>
               <a class="fw-semibold doc-link" [routerLink]="['/documents', doc.id, 'details']">{{ doc.title || ('#' + doc.id) }}</a>
@@ -65,7 +79,7 @@
       } @empty {
         @if (!loading()) {
           <tr>
-            <td colspan="5" class="text-center text-muted py-4 empty-state">
+            <td colspan="6" class="text-center text-muted py-4 empty-state">
               <i-bs name="check-circle" class="me-1"></i-bs><ng-container i18n>No duplicate documents.</ng-container>
             </td>
           </tr>
