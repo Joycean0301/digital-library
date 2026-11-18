@@ -13693,6 +13693,30 @@
         <source>Double-click to rename</source>
         <target state="final">Nhấp đúp để đổi tên</target>
       </trans-unit>
+      <trans-unit id="4088802997354529592" datatype="html">
+        <source>Full screen</source>
+        <target state="final">Toàn màn hình</target>
+      </trans-unit>
+      <trans-unit id="6453098595803131790" datatype="html">
+        <source>Page <x id="INTERPOLATION" equiv-text="{{previewCurrentPage()}}"/> of <x id="INTERPOLATION_1" equiv-text="{{previewNumPages()}}"/></source>
+        <target state="final">Trang <x id="INTERPOLATION" equiv-text="{{previewCurrentPage()}}"/> / <x id="INTERPOLATION_1" equiv-text="{{previewNumPages()}}"/></target>
+      </trans-unit>
+      <trans-unit id="6500061599200357251" datatype="html">
+        <source>Zoom in</source>
+        <target state="final">Phóng to</target>
+      </trans-unit>
+      <trans-unit id="8069626070997401257" datatype="html">
+        <source>Full screen is not supported.</source>
+        <target state="final">Trình duyệt không hỗ trợ chế độ toàn màn hình.</target>
+      </trans-unit>
+      <trans-unit id="935797500101146847" datatype="html">
+        <source>Exit full screen</source>
+        <target state="final">Thoát toàn màn hình</target>
+      </trans-unit>
+      <trans-unit id="944767796496567082" datatype="html">
+        <source>Zoom out</source>
+        <target state="final">Thu nhỏ</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

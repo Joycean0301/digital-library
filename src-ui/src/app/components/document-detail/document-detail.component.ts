@@ -3,6 +3,8 @@ import { Clipboard, ClipboardModule } from '@angular/cdk/clipboard'
 import { HttpClient, HttpResponse } from '@angular/common/http'
 import {
   Component,
+  ElementRef,
+  HostListener,
   inject,
   OnDestroy,
   OnInit,
@@ -346,6 +348,9 @@ export class DocumentDetailComponent
 
   DocumentDetailNavIDs = DocumentDetailNavIDs
   readonly activeNavID = signal<number>(undefined)
+
+  @ViewChild('previewPane') previewPane: ElementRef<HTMLElement>
+  readonly isFullscreen = signal(false)
 
   titleKeyUp(event) {
     this.titleSubject.next(event.target?.value)
@@ -1095,6 +1100,11 @@ export class DocumentDetailComponent
       .addShortcut({ keys: 'escape', description: $localize`Close document` })
       .pipe(takeUntil(this.unsubscribeNotifier))
       .subscribe(() => {
+        // Escape in full screen only leaves full screen, never closes the doc
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.()
+          return
+        }
         this.close()
       })
 
@@ -1122,6 +1132,35 @@ export class DocumentDetailComponent
   ngOnDestroy(): void {
     this.unsubscribeNotifier.next(this)
     this.unsubscribeNotifier.complete()
+    if (
+      this.previewPane &&
+      document.fullscreenElement === this.previewPane.nativeElement
+    ) {
+      document.exitFullscreen?.()
+    }
+  }
+
+  public toggleFullscreen(): void {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.()
+      return
+    }
+    const pane = this.previewPane?.nativeElement
+    if (!pane?.requestFullscreen) {
+      this.toastService.showError($localize`Full screen is not supported.`)
+      return
+    }
+    pane.requestFullscreen().catch((error) => {
+      this.toastService.showError($localize`Full screen is not supported.`, error)
+    })
+  }
+
+  @HostListener('document:fullscreenchange')
+  onFullscreenChange(): void {
+    this.isFullscreen.set(
+      !!this.previewPane &&
+        document.fullscreenElement === this.previewPane.nativeElement
+    )
   }
 
   onNavChange(navChangeEvent: NgbNavChangeEvent) {
