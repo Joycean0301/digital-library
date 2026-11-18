@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 import io
 
+from django.contrib.auth.models import Group
 from django.contrib.auth.models import Permission
 from django.contrib.auth.models import User
 from openpyxl import Workbook
@@ -12,6 +13,7 @@ from rest_framework.test import APITestCase
 
 from documents.bulk_upload import COLUMNS
 from documents.bulk_upload import DATA_SHEET
+from documents.bulk_upload import GROUP_COLORS
 from documents.bulk_upload import GUIDE_SHEET
 from documents.bulk_upload import LISTS_SHEET
 from documents.models import Correspondent
@@ -520,3 +522,112 @@ class TestBulkUpload(DirectoriesMixin, APITestCase):
         self.assertEqual(set(ok["custom_field_names"]), set(fields))
         self.assertEqual(len(wrong["errors"]), len(fields))
         self.assertEqual(wrong["custom_fields"], {})
+
+    def _lists(self, workbook) -> dict[str, list]:
+        sheet = workbook[LISTS_SHEET]
+        headers = [c.value for c in sheet[1]]
+        return {
+            header: [
+                row[index]
+                for row in sheet.iter_rows(min_row=2, values_only=True)
+                if row[index] is not None
+            ]
+            for index, header in enumerate(headers)
+            if header
+        }
+
+    def test_template_permission_columns_and_colors(self) -> None:
+        nhom1 = Group.objects.create(name="nhom1")
+        Group.objects.create(name="nhom2")
+        self.user.groups.add(nhom1)
+        User.objects.create_user(username="user2")
+        workbook = load_workbook(io.BytesIO(self.client.get(TEMPLATE_URL).content))
+
+        data = workbook[DATA_SHEET]
+        headers = [c.value for c in data[1]]
+        for header in ("Người xem", "Nhóm xem", "Người sửa", "Nhóm sửa"):
+            self.assertIn(header, headers)
+        color = lambda cell: cell.fill.fgColor.rgb[-6:]  # noqa: E731
+        header_colors = {c.value.replace(" *", ""): color(c) for c in data[1]}
+        self.assertEqual(header_colors["Nhóm xem"], GROUP_COLORS["permission"])
+        self.assertEqual(header_colors["Tác giả"], GROUP_COLORS["citation"])
+        self.assertEqual(header_colors["Đường dẫn"], GROUP_COLORS[""])
+
+        # every guide row has the same color as its column header
+        guide = workbook[GUIDE_SHEET]
+        for row in guide.iter_rows(min_row=2):
+            name = row[0].value
+            if name in header_colors:
+                self.assertEqual(color(row[0]), header_colors[name], name)
+                self.assertEqual(color(row[2]), header_colors[name], name)
+
+        lists_sheet = workbook[LISTS_SHEET]
+        list_colors = {c.value: color(c) for c in lists_sheet[1] if c.value}
+        self.assertEqual(list_colors["Người dùng"], GROUP_COLORS["permission"])
+        self.assertEqual(list_colors["Nhóm"], GROUP_COLORS["permission"])
+        self.assertEqual(list_colors["Loại trích dẫn"], GROUP_COLORS["citation"])
+        self.assertEqual(list_colors["Đối tác"], GROUP_COLORS[""])
+
+        # without view_user / view_group only yourself and your own groups
+        lists = self._lists(workbook)
+        self.assertEqual(lists["Người dùng"], ["uploader"])
+        self.assertEqual(lists["Nhóm"], ["nhom1"])
+
+        validated = {str(v.sqref) for v in data.data_validations.dataValidation}
+        from openpyxl.utils import get_column_letter
+
+        letter = get_column_letter(headers.index("Nhóm xem") + 1)
+        self.assertIn(f"{letter}2:{letter}1000", validated)
+
+    def test_template_lists_all_users_and_groups_with_permission(self) -> None:
+        self.user.user_permissions.add(
+            *Permission.objects.filter(codename__in=["view_user", "view_group"]),
+        )
+        Group.objects.create(name="nhom2")
+        User.objects.create_user(username="user2")
+        self.client.force_authenticate(User.objects.get(pk=self.user.pk))
+        lists = self._lists(
+            load_workbook(io.BytesIO(self.client.get(TEMPLATE_URL).content)),
+        )
+        self.assertIn("user2", lists["Người dùng"])
+        self.assertIn("other", lists["Người dùng"])
+        self.assertNotIn("AnonymousUser", lists["Người dùng"])
+        self.assertIn("nhom2", lists["Nhóm"])
+
+    def test_parse_permissions(self) -> None:
+        nhom1 = Group.objects.create(name="nhom1")
+        nhom2 = Group.objects.create(name="nhom2")
+        self.user.groups.add(nhom1)
+        response = self._parse(
+            [
+                self._row(
+                    **{
+                        "Đường dẫn": "a.pdf",
+                        "Nhóm xem": "NHOM1",
+                        "Người sửa": "uploader",
+                    },
+                ),
+                self._row(**{"Đường dẫn": "b.pdf"}),
+                self._row(**{"Đường dẫn": "c.pdf", "Nhóm xem": nhom2.name}),
+                self._row(**{"Đường dẫn": "d.pdf", "Người xem": "khong-co"}),
+            ],
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        ok, empty, forbidden, unknown = response.data["rows"]
+        self.assertEqual(ok["errors"], [])
+        self.assertEqual(ok["view_groups"], [nhom1.pk])
+        self.assertEqual(ok["change_users"], [self.user.pk])
+        self.assertIsNone(ok["view_users"])
+        self.assertIsNone(ok["change_groups"])
+        self.assertEqual(
+            ok["permission_names"],
+            ["Nhóm xem: nhom1", "Người sửa: uploader"],
+        )
+        # nothing filled in: owner only
+        for key in ("view_users", "view_groups", "change_users", "change_groups"):
+            self.assertIsNone(empty[key])
+        self.assertEqual(empty["permission_names"], [])
+        # a group the uploader may not grant
+        self.assertEqual(len(forbidden["errors"]), 1)
+        self.assertIsNone(forbidden["view_groups"])
+        self.assertEqual(len(unknown["errors"]), 1)

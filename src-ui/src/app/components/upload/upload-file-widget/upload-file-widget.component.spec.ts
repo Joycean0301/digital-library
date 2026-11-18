@@ -53,6 +53,7 @@ describe('UploadFileWidgetComponent', () => {
           provide: PermissionsService,
           useValue: {
             currentUserCan: () => true,
+            currentUserGroups: () => [],
           },
         },
         provideHttpClient(withInterceptorsFromDi()),

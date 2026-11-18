@@ -6,6 +6,7 @@ import {
   PaperlessTask,
   PaperlessTaskStatus,
 } from '../data/paperless-task'
+import { PermissionsService } from './permissions.service'
 import { DocumentService } from './rest/document.service'
 import { TasksService } from './tasks.service'
 import {
@@ -29,7 +30,19 @@ export interface UploadMetadata {
   citation?: object
   /** custom field id -> value */
   custom_fields?: { [id: string]: any }
+  /** object permissions; nothing set means only the uploader sees it */
+  view_users?: number[]
+  view_groups?: number[]
+  change_users?: number[]
+  change_groups?: number[]
 }
+
+const PERMISSION_FIELDS = [
+  'view_users',
+  'view_groups',
+  'change_users',
+  'change_groups',
+] as const
 
 @Injectable({
   providedIn: 'root',
@@ -38,6 +51,7 @@ export class UploadDocumentsService {
   private documentService = inject(DocumentService)
   private tasksService = inject(TasksService)
   private websocketStatusService = inject(WebsocketStatusService)
+  private permissionsService = inject(PermissionsService)
 
   private uploadSubscriptions: Array<Subscription> = []
   private taskStatusSubscriptions = new Map<string, Subscription>()
@@ -66,6 +80,17 @@ export class UploadDocumentsService {
       formData.append('citation', JSON.stringify(metadata.citation))
     if (metadata?.custom_fields && Object.keys(metadata.custom_fields).length)
       formData.append('custom_fields', JSON.stringify(metadata.custom_fields))
+    if (metadata) {
+      // bulk upload: exactly the permissions of the row (none = owner only)
+      for (const field of PERMISSION_FIELDS) {
+        metadata[field]?.forEach((id) => formData.append(field, id.toString()))
+      }
+    } else {
+      // single upload: the uploader's groups may view the document
+      this.permissionsService
+        .currentUserGroups()
+        .forEach((id) => formData.append('view_groups', id.toString()))
+    }
     let status = this.websocketStatusService.newFileUpload(file.name)
 
     status.message = $localize`Connecting...`

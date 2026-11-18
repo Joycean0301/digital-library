@@ -23,6 +23,9 @@
   @case (UploadTab.Single) {
     <div class="col-lg-6 py-3 single-upload">
       <pngx-upload-file-widget></pngx-upload-file-widget>
+      <p class="small text-muted mt-2 mb-0 single-permission-note">
+        <i-bs name="people" class="me-1"></i-bs><ng-container i18n>Members of your groups will be able to view the uploaded documents.</ng-container>
+      </p>
     </div>
   }
   @case (UploadTab.Bulk) {
@@ -113,6 +116,11 @@
                       }
                       @if (m.row.custom_field_names?.length) {
                         <div><ng-container i18n>Custom fields:</ng-container> {{m.row.custom_field_names.join(', ')}}</div>
+                      }
+                      @for (permission of m.row.permission_names; track $index) {
+                        <div class="permission-info">{{permission}}</div>
+                      } @empty {
+                        <div class="permission-info text-muted" i18n>Only the uploader can view</div>
                       }
                     </td>
                     <td>

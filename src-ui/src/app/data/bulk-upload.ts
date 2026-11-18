@@ -20,6 +20,12 @@ export interface BulkUploadRow {
   /** custom field id -> value */
   custom_fields: { [id: string]: any }
   custom_field_names: string[]
+  /** object permissions (null = not set) */
+  view_users: number[] | null
+  view_groups: number[] | null
+  change_users: number[] | null
+  change_groups: number[] | null
+  permission_names: string[]
   errors: string[]
 }
 

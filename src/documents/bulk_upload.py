@@ -78,6 +78,14 @@ class Column:
     group: str = ""
 
 
+# Header colors per column group, reused by every sheet of the template
+GROUP_COLORS = {
+    "": "DDEBF7",  # basic columns (blue)
+    "citation": "FCE4D6",  # APA citation (orange)
+    "custom": "E2EFDA",  # custom fields (green)
+    "permission": "E4DFEC",  # permissions (purple)
+}
+
 _ARTICLE_ONLY = "Chỉ dùng khi Loại trích dẫn là 'Bài báo'."
 _BOOK_ONLY = "Chỉ dùng khi Loại trích dẫn là 'Sách'."
 
@@ -224,7 +232,46 @@ COLUMNS: tuple[Column, ...] = (
         group="citation",
         guide="Đường dẫn web (http:// hoặc https://).",
     ),
+    Column(
+        "view_users",
+        "Người xem",
+        group="permission",
+        guide=(
+            "Những người được xem tài liệu (tên đăng nhập, xem sheet 'Danh "
+            "mục'), cách nhau bởi dấu phẩy. Để trống cả 4 cột phân quyền thì "
+            "chỉ người tải lên xem được tài liệu."
+        ),
+    ),
+    Column(
+        "view_groups",
+        "Nhóm xem",
+        group="permission",
+        guide=(
+            "Những nhóm được xem tài liệu (xem sheet 'Danh mục'), cách nhau "
+            "bởi dấu phẩy. Mọi thành viên của nhóm đều xem được."
+        ),
+    ),
+    Column(
+        "change_users",
+        "Người sửa",
+        group="permission",
+        guide=(
+            "Những người được sửa tài liệu (tên đăng nhập), cách nhau bởi dấu "
+            "phẩy. Người được sửa cũng xem được."
+        ),
+    ),
+    Column(
+        "change_groups",
+        "Nhóm sửa",
+        group="permission",
+        guide=(
+            "Những nhóm được sửa tài liệu, cách nhau bởi dấu phẩy. Thành viên "
+            "nhóm được sửa cũng xem được."
+        ),
+    ),
 )
+
+_PERMISSION_KEYS = ("view_users", "view_groups", "change_users", "change_groups")
 
 _FIXED_KEYS = {c.key for c in COLUMNS}
 _CITATION_FIELD_MAP = {
@@ -304,6 +351,29 @@ def _visible_custom_fields(user: User) -> list[CustomField]:
     return list(CustomField.objects.order_by(Lower("name"), "pk"))
 
 
+def _allowed_users(user: User) -> QuerySet:
+    """Users that may be granted access: everyone with user-view rights,
+    otherwise only the uploader themself."""
+    from django.contrib.auth.models import User as UserModel
+
+    users = UserModel.objects.filter(is_active=True).exclude(
+        username="AnonymousUser",
+    )
+    if user.is_superuser or user.has_perm("auth.view_user"):
+        return users.order_by(Lower("username"))
+    return users.filter(pk=user.pk)
+
+
+def _allowed_groups(user: User) -> QuerySet:
+    """Groups that may be granted access: all with group-view rights,
+    otherwise only the uploader's own groups."""
+    from django.contrib.auth.models import Group
+
+    if user.is_superuser or user.has_perm("auth.view_group"):
+        return Group.objects.order_by(Lower("name"))
+    return user.groups.order_by(Lower("name"))
+
+
 def _select_options(field: CustomField) -> list[dict[str, str]]:
     options = (field.extra_data or {}).get("select_options") or []
     return [o for o in options if o.get("label")]
@@ -339,9 +409,12 @@ def build_template(user: User) -> bytes:
     from openpyxl.worksheet.datavalidation import DataValidation
 
     bold = Font(bold=True)
-    header_fill = PatternFill("solid", fgColor="DDEBF7")
-    citation_fill = PatternFill("solid", fgColor="FCE4D6")
-    custom_fill = PatternFill("solid", fgColor="E2EFDA")
+    fills = {
+        group: PatternFill("solid", fgColor=color)
+        for group, color in GROUP_COLORS.items()
+    }
+    header_fill = fills[""]
+    custom_fill = fills["custom"]
     wrap = Alignment(wrap_text=True, vertical="top")
 
     correspondents = _visible_names(user, Correspondent)
@@ -354,31 +427,36 @@ def build_template(user: User) -> bytes:
         .values_list("pk", "title")[:MAX_PARENT_CHOICES]
     ]
     custom_headers = _custom_field_headers(_visible_custom_fields(user))
+    usernames = list(_allowed_users(user).values_list("username", flat=True))
+    group_names = list(_allowed_groups(user).values_list("name", flat=True))
 
     workbook = Workbook()
 
     # ---- "Danh mục": one column per list, referenced by the dropdowns ----
     lists = workbook.active
     lists.title = LISTS_SHEET
-    list_columns: list[tuple[str, list[str]]] = [
-        ("Đối tác", correspondents),
-        ("Loại tài liệu", document_types),
-        ("Nhãn", tags),
-        ("Tài liệu cha (ID - Tiêu đề)", parents),
-        ("Loại trích dẫn", [CITATION_BOOK, CITATION_ARTICLE]),
-        ("Đúng/Sai", [YES, NO]),
+    # (header, values, column group: decides the header color)
+    list_columns: list[tuple[str, list[str], str]] = [
+        ("Đối tác", correspondents, ""),
+        ("Loại tài liệu", document_types, ""),
+        ("Nhãn", tags, ""),
+        ("Tài liệu cha (ID - Tiêu đề)", parents, ""),
+        ("Loại trích dẫn", [CITATION_BOOK, CITATION_ARTICLE], "citation"),
+        ("Người dùng", usernames, "permission"),
+        ("Nhóm", group_names, "permission"),
+        ("Đúng/Sai", [YES, NO], "custom"),
     ]
     for header, field in custom_headers:
         if field.data_type == CustomField.FieldDataType.SELECT:
             list_columns.append(
-                (header, [o["label"] for o in _select_options(field)]),
+                (header, [o["label"] for o in _select_options(field)], "custom"),
             )
     list_ranges: dict[str, str | None] = {}
-    for index, (header, values) in enumerate(list_columns, start=1):
+    for index, (header, values, group) in enumerate(list_columns, start=1):
         letter = get_column_letter(index)
         cell = lists.cell(row=1, column=index, value=header)
         cell.font = bold
-        cell.fill = header_fill
+        cell.fill = fills[group]
         for row, value in enumerate(values, start=2):
             lists.cell(row=row, column=index, value=value)
         lists.column_dimensions[letter].width = 34
@@ -424,7 +502,7 @@ def build_template(user: User) -> bytes:
     for index, column in enumerate(COLUMNS, start=1):
         cell = data.cell(row=1, column=index)
         cell.font = bold
-        cell.fill = citation_fill if column.group == "citation" else header_fill
+        cell.fill = fills[column.group]
         width = 28 if column.key in {"path", "title", "note", "parent"} else 18
         data.column_dimensions[cell.column_letter].width = width
     for offset in range(len(custom_headers)):
@@ -474,6 +552,14 @@ def build_template(user: User) -> bytes:
         list_ranges["Loại trích dẫn"],
         strict=True,
     )
+    # several users / groups may be typed, so these lists only suggest
+    for key, source in (
+        ("view_users", "Người dùng"),
+        ("view_groups", "Nhóm"),
+        ("change_users", "Người dùng"),
+        ("change_groups", "Nhóm"),
+    ):
+        add_dropdown(column_index[key], list_ranges[source], strict=False)
     for offset, (header, field) in enumerate(custom_headers):
         target = len(COLUMNS) + 1 + offset
         if field.data_type == CustomField.FieldDataType.SELECT:
@@ -487,10 +573,13 @@ def build_template(user: User) -> bytes:
     for cell in guide[1]:
         cell.font = bold
         cell.fill = header_fill
+    # each row gets the same color as the column's header in "Tài liệu"
     for column in COLUMNS:
         guide.append(
             [column.header, "Có" if column.required else "Không", column.guide],
         )
+        for cell in guide[guide.max_row]:
+            cell.fill = fills[column.group]
     for header, field in custom_headers:
         type_label, how = _CUSTOM_FIELD_TYPE_LABELS.get(
             field.data_type,
@@ -499,6 +588,8 @@ def build_template(user: User) -> bytes:
         guide.append(
             [header, "Không", f"Trường tùy chỉnh ({type_label}). {how}"],
         )
+        for cell in guide[guide.max_row]:
+            cell.fill = custom_fill
     guide.append([])
     guide.append(
         [
@@ -507,10 +598,13 @@ def build_template(user: User) -> bytes:
             (
                 "Mỗi dòng trong sheet 'Tài liệu' là một tài liệu; xóa dòng ví "
                 "dụ trước khi tải lên. Không đổi tên cột hay tên sheet. Cột có "
-                "dấu * là bắt buộc. Các cột cam là trích dẫn APA, các cột xanh "
-                "lá là trường tùy chỉnh. File mẫu được tạo theo dữ liệu hiện "
-                "tại; khi có đối tác, nhãn hay trường tùy chỉnh mới, hãy tải lại "
-                "file mẫu. Khi tải lên, chọn đúng thư mục chứa các file rồi "
+                "dấu * là bắt buộc. Màu của từng dòng trong sheet này trùng màu "
+                "tiêu đề cột ở sheet 'Tài liệu': xanh dương là thông tin cơ "
+                "bản, cam là trích dẫn APA, tím là phân quyền, xanh lá là trường "
+                "tùy chỉnh. Để trống cả 4 cột phân quyền thì chỉ người tải lên "
+                "xem được tài liệu. File mẫu được tạo theo dữ liệu hiện tại; khi "
+                "có đối tác, nhãn, người dùng, nhóm hay trường tùy chỉnh mới, "
+                "hãy tải lại file mẫu. Khi tải lên, chọn đúng thư mục chứa các file rồi "
                 "chọn file Excel này; hệ thống kiểm tra từng dòng và chỉ tải "
                 "lên các dòng hợp lệ."
             ),
@@ -807,6 +901,12 @@ def parse_rows(data: bytes, user: User) -> list[dict[str, Any]]:
     tags = _by_name(user, Tag)
     documents = _visible_documents(user)
     visible_document_ids: set[int] | None = None
+    allowed_users = {
+        u.username.lower(): u for u in _allowed_users(user).only("pk", "username")
+    }
+    allowed_groups = {
+        g.name.lower(): g for g in _allowed_groups(user).only("pk", "name")
+    }
 
     seen_asns: set[int] = set()
     parsed: list[dict[str, Any]] = []
@@ -832,6 +932,11 @@ def parse_rows(data: bytes, user: User) -> list[dict[str, Any]]:
             "citation": None,
             "custom_fields": {},
             "custom_field_names": [],
+            "view_users": None,
+            "view_groups": None,
+            "change_users": None,
+            "change_groups": None,
+            "permission_names": [],
             "errors": errors,
         }
 
@@ -921,6 +1026,39 @@ def parse_rows(data: bytes, user: User) -> list[dict[str, Any]]:
         file_stem = path.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
         citation_title = title or file_stem or path
         row["citation"] = _parse_citation(values, citation_title, errors)
+
+        for key in _PERMISSION_KEYS:
+            if key not in values:
+                continue
+            is_users = key.endswith("_users")
+            allowed = allowed_users if is_users else allowed_groups
+            ids: list[int] = []
+            names: list[str] = []
+            for name in (n.strip() for n in _text(values[key]).split(",")):
+                if not name:
+                    continue
+                obj = allowed.get(name.lower())
+                if obj is None:
+                    errors.append(
+                        (
+                            _("Unknown or not allowed user: %(name)s")
+                            if is_users
+                            else _("Unknown or not allowed group: %(name)s")
+                        )
+                        % {"name": name},
+                    )
+                elif obj.pk not in ids:
+                    ids.append(obj.pk)
+                    names.append(obj.username if is_users else obj.name)
+            if ids:
+                row[key] = ids
+                label = {
+                    "view_users": "Người xem",
+                    "view_groups": "Nhóm xem",
+                    "change_users": "Người sửa",
+                    "change_groups": "Nhóm sửa",
+                }[key]
+                row["permission_names"].append(f"{label}: {', '.join(names)}")
 
         for key, field in custom_fields.items():
             if key not in values:
