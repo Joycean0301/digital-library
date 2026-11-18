@@ -13557,6 +13557,10 @@
         <source>Bypass approval</source>
         <target state="final">Bỏ qua phê duyệt</target>
       </trans-unit>
+      <trans-unit id="3459361598815316930" datatype="html">
+        <source>Download documents</source>
+        <target state="final">Tải xuống tài liệu</target>
+      </trans-unit>
       <trans-unit id="6782783432124282260" datatype="html">
         <source>Từ chối tài liệu</source>
         <target state="final">Từ chối tài liệu</target>

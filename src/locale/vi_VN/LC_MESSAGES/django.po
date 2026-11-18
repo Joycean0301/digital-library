@@ -2408,3 +2408,6 @@ msgstr "trạng thái"
 msgid "error"
 msgstr "lỗi"
 
+#: documents/downloads.py:24
+msgid "You do not have permission to download documents."
+msgstr "Bạn không có quyền tải xuống tài liệu."

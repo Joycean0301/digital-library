@@ -144,7 +144,7 @@
             <pngx-preview-popup [document]="document()" #popupPreview>
               <i-bs name="eye"></i-bs>
             </pngx-preview-popup>
-            <a [href]="getDownloadUrl()" class="btn btn-sm btn-outline-secondary" title="Download" i18n-title (click)="$event.stopPropagation()">
+            <a [href]="getDownloadUrl()" *pngxIfPermissions="{ action: PermissionAction.Download, type: PermissionType.DocumentDownload }" class="btn btn-sm btn-outline-secondary" title="Download" i18n-title (click)="$event.stopPropagation()">
               <i-bs name="download"></i-bs>
             </a>
           } @else {

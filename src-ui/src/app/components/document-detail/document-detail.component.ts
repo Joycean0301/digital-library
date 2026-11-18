@@ -352,8 +352,17 @@ export class DocumentDetailComponent
     this.titleSubject.next(event.target?.value)
   }
 
+  get canDownload(): boolean {
+    return this.permissionsService.currentUserCan(
+      PermissionAction.Download,
+      PermissionType.DocumentDownload
+    )
+  }
+
   get useNativePdfViewer(): boolean {
     this.settings.trackChanges()
+    // The browser's own PDF viewer has save/print buttons.
+    if (!this.canDownload) return false
     return this.settings.get(SETTINGS_KEYS.USE_NATIVE_PDF_VIEWER)
   }
 

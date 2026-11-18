@@ -8,7 +8,7 @@ import { EventEmitter, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap'
-import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
+import { allIcons, NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { of, throwError } from 'rxjs'
 import { Correspondent } from 'src/app/data/correspondent'
 import { CustomField, CustomFieldDataType } from 'src/app/data/custom-field'
@@ -18,7 +18,11 @@ import { Results } from 'src/app/data/results'
 import { Tag } from 'src/app/data/tag'
 import { FilterPipe } from 'src/app/pipes/filter.pipe'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
-import { PermissionsService } from 'src/app/services/permissions.service'
+import {
+  PermissionAction,
+  PermissionsService,
+  PermissionType,
+} from 'src/app/services/permissions.service'
 import { CorrespondentService } from 'src/app/services/rest/correspondent.service'
 import { CustomFieldsService } from 'src/app/services/rest/custom-fields.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
@@ -204,6 +208,7 @@ describe('BulkEditorComponent', () => {
     jest
       .spyOn(documentListViewService, 'selected', 'get')
       .mockReturnValue(new Set([1, 2, 3, 4, 5]))
+    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
 
     fixture.detectChanges()
 
@@ -226,6 +231,7 @@ describe('BulkEditorComponent', () => {
     jest
       .spyOn(documentListViewService, 'selected', 'get')
       .mockReturnValue(new Set([1, 2, 3, 4, 5]))
+    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
 
     fixture.detectChanges()
 
@@ -233,6 +239,23 @@ describe('BulkEditorComponent', () => {
     expect(
       fixture.debugElement.query(By.css('#dropdownSend')).nativeElement.disabled
     ).toBe(true)
+  })
+
+  it('should hide download and send without download permission', () => {
+    jest
+      .spyOn(permissionsService, 'currentUserCan')
+      .mockImplementation(
+        (action, type) =>
+          !(
+            action === PermissionAction.Download &&
+            type === PermissionType.DocumentDownload
+          )
+      )
+    fixture.detectChanges()
+    expect(fixture.debugElement.query(By.css('#dropdownSend'))).toBeNull()
+    expect(
+      fixture.debugElement.nativeElement.textContent.includes('Download')
+    ).toBe(false)
   })
 
   it('should apply selection data to correspondents menu', () => {

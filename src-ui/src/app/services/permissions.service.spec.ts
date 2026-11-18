@@ -16,12 +16,14 @@ const VIEW_ONLY_PERMISSION_TYPES = new Set<PermissionType>([
 const SINGLE_ACTION_PERMISSION_TYPES = new Set<PermissionType>([
   PermissionType.DocumentApprove,
   PermissionType.DocumentApproval,
+  PermissionType.DocumentDownload,
 ])
 
 // Approve/Bypass are only ever granted through the pseudo-types above.
 const SINGLE_ACTIONS = new Set<PermissionAction>([
   PermissionAction.Approve,
   PermissionAction.Bypass,
+  PermissionAction.Download,
 ])
 
 describe('PermissionsService', () => {
@@ -132,6 +134,16 @@ describe('PermissionsService', () => {
     ).toEqual({
       actionKey: 'View', // PermissionAction.View
       typeKey: 'SystemMonitoring', // PermissionType.SystemMonitoring
+    })
+    expect(
+      permissionsService.getPermissionCode(
+        PermissionAction.Download,
+        PermissionType.DocumentDownload
+      )
+    ).toEqual('download_document')
+    expect(permissionsService.getPermissionKeys('download_document')).toEqual({
+      actionKey: 'Download',
+      typeKey: 'DocumentDownload',
     })
   })
 

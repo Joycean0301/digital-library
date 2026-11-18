@@ -451,8 +451,11 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
 
         user1 = User.objects.create_user(username="test1")
         user2 = User.objects.create_user(username="test2")
-        user1.user_permissions.add(*Permission.objects.filter(codename="view_document"))
-        user2.user_permissions.add(*Permission.objects.filter(codename="view_document"))
+        perms = Permission.objects.filter(
+            codename__in=["view_document", "download_document"],
+        )
+        user1.user_permissions.add(*perms)
+        user2.user_permissions.add(*perms)
 
         self.client.force_authenticate(user2)
 
@@ -3871,7 +3874,11 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
             - Share link creation is denied until view permission is granted
         """
         user1 = User.objects.create_user(username="test1")
-        user1.user_permissions.add(*Permission.objects.filter(codename="add_sharelink"))
+        user1.user_permissions.add(
+            *Permission.objects.filter(
+                codename__in=["add_sharelink", "download_document"],
+            ),
+        )
         user1.save()
 
         user2 = User.objects.create_user(username="test2")

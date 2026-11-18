@@ -9,6 +9,7 @@ export enum PermissionAction {
   Delete = 'delete',
   Approve = 'approve',
   Bypass = 'bypass',
+  Download = 'download',
 }
 
 export enum PermissionType {
@@ -34,6 +35,9 @@ export enum PermissionType {
   // regardless of the action it is combined with.
   DocumentApprove = 'approve_document', // grants approve_document (approve/reject)
   DocumentApproval = '%s_document_approval', // + Bypass => bypass_document_approval
+  // Single-action pseudo-type: getting a document's file out of the system
+  // (download, print, bulk download, e-mail, share links).
+  DocumentDownload = 'download_document', // grants download_document
   Workflow = '%s_workflow',
   ProcessedMail = '%s_processedmail',
   GlobalStatistics = '%s_global_statistics',
@@ -121,6 +125,9 @@ export class PermissionsService {
     // would resolve it to Document/Approve, so route it explicitly instead.
     if (permissionStr === (PermissionType.DocumentApprove as string)) {
       return { actionKey: 'Approve', typeKey: 'DocumentApprove' }
+    }
+    if (permissionStr === (PermissionType.DocumentDownload as string)) {
+      return { actionKey: 'Download', typeKey: 'DocumentDownload' }
     }
     let typeKey
     let actionKey

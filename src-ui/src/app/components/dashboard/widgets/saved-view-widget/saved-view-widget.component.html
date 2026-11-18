@@ -115,7 +115,7 @@
                       <pngx-preview-popup [document]="doc" linkClasses="btn px-4 btn-dark border-dark-subtle" #popupPreview>
                         <i-bs width="0.8em" height="0.8em" name="eye"></i-bs>
                       </pngx-preview-popup>
-                      <a [href]="getDownloadUrl(doc)" class="btn px-4 btn-dark border-dark-subtle" title="Download" i18n-title (click)="$event.stopPropagation()">
+                      <a [href]="getDownloadUrl(doc)" *pngxIfPermissions="{ action: PermissionAction.Download, type: PermissionType.DocumentDownload }" class="btn px-4 btn-dark border-dark-subtle" title="Download" i18n-title (click)="$event.stopPropagation()">
                         <i-bs width="0.8em" height="0.8em" name="download"></i-bs>
                       </a>
                     </div>

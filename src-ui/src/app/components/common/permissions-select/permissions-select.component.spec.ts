@@ -73,6 +73,42 @@ describe('PermissionsSelectComponent', () => {
     component.setDisabledState(true)
   })
 
+  it('should expose download documents as a single-action row', () => {
+    component.ngOnInit()
+    expect(component.allowedTypes).toContain('DocumentDownload')
+    expect(component.getTypeLabel('DocumentDownload')).toEqual(
+      'Download documents'
+    )
+    expect(
+      component.isActionSupported(
+        PermissionType.DocumentDownload,
+        PermissionAction.Download
+      )
+    ).toBeTruthy()
+    expect(
+      component.isActionSupported(
+        PermissionType.DocumentDownload,
+        PermissionAction.View
+      )
+    ).toBeFalsy()
+    expect(
+      component.isActionSupported(
+        PermissionType.Document,
+        PermissionAction.Download
+      )
+    ).toBeFalsy()
+
+    component.writeValue(['download_document'])
+    expect(component.typesWithAllActions).toContain('DocumentDownload')
+
+    let emitted: string[] = []
+    component.registerOnChange((value: string[]) => (emitted = value))
+    component.toggleAll({ target: { checked: false } }, 'DocumentDownload')
+    expect(emitted).not.toContain('download_document')
+    component.toggleAll({ target: { checked: true } }, 'DocumentDownload')
+    expect(emitted).toContain('download_document')
+  })
+
   it('should allow toggle all on / off', () => {
     component.ngOnInit()
     expect(component.typesWithAllActions.values).toHaveLength(0)

@@ -69,6 +69,7 @@ export class PermissionsSelectComponent
   private readonly typeLabels: { [key: string]: string } = {
     DocumentApprove: $localize`Approval`,
     DocumentApproval: $localize`Bypass approval`,
+    DocumentDownload: $localize`Download documents`,
   }
 
   public getTypeLabel(typeKey: string): string {
@@ -294,11 +295,15 @@ export class PermissionsSelectComponent
     if (type === PermissionType.DocumentApproval) {
       return action === PermissionAction.Bypass
     }
+    if (type === PermissionType.DocumentDownload) {
+      return action === PermissionAction.Download
+    }
 
-    // Approve/Bypass exist only on the pseudo-types above, never on Document.
+    // Approve/Bypass/Download exist only on the pseudo-types above.
     if (
       action === PermissionAction.Approve ||
-      action === PermissionAction.Bypass
+      action === PermissionAction.Bypass ||
+      action === PermissionAction.Download
     ) {
       return false
     }

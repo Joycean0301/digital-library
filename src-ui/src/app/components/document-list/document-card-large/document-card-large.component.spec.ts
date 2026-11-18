@@ -15,6 +15,7 @@ import { CustomDatePipe } from 'src/app/pipes/custom-date.pipe'
 import { DocumentTitlePipe } from 'src/app/pipes/document-title.pipe'
 import { IsNumberPipe } from 'src/app/pipes/is-number.pipe'
 import { SafeUrlPipe } from 'src/app/pipes/safeurl.pipe'
+import { PermissionsService } from 'src/app/services/permissions.service'
 import { CustomFieldDisplayComponent } from '../../common/custom-field-display/custom-field-display.component'
 import { PreviewPopupComponent } from '../../common/preview-popup/preview-popup.component'
 import { DocumentCardLargeComponent } from './document-card-large.component'
@@ -74,6 +75,29 @@ describe('DocumentCardLargeComponent', () => {
     })
     fixture.detectChanges()
     jest.useFakeTimers()
+  })
+
+  it('should only show the download link with download permission', () => {
+    const permissionsService = TestBed.inject(PermissionsService)
+    const user = { id: 1, username: 'user' }
+    const downloadLink = () =>
+      fixture.debugElement
+        .queryAll(By.css('a'))
+        .find((a) => a.attributes['href'] === component.getDownloadUrl())
+
+    permissionsService.initialize(['view_document'], user)
+    fixture = TestBed.createComponent(DocumentCardLargeComponent)
+    component = fixture.componentInstance
+    fixture.componentRef.setInput('document', { ...doc })
+    fixture.detectChanges()
+    expect(downloadLink()).toBeUndefined()
+
+    permissionsService.initialize(['view_document', 'download_document'], user)
+    fixture = TestBed.createComponent(DocumentCardLargeComponent)
+    component = fixture.componentInstance
+    fixture.componentRef.setInput('document', { ...doc })
+    fixture.detectChanges()
+    expect(downloadLink()).toBeDefined()
   })
 
   it('should show the card', () => {

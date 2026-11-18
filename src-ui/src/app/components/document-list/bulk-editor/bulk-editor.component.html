@@ -84,7 +84,7 @@
         </div>
       </div>
     </div>
-    <div class="btn-toolbar" ngbDropdown>
+    <div class="btn-toolbar" ngbDropdown *pngxIfPermissions="{ action: PermissionAction.Download, type: PermissionType.DocumentDownload }">
       <button
         class="btn btn-sm btn-outline-primary"
         id="dropdownSend"
@@ -109,7 +109,7 @@
         }
       </div>
     </div>
-    <div class="btn-group btn-group-sm">
+    <div class="btn-group btn-group-sm" *pngxIfPermissions="{ action: PermissionAction.Download, type: PermissionType.DocumentDownload }">
       <button class="btn btn-sm btn-outline-primary" [disabled]="awaitingDownload()" (click)="downloadSelected()">
         @if (!awaitingDownload()) {
           <i-bs name="arrow-down"></i-bs>
