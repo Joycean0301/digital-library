@@ -13841,6 +13841,82 @@
         <source>Members of your groups will be able to view the uploaded documents.</source>
         <target state="final">Thành viên trong các nhóm của bạn sẽ xem được tài liệu tải lên.</target>
       </trans-unit>
+      <trans-unit id="1085262887717555255" datatype="html">
+        <source>Duplicate documents</source>
+        <target state="final">Tài liệu trùng lặp</target>
+      </trans-unit>
+      <trans-unit id="1240739868347418586" datatype="html">
+        <source>Ignore</source>
+        <target state="final">Bỏ qua</target>
+      </trans-unit>
+      <trans-unit id="1302939296436806683" datatype="html">
+        <source>Delete duplicate document</source>
+        <target state="final">Xóa tài liệu trùng lặp</target>
+      </trans-unit>
+      <trans-unit id="1337484031742190461" datatype="html">
+        <source>Move &quot;<x id="PH" equiv-text="document.title"/>&quot; (#<x id="PH_1" equiv-text="document.id"/>) to the trash?</source>
+        <target state="final">Chuyển &quot;<x id="PH" equiv-text="document.title"/>&quot; (#<x id="PH_1" equiv-text="document.id"/>) vào thùng rác?</target>
+      </trans-unit>
+      <trans-unit id="2258886996239023849" datatype="html">
+        <source>No duplicate documents.</source>
+        <target state="final">Không có tài liệu trùng lặp.</target>
+      </trans-unit>
+      <trans-unit id="2325287717230444379" datatype="html">
+        <source>Detected</source>
+        <target state="final">Phát hiện lúc</target>
+      </trans-unit>
+      <trans-unit id="2358509807815324440" datatype="html">
+        <source>Error ignoring duplicate.</source>
+        <target state="final">Lỗi khi bỏ qua cặp trùng lặp.</target>
+      </trans-unit>
+      <trans-unit id="3587873128318078848" datatype="html">
+        <source>Duplicates</source>
+        <target state="final">Trùng lặp</target>
+      </trans-unit>
+      <trans-unit id="367528125831153697" datatype="html">
+        <source>Similarity</source>
+        <target state="final">% trùng</target>
+      </trans-unit>
+      <trans-unit id="455444941307563853" datatype="html">
+        <source>Existing document</source>
+        <target state="final">Tài liệu cũ</target>
+      </trans-unit>
+      <trans-unit id="501841433950029943" datatype="html">
+        <source>The other document is kept. Documents in the trash can be restored.</source>
+        <target state="final">Tài liệu còn lại được giữ nguyên. Tài liệu trong thùng rác có thể khôi phục.</target>
+      </trans-unit>
+      <trans-unit id="6484996519517420065" datatype="html">
+        <source>Moved &quot;<x id="PH" equiv-text="document.title"/>&quot; to the trash.</source>
+        <target state="final">Đã chuyển &quot;<x id="PH" equiv-text="document.title"/>&quot; vào thùng rác.</target>
+      </trans-unit>
+      <trans-unit id="7419218118392219171" datatype="html">
+        <source>Delete the existing document (#<x id="INTERPOLATION" equiv-text="{{ pair.existing_document.id }}"/>)</source>
+        <target state="final">Xóa tài liệu cũ (#<x id="INTERPOLATION" equiv-text="{{ pair.existing_document.id }}"/>)</target>
+      </trans-unit>
+      <trans-unit id="7856505071363001956" datatype="html">
+        <source>Error deleting document.</source>
+        <target state="final">Lỗi khi xóa tài liệu.</target>
+      </trans-unit>
+      <trans-unit id="8063288852788122046" datatype="html">
+        <source>Every uploaded document is compared with the whole library by its text. Pairs with at least 80% similar content are listed here: the new document first, the existing one after.</source>
+        <target state="final">Mỗi tài liệu tải lên được so sánh nội dung chữ với toàn bộ thư viện. Các cặp giống nhau từ 80% trở lên được liệt kê ở đây: tài liệu mới trước, tài liệu cũ sau.</target>
+      </trans-unit>
+      <trans-unit id="8298115745725500957" datatype="html">
+        <source>Duplicate ignored.</source>
+        <target state="final">Đã bỏ qua cặp trùng lặp.</target>
+      </trans-unit>
+      <trans-unit id="8643215391715151355" datatype="html">
+        <source>Error loading duplicate documents.</source>
+        <target state="final">Lỗi khi tải danh sách tài liệu trùng lặp.</target>
+      </trans-unit>
+      <trans-unit id="889580679038923191" datatype="html">
+        <source>Delete the new document (#<x id="INTERPOLATION" equiv-text="{{ pair.new_document.id }}"/>)</source>
+        <target state="final">Xóa tài liệu mới (#<x id="INTERPOLATION" equiv-text="{{ pair.new_document.id }}"/>)</target>
+      </trans-unit>
+      <trans-unit id="9216073062984814029" datatype="html">
+        <source>New document</source>
+        <target state="final">Tài liệu mới</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

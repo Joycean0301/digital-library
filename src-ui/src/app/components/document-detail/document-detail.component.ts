@@ -1193,10 +1193,9 @@ export class DocumentDetailComponent
     this.title.set(this.documentTitlePipe.transform(doc.title))
     this.prepareForm(doc)
 
-    if (
-      this.activeNavID() === DocumentDetailNavIDs.Duplicates &&
-      !doc?.duplicate_documents?.length
-    ) {
+    // Duplicates moved to the "Trùng lặp" page; an old /duplicates URL
+    // falls back to the details tab.
+    if (this.activeNavID() === DocumentDetailNavIDs.Duplicates) {
       this.activeNavID.set(DocumentDetailNavIDs.Details)
     }
   }

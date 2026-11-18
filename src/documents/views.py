@@ -163,6 +163,7 @@ from documents.models import Correspondent
 from documents.models import CustomField
 from documents.models import CustomFieldInstance
 from documents.models import Document
+from documents.models import DocumentDuplicate
 from documents.models import DocumentType
 from documents.models import Note
 from documents.models import PaperlessTask
@@ -198,11 +199,13 @@ from documents.serialisers import BulkEditSerializer
 from documents.serialisers import CorrespondentSerializer
 from documents.serialisers import CustomFieldSerializer
 from documents.serialisers import DeleteDocumentsSerializer
+from documents.serialisers import DocumentDuplicateSerializer
 from documents.serialisers import DocumentListSerializer
 from documents.serialisers import DocumentSerializer
 from documents.serialisers import DocumentTypeSerializer
 from documents.serialisers import DocumentVersionLabelSerializer
 from documents.serialisers import DocumentVersionSerializer
+from documents.serialisers import DuplicateDeleteDocumentSerializer
 from documents.serialisers import EditPdfDocumentsSerializer
 from documents.serialisers import EmailSerializer
 from documents.serialisers import MergeDocumentsSerializer
@@ -5840,3 +5843,119 @@ class BulkUploadParseView(_BulkUploadPermissionMixin, GenericAPIView[Any]):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response({"rows": rows})
+
+
+@extend_schema_view(
+    list=extend_schema(
+        description=(
+            "Pending duplicate pairs (new document first) where the user can "
+            "view both documents."
+        ),
+    ),
+    count=extend_schema(
+        description="Number of pending duplicate pairs visible to the user.",
+        responses={
+            200: inline_serializer(
+                name="DuplicateCount",
+                fields={"count": serializers.IntegerField()},
+            ),
+        },
+    ),
+    ignore=extend_schema(
+        description="Ignore a duplicate pair; it is not reported again.",
+        request=None,
+        responses={200: DocumentDuplicateSerializer},
+    ),
+    delete_document=extend_schema(
+        description=(
+            "Move one of the two documents of the pair to the trash and mark "
+            "the pair as resolved."
+        ),
+        request=DuplicateDeleteDocumentSerializer,
+        responses={200: DocumentDuplicateSerializer},
+    ),
+)
+class DocumentDuplicateViewSet(GenericViewSet[DocumentDuplicate]):
+    serializer_class = DocumentDuplicateSerializer
+    pagination_class = StandardPagination
+    permission_classes = (IsAuthenticated,)
+    queryset = DocumentDuplicate.objects.none()
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not request.user.has_perm("documents.view_document"):
+            raise PermissionDenied(_("Insufficient permissions"))
+
+    def get_queryset(self):
+        visible = get_objects_for_user_owner_aware(
+            self.request.user,
+            "view_document",
+            Document,
+        ).values("pk")
+        # Document.objects excludes the trash, so a trashed side hides the pair
+        live = Document.objects.values("pk")
+        return (
+            DocumentDuplicate.objects.filter(
+                status=DocumentDuplicate.Status.PENDING,
+                new_document__in=visible,
+                existing_document__in=visible,
+            )
+            .filter(new_document__in=live, existing_document__in=live)
+            .select_related(
+                "new_document__owner",
+                "existing_document__owner",
+            )
+            .order_by("-created", "-pk")
+        )
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.get_queryset()
+        page = self.paginate_queryset(queryset)
+        serializer = self.get_serializer(page, many=True)
+        return self.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def count(self, request, *args, **kwargs):
+        return Response({"count": self.get_queryset().count()})
+
+    def _resolve(self, pair: DocumentDuplicate, status_value: str) -> None:
+        pair.status = status_value
+        pair.resolved_by = self.request.user
+        pair.resolved_at = timezone.now()
+        pair.save(update_fields=["status", "resolved_by", "resolved_at"])
+
+    @action(detail=True, methods=["post"])
+    def ignore(self, request, pk=None):
+        pair = self.get_object()
+        self._resolve(pair, DocumentDuplicate.Status.IGNORED)
+        return Response(self.get_serializer(pair).data)
+
+    @action(detail=True, methods=["post"])
+    def delete_document(self, request, pk=None):
+        pair = self.get_object()
+        serializer = DuplicateDeleteDocumentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        document_id = serializer.validated_data["document"]
+        if document_id not in (pair.new_document_id, pair.existing_document_id):
+            return Response(
+                {"document": _("The document is not part of this pair.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        document = (
+            pair.new_document
+            if document_id == pair.new_document_id
+            else pair.existing_document
+        )
+        if not (
+            request.user.has_perm("documents.delete_document")
+            and has_perms_owner_aware(request.user, "delete_document", document)
+        ):
+            raise PermissionDenied(
+                _("Insufficient permissions to delete this document."),
+            )
+        self._resolve(pair, DocumentDuplicate.Status.RESOLVED)
+        data = self.get_serializer(pair).data
+        # Soft delete (move to trash). django-softdelete's cascade also removes
+        # the duplicate pairs of this document, including this one.
+        document.delete()
+        return Response(data)

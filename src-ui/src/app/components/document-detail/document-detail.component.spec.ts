@@ -501,16 +501,28 @@ describe('DocumentDetailComponent', () => {
     expect(fixture.debugElement.query(By.css('#sendDropdown'))).toBeNull()
   })
 
-  it('should fall back to details tab when duplicates tab is active but no duplicates', () => {
+  it('should fall back to details tab when the old duplicates tab is requested', () => {
     initNormally()
     component.activeNavID.set(component.DocumentDetailNavIDs.Duplicates)
-    const noDupDoc = { ...doc, duplicate_documents: [] }
+    const dupDoc = {
+      ...doc,
+      duplicate_documents: [{ id: 2, title: 'Duplicate', deleted_at: null }],
+    }
 
-    component.updateComponent(noDupDoc)
+    component.updateComponent(dupDoc)
 
     expect(component.activeNavID()).toEqual(
       component.DocumentDetailNavIDs.Details
     )
+  })
+
+  it('should not show a duplicates tab', () => {
+    initNormally()
+    component.document().duplicate_documents = [
+      { id: 2, title: 'Duplicate', deleted_at: null },
+    ] as any
+    fixture.detectChanges()
+    expect(fixture.nativeElement.textContent).not.toContain('Duplicates')
   })
 
   it('should load already-opened document via param', () => {

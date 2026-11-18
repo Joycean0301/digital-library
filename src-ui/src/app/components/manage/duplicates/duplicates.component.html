@@ -1,0 +1,76 @@
+<pngx-page-header
+  title="Duplicate documents"
+  i18n-title
+  info="Every uploaded document is compared with the whole library by its text. Pairs with at least 80% similar content are listed here: the new document first, the existing one after."
+  i18n-info
+  [loading]="loading()"
+></pngx-page-header>
+
+@if (total() > pageSize) {
+  <div class="row mb-3">
+    <ngb-pagination class="col-auto" [pageSize]="pageSize" [collectionSize]="total()" [page]="page()" [maxSize]="5" (pageChange)="onPageChange($event)" size="sm"></ngb-pagination>
+  </div>
+}
+
+<div class="card border table-responsive mb-3">
+  <table class="table table-striped align-middle mb-0 duplicates-table">
+    <thead>
+      <tr>
+        <th scope="col" class="fw-normal" i18n>New document</th>
+        <th scope="col" class="fw-normal" i18n>Existing document</th>
+        <th scope="col" class="fw-normal text-center" i18n>Similarity</th>
+        <th scope="col" class="fw-normal d-none d-md-table-cell" i18n>Detected</th>
+        <th scope="col" class="fw-normal text-end" i18n>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (pair of pairs(); track pair.id) {
+        <tr class="duplicate-row">
+          @for (doc of [pair.new_document, pair.existing_document]; track $index) {
+            <td>
+              <a class="fw-semibold doc-link" [routerLink]="['/documents', doc.id, 'details']">{{ doc.title || ('#' + doc.id) }}</a>
+              <div class="small text-muted">
+                #{{ doc.id }} · {{ doc.added | date: 'dd/MM/yyyy HH:mm' }}
+                @if (doc.owner_username) {
+                  · {{ doc.owner_username }}
+                }
+              </div>
+            </td>
+          }
+          <td class="text-center">
+            <span class="badge similarity {{ similarityClass(pair.similarity) }}">{{ pair.similarity }}%</span>
+          </td>
+          <td class="d-none d-md-table-cell small text-muted">{{ pair.created | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td class="text-end text-nowrap">
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn btn-outline-secondary ignore-pair" (click)="ignore(pair)" [disabled]="busyId() === pair.id">
+                <i-bs name="eye-slash" class="me-1"></i-bs><ng-container i18n>Ignore</ng-container>
+              </button>
+              <div class="btn-group btn-group-sm" ngbDropdown placement="bottom-end" container="body">
+                <button type="button" class="btn btn-outline-danger delete-toggle" ngbDropdownToggle [disabled]="busyId() === pair.id">
+                  <i-bs name="trash" class="me-1"></i-bs><ng-container i18n>Delete</ng-container>
+                </button>
+                <div ngbDropdownMenu class="shadow">
+                  <button ngbDropdownItem class="delete-new" (click)="delete(pair, pair.new_document)" [disabled]="!canDelete(pair.new_document)">
+                    <ng-container i18n>Delete the new document (#{{ pair.new_document.id }})</ng-container>
+                  </button>
+                  <button ngbDropdownItem class="delete-existing" (click)="delete(pair, pair.existing_document)" [disabled]="!canDelete(pair.existing_document)">
+                    <ng-container i18n>Delete the existing document (#{{ pair.existing_document.id }})</ng-container>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading()) {
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4 empty-state">
+              <i-bs name="check-circle" class="me-1"></i-bs><ng-container i18n>No duplicate documents.</ng-container>
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>

@@ -912,6 +912,73 @@ class PaperlessTask(ModelWithOwner):
         return []
 
 
+class DocumentDuplicate(models.Model):
+    """
+    A pair of documents whose text is very similar, found when ``new_document``
+    was consumed. ``similarity`` is a percentage (0-100); identical files are
+    always 100.
+    """
+
+    class Status(models.TextChoices):
+        PENDING = ("pending", _("Pending"))
+        IGNORED = ("ignored", _("Ignored"))
+        RESOLVED = ("resolved", _("Resolved"))
+
+    new_document = models.ForeignKey(
+        Document,
+        on_delete=models.CASCADE,
+        related_name="duplicates_as_new",
+        verbose_name=_("new document"),
+    )
+
+    existing_document = models.ForeignKey(
+        Document,
+        on_delete=models.CASCADE,
+        related_name="duplicates_as_existing",
+        verbose_name=_("existing document"),
+    )
+
+    similarity = models.FloatField(_("similarity"))
+
+    status = models.CharField(
+        _("status"),
+        max_length=16,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+
+    created = models.DateTimeField(_("created"), default=timezone.now, db_index=True)
+
+    resolved_by = models.ForeignKey(
+        User,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name=_("resolved by"),
+    )
+
+    resolved_at = models.DateTimeField(_("resolved at"), blank=True, null=True)
+
+    class Meta:
+        ordering = ("-created",)
+        verbose_name = _("document duplicate")
+        verbose_name_plural = _("document duplicates")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["new_document", "existing_document"],
+                name="documents_duplicate_unique_pair",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"#{self.new_document_id} ~ #{self.existing_document_id} "
+            f"({self.similarity:.0f}%)"
+        )
+
+
 class Note(SoftDeleteModel):
     note = models.TextField(
         _("content"),

@@ -827,6 +827,10 @@ CONSUMER_STABILITY_DELAY = float(os.getenv("PAPERLESS_CONSUMER_STABILITY_DELAY",
 
 CONSUMER_DELETE_DUPLICATES = get_bool_from_env("PAPERLESS_CONSUMER_DELETE_DUPLICATES")
 
+# Fork: after consumption, pairs whose text similarity (percent) reaches this
+# threshold are listed on the "Trùng lặp" page.
+DUPLICATE_THRESHOLD = get_float_from_env("PAPERLESS_DUPLICATE_THRESHOLD", 80.0)
+
 CONSUMER_RECURSIVE = get_bool_from_env("PAPERLESS_CONSUMER_RECURSIVE")
 
 # Ignore regex patterns, matched against filename only

@@ -6,7 +6,15 @@ import {
   moveItemInArray,
 } from '@angular/cdk/drag-drop'
 import { NgClass } from '@angular/common'
-import { Component, HostListener, inject, OnInit, signal } from '@angular/core'
+import {
+  Component,
+  DestroyRef,
+  HostListener,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router, RouterModule } from '@angular/router'
 import {
   NgbCollapseModule,
@@ -35,6 +43,7 @@ import {
   PermissionsService,
   PermissionType,
 } from 'src/app/services/permissions.service'
+import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
 import {
   AppRemoteVersion,
   RemoteVersionService,
@@ -43,6 +52,7 @@ import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { TasksService } from 'src/app/services/tasks.service'
 import { ToastService } from 'src/app/services/toast.service'
+import { WebsocketStatusService } from 'src/app/services/websocket-status.service'
 import { environment } from 'src/environments/environment'
 import { ChatComponent } from '../chat/chat/chat.component'
 import { ProfileEditDialogComponent } from '../common/profile-edit-dialog/profile-edit-dialog.component'
@@ -89,6 +99,9 @@ export class AppFrameComponent
   private modalService = inject(NgbModal)
   permissionsService = inject(PermissionsService)
   private djangoMessagesService = inject(DjangoMessagesService)
+  duplicateService = inject(DocumentDuplicateService)
+  private websocketStatusService = inject(WebsocketStatusService)
+  private destroyRef = inject(DestroyRef)
 
   readonly appRemoteVersion = signal<AppRemoteVersion>(null)
   readonly isMenuCollapsed = signal(true)
@@ -125,6 +138,21 @@ export class AppFrameComponent
       )
     ) {
       this.tasksService.reload()
+    }
+
+    if (
+      this.permissionsService.currentUserCan(
+        PermissionAction.View,
+        PermissionType.Document
+      )
+    ) {
+      // badge of the "Trùng lặp" item; the duplicate check runs before the
+      // consumption is reported as finished, so refresh right after it
+      this.duplicateService.refreshCount()
+      this.websocketStatusService
+        .onDocumentConsumptionFinished()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.duplicateService.refreshCount())
     }
 
     this.djangoMessagesService.get().forEach((message) => {
