@@ -2344,6 +2344,56 @@ class PostDocumentSerializer(serializers.Serializer[dict[str, Any]]):
         required=False,
     )
 
+    # Fork: extra upload-time metadata (used by bulk upload)
+    note = serializers.CharField(
+        label="Note",
+        write_only=True,
+        required=False,
+        allow_blank=True,
+    )
+
+    parent = serializers.PrimaryKeyRelatedField(
+        queryset=Document.objects.all(),
+        label="Parent document",
+        allow_null=True,
+        write_only=True,
+        required=False,
+    )
+
+    citation = serializers.JSONField(
+        label="Citation",
+        write_only=True,
+        required=False,
+        allow_null=True,
+    )
+
+    def validate_parent(self, parent):
+        if parent is None:
+            return None
+        request = self.context.get("request")
+        user = getattr(request, "user", None) if request is not None else None
+        if user is not None and not has_perms_owner_aware(
+            user,
+            "view_document",
+            parent,
+        ):
+            raise serializers.ValidationError(
+                _("Insufficient permissions to link to the selected parent document."),
+            )
+        return parent.id
+
+    def validate_citation(self, citation):
+        from django.core.exceptions import ValidationError as DjangoValidationError
+
+        from documents.citations import normalize_citation
+
+        try:
+            return normalize_citation(citation)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError(
+                error.message_dict if hasattr(error, "error_dict") else error.messages,
+            ) from error
+
     def validate_document(self, document):
         document_data = document.file.read()
         mime_type = magic.from_buffer(document_data, mime=True)

@@ -3333,6 +3333,9 @@ class PostDocumentView(GenericAPIView[Any]):
         archive_serial_number = serializer.validated_data.get("archive_serial_number")
         cf = serializer.validated_data.get("custom_fields")
         from_webui = serializer.validated_data.get("from_webui")
+        note = serializer.validated_data.get("note") or None
+        parent_id = serializer.validated_data.get("parent")
+        citation = serializer.validated_data.get("citation")
 
         t = int(mktime(datetime.now().timetuple()))
 
@@ -3368,6 +3371,9 @@ class PostDocumentView(GenericAPIView[Any]):
             owner_id=request.user.id,
             custom_fields=custom_fields,
             needs_approval=needs_approval,
+            note=note,
+            parent_id=parent_id,
+            citation=citation,
         )
 
         async_task = consume_file.apply_async(

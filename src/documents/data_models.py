@@ -39,6 +39,9 @@ class DocumentMetadataOverrides:
     # where the requesting user's permissions are known.
     needs_approval: bool | None = None
     citation: dict | None = None
+    # Fork: optional note added to the new document, and its parent document
+    note: str | None = None
+    parent_id: int | None = None
 
     def update(self, other: "DocumentMetadataOverrides") -> "DocumentMetadataOverrides":
         """
@@ -68,6 +71,10 @@ class DocumentMetadataOverrides:
             self.needs_approval = other.needs_approval
         if other.citation is not None:
             self.citation = other.citation
+        if other.note is not None:
+            self.note = other.note
+        if other.parent_id is not None:
+            self.parent_id = other.parent_id
 
         # merge
         if self.tag_ids is None:

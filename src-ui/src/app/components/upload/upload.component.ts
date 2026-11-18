@@ -200,6 +200,10 @@ export class UploadComponent {
         tags: row.tags,
         created: row.created ?? undefined,
         archive_serial_number: row.archive_serial_number ?? undefined,
+        note: row.note ?? undefined,
+        parent: row.parent ?? undefined,
+        citation: row.citation ?? undefined,
+        custom_fields: row.custom_fields,
       })
     }
     this.uploaded.set(true)

@@ -2467,3 +2467,74 @@ msgstr "Sheet không có dòng dữ liệu nào."
 #: documents/views.py
 msgid "Insufficient permissions"
 msgstr "Không đủ quyền"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Citation type is required ('%(book)s' or '%(article)s')."
+msgstr "Cần chọn Loại trích dẫn ('%(book)s' hoặc '%(article)s')."
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Column(s) %(columns)s do not apply to this citation type."
+msgstr "Cột %(columns)s không dùng cho loại trích dẫn này."
+
+#: documents/bulk_upload.py
+msgid "Invalid authors, expected 'Family, Given; Family, Given'."
+msgstr "Tác giả không hợp lệ, cần dạng 'Họ, Tên; Họ, Tên'."
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Invalid publication year: %(value)s"
+msgstr "Năm xuất bản không hợp lệ: %(value)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Invalid citation: %(error)s"
+msgstr "Trích dẫn không hợp lệ: %(error)s"
+
+#: documents/bulk_upload.py
+msgid "at most 128 characters"
+msgstr "tối đa 128 ký tự"
+
+#: documents/bulk_upload.py
+msgid "must be a valid URL"
+msgstr "phải là URL hợp lệ"
+
+#: documents/bulk_upload.py
+msgid "must be a date (dd/mm/yyyy)"
+msgstr "phải là ngày (dd/mm/yyyy)"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "must be '%(yes)s' or '%(no)s'"
+msgstr "phải là '%(yes)s' hoặc '%(no)s'"
+
+#: documents/bulk_upload.py
+msgid "must be an integer"
+msgstr "phải là số nguyên"
+
+#: documents/bulk_upload.py
+msgid "must be a number"
+msgstr "phải là số"
+
+#: documents/bulk_upload.py
+msgid "must be an amount, e.g. 1500000 or VND1500000"
+msgstr "phải là số tiền, ví dụ 1500000 hoặc VND1500000"
+
+#: documents/bulk_upload.py
+msgid "must be one of the listed choices"
+msgstr "phải là một giá trị trong danh sách"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "unknown document id: %(value)s"
+msgstr "không tìm thấy tài liệu có ID: %(value)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Unknown parent document: %(value)s"
+msgstr "Không tìm thấy tài liệu cha: %(value)s"
+
+#: documents/serialisers.py
+msgid "Insufficient permissions to link to the selected parent document."
+msgstr "Không đủ quyền liên kết tới tài liệu cha đã chọn."

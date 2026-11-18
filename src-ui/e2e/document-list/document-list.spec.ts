@@ -19,6 +19,21 @@ test('home page is the documents list', async ({ page }) => {
   ).not.toBeAttached()
 })
 
+test('upload page switches to bulk upload on the first click', async ({
+  page,
+}) => {
+  await page.routeFromHAR(REQUESTS_HAR1, { notFound: 'fallback' })
+  await page.goto('/upload')
+  await page.getByRole('tab', { name: 'Bulk upload' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Download template (template.xlsx)' })
+  ).toBeVisible()
+  await page.getByRole('tab', { name: 'Single document' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Download template (template.xlsx)' })
+  ).not.toBeAttached()
+})
+
 test('basic filtering', async ({ page }) => {
   await page.routeFromHAR(REQUESTS_HAR1, { notFound: 'fallback' })
   await page.goto('/documents')
