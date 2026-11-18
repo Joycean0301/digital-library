@@ -190,7 +190,7 @@ export const BULK_IMPORT_HELP = $localize`Dùng file mẫu tải ở bước 1 (
 
 • Tên tài khoản (bắt buộc): tên đăng nhập, không trùng với tài khoản đã có và không lặp lại trong file.
 • Email, Tên, Họ: không bắt buộc; email nếu điền phải hợp lệ.
-• Nhóm: chọn trong danh sách hoặc gõ nhiều nhóm cách nhau bởi dấu chấm phẩy (;). Nhóm phải có sẵn.
+• Nhóm: nhận nhiều nhóm. Danh sách thả xuống chỉ chọn được một nhóm mỗi lần; muốn nhiều nhóm thì gõ tên, cách nhau bởi dấu phẩy (,), ví dụ: Phòng A, Phòng B. Nhóm phải có sẵn.
 • Mật khẩu: để trống thì hệ thống tự tạo mật khẩu mạnh; nếu điền phải đủ mạnh.
 • Quản trị viên, Quản trị tối cao: chọn Có / Không. Chỉ Quản trị tối cao mới tạo được các tài khoản này.
 

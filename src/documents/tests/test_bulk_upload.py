@@ -208,7 +208,8 @@ class TestBulkUpload(DirectoriesMixin, APITestCase):
         # first value of the real (sorted) lists, never an invented name
         self.assertEqual(example[self._col("Đối tác")], "Công ty ABC")
         self.assertEqual(example[self._col("Loại tài liệu")], "Hợp đồng")
-        self.assertEqual(example[self._col("Nhãn")], "2024")
+        # two real tags show how several values are typed
+        self.assertEqual(example[self._col("Nhãn")], "2024, Quan trọng")
         for header in ("Ghi chú", "Tài liệu cha", "Loại trích dẫn", "Tác giả"):
             self.assertIsNone(example[self._col(header)])
 
@@ -631,3 +632,126 @@ class TestBulkUpload(DirectoriesMixin, APITestCase):
         self.assertEqual(len(forbidden["errors"]), 1)
         self.assertIsNone(forbidden["view_groups"])
         self.assertEqual(len(unknown["errors"]), 1)
+
+    def test_multi_value_cells_use_commas_only(self) -> None:
+        nhom1 = Group.objects.create(name="nhom1")
+        nhom2 = Group.objects.create(name="nhom2")
+        self.user.groups.add(nhom1, nhom2)
+        comma_tag = Tag.objects.create(name="Hợp đồng, phụ lục")
+        response = self._parse(
+            [
+                self._row(
+                    **{
+                        "Đường dẫn": "a.pdf",
+                        "Nhãn": "Quan trọng, 2024, quan trọng",
+                        "Nhóm xem": "nhom1, nhom2",
+                    },
+                ),
+                self._row(
+                    **{
+                        "Đường dẫn": "b.pdf",
+                        "Nhãn": "Quan trọng; 2024",
+                        "Nhóm sửa": "nhom1; nhom2",
+                    },
+                ),
+                # a name containing a comma matches as a whole cell
+                self._row(**{"Đường dẫn": "c.pdf", "Nhãn": "Hợp đồng, phụ lục"}),
+            ],
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        ok, semicolons, whole = response.data["rows"]
+        self.assertEqual(ok["errors"], [])
+        self.assertEqual(ok["tags"], [self.tag1.pk, self.tag2.pk])
+        self.assertEqual(ok["view_groups"], [nhom1.pk, nhom2.pk])
+        # ";" is not a separator: the whole text is an unknown name
+        self.assertEqual(len(semicolons["errors"]), 2)
+        self.assertIn("Quan trọng; 2024", semicolons["errors"][0])
+        self.assertIn("nhom1; nhom2", semicolons["errors"][1])
+        self.assertEqual(whole["errors"], [])
+        self.assertEqual(whole["tags"], [comma_tag.pk])
+
+    def test_document_links_use_commas_only(self) -> None:
+        self.user.user_permissions.add(
+            *Permission.objects.filter(
+                codename__in=["view_customfield", "view_document"],
+            ),
+        )
+        CustomField.objects.create(
+            name="Liên quan",
+            data_type=CustomField.FieldDataType.DOCUMENTLINK,
+        )
+        first = Document.objects.create(
+            title="1",
+            checksum="1",
+            mime_type="application/pdf",
+            owner=self.user,
+        )
+        second = Document.objects.create(
+            title="2",
+            checksum="2",
+            mime_type="application/pdf",
+            owner=self.user,
+        )
+        headers = [*HEADERS, "Liên quan"]
+        blank = [None] * (len(HEADERS) - 1)
+        response = self._parse(
+            [
+                ["a.pdf", *blank, f"{first.pk}, {second.pk}"],
+                ["b.pdf", *blank, f"{first.pk}; {second.pk}"],
+            ],
+            headers,
+        )
+        ok, bad = response.data["rows"]
+        self.assertEqual(ok["errors"], [])
+        self.assertEqual(len(bad["errors"]), 1)
+
+    def test_template_marks_single_and_multiple_columns(self) -> None:
+        from openpyxl.utils import get_column_letter
+
+        self.user.user_permissions.add(
+            Permission.objects.get(codename="view_customfield"),
+        )
+        types = CustomField.FieldDataType
+        CustomField.objects.create(name="Liên quan", data_type=types.DOCUMENTLINK)
+        CustomField.objects.create(name="Đã ký", data_type=types.BOOL)
+        workbook = load_workbook(io.BytesIO(self.client.get(TEMPLATE_URL).content))
+        data = workbook[DATA_SHEET]
+        headers = [c.value for c in data[1]]
+
+        prompts = {}
+        for validation in data.data_validations.dataValidation:
+            letter = str(validation.sqref).split(":")[0].rstrip("0123456789")
+            prompts[letter] = (validation.promptTitle, validation.prompt)
+
+        def prompt(header: str):
+            return prompts[get_column_letter(headers.index(header) + 1)]
+
+        for header in ("Đối tác", "Loại tài liệu", "Đã ký"):
+            self.assertEqual(prompt(header)[0], "Một giá trị", header)
+        for header in ("Nhãn", "Người xem", "Nhóm xem", "Người sửa", "Nhóm sửa"):
+            title, text = prompt(header)
+            self.assertEqual(title, "Nhiều giá trị", header)
+            self.assertIn("dấu phẩy (,)", text)
+        # with a list, the prompt says the list picks one value at a time
+        self.assertIn("một giá trị mỗi lần", prompt("Nhãn")[1])
+        self.assertEqual(prompt("Liên quan")[0], "Nhiều giá trị")
+        self.assertIn("dấu chấm phẩy (;)", prompt("Tác giả")[1])
+        for validation in data.data_validations.dataValidation:
+            self.assertLessEqual(len(validation.prompt or ""), 255)
+            self.assertLessEqual(len(validation.promptTitle or ""), 32)
+
+        guide = {
+            row[0]: row[2]
+            for row in workbook[GUIDE_SHEET].iter_rows(min_row=2, values_only=True)
+            if row[0]
+        }
+        self.assertEqual(
+            next(workbook[GUIDE_SHEET].iter_rows(values_only=True))[2],
+            "Số giá trị",
+        )
+        self.assertEqual(guide["Đối tác"], "Một")
+        self.assertEqual(guide["Nhãn"], "Nhiều (cách nhau bởi dấu ,)")
+        self.assertEqual(guide["Tác giả"], "Nhiều (cách nhau bởi dấu ;)")
+        self.assertEqual(guide["Liên quan"], "Nhiều (cách nhau bởi dấu ,)")
+        self.assertEqual(guide["Đã ký"], "Một")
+        self.assertIsNone(guide["Tiêu đề"])
