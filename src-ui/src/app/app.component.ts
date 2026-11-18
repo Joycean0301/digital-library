@@ -63,7 +63,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private showNotification(key) {
     if (
-      this.router.url == '/dashboard' &&
+      // the upload progress list lives on the upload page
+      this.router.url == '/upload' &&
       this.settings.get(
         SETTINGS_KEYS.NOTIFICATIONS_CONSUMER_SUPPRESS_ON_DASHBOARD
       )
@@ -135,11 +136,6 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       })
 
-    this.hotKeyService
-      .addShortcut({ keys: 'h', description: $localize`Dashboard` })
-      .subscribe(() => {
-        this.router.navigate(['/dashboard'])
-      })
     if (
       this.permissionsService.currentUserCan(
         PermissionAction.View,
@@ -167,16 +163,11 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.tourService.initialize([
       {
-        anchorId: 'tour.dashboard',
-        content: $localize`The dashboard can be used to show saved views, such as an 'Inbox'. Views are found under Manage > Saved Views once you have created some.`,
-        route: '/dashboard',
-        delayAfterNavigation: 500,
-        isOptional: false,
-      },
-      {
         anchorId: 'tour.upload-widget',
         content: $localize`Drag-and-drop documents here to start uploading or place them in the consume folder. You can also drag-and-drop documents anywhere on all other pages of the web app. Once you do, Paperless-ngx will start training its machine learning algorithms.`,
-        route: '/dashboard',
+        route: '/upload',
+        delayAfterNavigation: 500,
+        isOptional: false,
       },
       {
         anchorId: 'tour.documents',
@@ -193,7 +184,7 @@ export class AppComponent implements OnInit, OnDestroy {
       },
       {
         anchorId: 'tour.documents-views',
-        content: $localize`Any combination of filters can be saved as a 'view' which can then be displayed on the dashboard and / or sidebar.`,
+        content: $localize`Any combination of filters can be saved as a 'view' which can then be displayed on the sidebar.`,
         route: '/documents?sort=created&reverse=1&page=1',
       },
       {
@@ -227,7 +218,7 @@ export class AppComponent implements OnInit, OnDestroy {
           $localize`There are <em>tons</em> more features and info we didn't cover here, but this should get you started. Check out the documentation or visit the project on GitHub to learn more or to report issues.` +
           '<br/><br/>' +
           $localize`Lastly, on behalf of every contributor to this community-supported project, thank you for using Paperless-ngx!`,
-        route: '/dashboard',
+        route: '/documents',
         isOptional: false,
         backdropConfig: {
           offset: 0,

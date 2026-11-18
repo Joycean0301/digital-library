@@ -94,6 +94,10 @@
     </div>
   </div>
 
+  <a class="btn btn-sm btn-primary flex-fill upload-button" routerLink="/upload" *pngxIfPermissions="{ action: PermissionAction.Add, type: PermissionType.Document }">
+    <i-bs name="cloud-arrow-up"></i-bs><span class="ms-1" i18n>Upload</span>
+  </a>
+
 </pngx-page-header>
 
 <div class="row sticky-top py-3 mt-n2 mt-md-n3 bg-body">

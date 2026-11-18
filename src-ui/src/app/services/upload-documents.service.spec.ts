@@ -56,6 +56,41 @@ describe('UploadDocumentsService', () => {
     req[0].flush('123-456')
   })
 
+  it('sends optional metadata with the upload', () => {
+    const file = new File(
+      [new Blob(['testing'], { type: 'application/pdf' })],
+      'file.pdf'
+    )
+    uploadDocumentsService.uploadFile(file, {
+      title: 'Hợp đồng',
+      correspondent: 2,
+      document_type: 3,
+      tags: [4, 5],
+      created: '2024-03-25',
+      archive_serial_number: 17,
+    })
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}documents/post_document/`
+    )
+    const body = req.request.body as FormData
+    expect(body.get('title')).toEqual('Hợp đồng')
+    expect(body.get('correspondent')).toEqual('2')
+    expect(body.get('document_type')).toEqual('3')
+    expect(body.getAll('tags')).toEqual(['4', '5'])
+    expect(body.get('created')).toEqual('2024-03-25T00:00:00')
+    expect(body.get('archive_serial_number')).toEqual('17')
+    req.flush('123-456')
+
+    uploadDocumentsService.uploadFile(file)
+    const plain = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}documents/post_document/`
+    )
+    const plainBody = plain.request.body as FormData
+    expect(plainBody.get('title')).toBeNull()
+    expect(plainBody.getAll('tags')).toEqual([])
+    plain.flush('123-456')
+  })
+
   it('updates progress during upload and failure', () => {
     const file = new File(
       [new Blob(['testing'], { type: 'application/pdf' })],

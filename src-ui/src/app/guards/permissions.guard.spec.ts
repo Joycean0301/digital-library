@@ -81,6 +81,33 @@ describe('PermissionsGuard', () => {
     expect(canActivate).toHaveProperty('root') // returns UrlTree
   })
 
+  it('should fall back to documents, or 404 if documents itself is refused', () => {
+    const canSpy = jest
+      .spyOn(permissionsService, 'currentUserCan')
+      .mockImplementation(
+        (action, type) =>
+          action === PermissionAction.View && type === PermissionType.Document
+      )
+    const snapshot = {
+      data: {
+        requiredPermission: {
+          action: PermissionAction.View,
+          type: PermissionType.Tag,
+        },
+      },
+    } as any
+
+    let result = guard.canActivate(snapshot, { url: '/tags' } as any)
+    expect(result.toString()).toEqual('/documents')
+
+    result = guard.canActivate(snapshot, { url: '/documents?page=2' } as any)
+    expect(result.toString()).toEqual('/404')
+
+    canSpy.mockReturnValue(false)
+    result = guard.canActivate(snapshot, { url: '/tags' } as any)
+    expect(result.toString()).toEqual('/404')
+  })
+
   it('should not activate if user does not have permissions and tour is running', () => {
     jest
       .spyOn(permissionsService, 'currentUserCan')

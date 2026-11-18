@@ -1,5 +1,11 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common'
-import { Component, QueryList, ViewChildren, inject } from '@angular/core'
+import {
+  Component,
+  Input,
+  QueryList,
+  ViewChildren,
+  inject,
+} from '@angular/core'
 import { RouterModule } from '@angular/router'
 import {
   NgbAlert,
@@ -42,6 +48,9 @@ export class UploadFileWidgetComponent extends ComponentWithPermissions {
   settingsService = inject(SettingsService)
 
   @ViewChildren(NgbAlert) alerts: QueryList<NgbAlert>
+
+  /** When false only the upload progress list is shown (used by bulk upload). */
+  @Input() showUploadButton = true
 
   getStatus() {
     return this.websocketStatusService.getConsumerStatus()

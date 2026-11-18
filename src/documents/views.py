@@ -114,6 +114,9 @@ from documents.approvals import user_can_approve
 from documents.bulk_download import ArchiveOnlyStrategy
 from documents.bulk_download import OriginalAndArchiveStrategy
 from documents.bulk_download import OriginalsOnlyStrategy
+from documents.bulk_upload import BulkUploadFileError
+from documents.bulk_upload import build_template
+from documents.bulk_upload import parse_rows
 from documents.caching import get_llm_suggestion_cache
 from documents.caching import get_metadata_cache
 from documents.caching import get_suggestion_cache
@@ -5754,3 +5757,75 @@ def serve_logo(request: HttpRequest, filename: str | None = None) -> FileRespons
         filename=app_logo.name,
         as_attachment=True,
     )
+
+
+class _BulkUploadPermissionMixin:
+    """Bulk upload is just many uploads: same permission as post_document."""
+
+    permission_classes = (IsAuthenticated,)
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if not request.user.has_perm("documents.add_document"):
+            raise PermissionDenied(_("Insufficient permissions"))
+
+
+@extend_schema_view(
+    get=extend_schema(
+        description="Download the Excel template used for bulk upload.",
+        responses={
+            (
+                200,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ): OpenApiTypes.BINARY,
+        },
+    ),
+)
+class BulkUploadTemplateView(_BulkUploadPermissionMixin, GenericAPIView[Any]):
+    def get(self, request, *args, **kwargs):
+        response = HttpResponse(
+            build_template(request.user),
+            content_type=(
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            ),
+        )
+        response["Content-Disposition"] = 'attachment; filename="template.xlsx"'
+        return response
+
+
+@extend_schema_view(
+    post=extend_schema(
+        description=(
+            "Validate a filled bulk upload sheet and resolve names to ids. "
+            "Nothing is uploaded; the client uploads the valid rows itself."
+        ),
+        request=inline_serializer(
+            name="BulkUploadParseRequest",
+            fields={"file": serializers.FileField()},
+        ),
+        responses={(200, "application/json"): OpenApiTypes.OBJECT},
+    ),
+)
+class BulkUploadParseView(_BulkUploadPermissionMixin, GenericAPIView[Any]):
+    parser_classes = (parsers.MultiPartParser,)
+
+    def post(self, request, *args, **kwargs):
+        file_obj = request.FILES.get("file")
+        if file_obj is None or not file_obj.name.lower().endswith(".xlsx"):
+            return Response(
+                {"detail": _("Please upload the filled template (.xlsx file).")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            rows = parse_rows(file_obj.read(), request.user)
+        except BulkUploadFileError as exc:
+            return Response(
+                {"detail": str(exc)},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if not rows:
+            return Response(
+                {"detail": _("The sheet contains no data rows.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({"rows": rows})

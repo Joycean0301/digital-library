@@ -132,13 +132,13 @@ describe('DocumentAttributesComponent', () => {
     expect(component.activeNavID()).toBe(2)
   })
 
-  it('should redirect to dashboard when no sections are visible', () => {
+  it('should redirect to documents when no sections are visible', () => {
     jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(false)
 
     fixture.detectChanges()
     paramMapSubject.next(convertToParamMap({}))
 
-    expect(router.navigate).toHaveBeenCalledWith(['/dashboard'], {
+    expect(router.navigate).toHaveBeenCalledWith(['/documents'], {
       replaceUrl: true,
     })
   })

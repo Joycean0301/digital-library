@@ -187,7 +187,7 @@ export class DocumentAttributesComponent implements OnInit, OnDestroy {
           this.getNavIDForSection(section) ?? this.getDefaultNavID()
 
         if (navIDFromSection == null) {
-          this.router.navigate(['/dashboard'], { replaceUrl: true })
+          this.router.navigate(['/documents'], { replaceUrl: true })
           return
         }
 

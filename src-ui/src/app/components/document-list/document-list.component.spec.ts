@@ -39,7 +39,11 @@ import { DocumentTitlePipe } from 'src/app/pipes/document-title.pipe'
 import { FilterPipe } from 'src/app/pipes/filter.pipe'
 import { UsernamePipe } from 'src/app/pipes/username.pipe'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
-import { PermissionsService } from 'src/app/services/permissions.service'
+import {
+  PermissionAction,
+  PermissionType,
+  PermissionsService,
+} from 'src/app/services/permissions.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -122,6 +126,25 @@ describe('DocumentListComponent', () => {
     permissionService = TestBed.inject(PermissionsService)
     fixture = TestBed.createComponent(DocumentListComponent)
     component = fixture.componentInstance
+  })
+
+  it('should show the upload button only with add document permission', () => {
+    const canSpy = jest
+      .spyOn(permissionService, 'currentUserCan')
+      .mockReturnValue(true)
+    fixture.detectChanges()
+    const button = fixture.debugElement.query(By.css('a.upload-button'))
+    expect(button).not.toBeNull()
+    expect(button.nativeElement.getAttribute('href')).toEqual('/upload')
+
+    canSpy.mockImplementation(
+      (action, type) =>
+        !(action === PermissionAction.Add && type === PermissionType.Document)
+    )
+    fixture.destroy()
+    fixture = TestBed.createComponent(DocumentListComponent)
+    fixture.detectChanges()
+    expect(fixture.debugElement.query(By.css('a.upload-button'))).toBeNull()
   })
 
   it('should reload on new document consumed', () => {

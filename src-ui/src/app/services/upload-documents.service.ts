@@ -14,6 +14,17 @@ import {
   WebsocketStatusService,
 } from './websocket-status.service'
 
+/** Optional metadata sent with an upload (fields accepted by post_document). */
+export interface UploadMetadata {
+  title?: string
+  correspondent?: number
+  document_type?: number
+  tags?: number[]
+  /** ISO date, e.g. 2024-03-25 */
+  created?: string
+  archive_serial_number?: number
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -25,10 +36,23 @@ export class UploadDocumentsService {
   private uploadSubscriptions: Array<Subscription> = []
   private taskStatusSubscriptions = new Map<string, Subscription>()
 
-  public uploadFile(file: File) {
+  public uploadFile(file: File, metadata?: UploadMetadata) {
     let formData = new FormData()
     formData.append('document', file, file.name)
     formData.append('from_webui', 'true')
+    if (metadata?.title) formData.append('title', metadata.title)
+    if (metadata?.correspondent != null)
+      formData.append('correspondent', metadata.correspondent.toString())
+    if (metadata?.document_type != null)
+      formData.append('document_type', metadata.document_type.toString())
+    metadata?.tags?.forEach((tag) => formData.append('tags', tag.toString()))
+    if (metadata?.created)
+      formData.append('created', `${metadata.created}T00:00:00`)
+    if (metadata?.archive_serial_number != null)
+      formData.append(
+        'archive_serial_number',
+        metadata.archive_serial_number.toString()
+      )
     let status = this.websocketStatusService.newFileUpload(file.name)
 
     status.message = $localize`Connecting...`

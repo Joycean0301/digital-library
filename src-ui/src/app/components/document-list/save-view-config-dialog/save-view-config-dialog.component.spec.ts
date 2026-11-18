@@ -85,17 +85,16 @@ describe('SaveViewConfigDialogComponent', () => {
     sidebarCheckInput.nativeElement.checked = true
     component.saveViewConfigForm.get('showInSideBar').patchValue(true) // normally done by angular
 
-    const dashboardCheckInput = fixture.debugElement
-      .queryAll(By.directive(CheckComponent))[1]
-      .query(By.css('input'))
-    dashboardCheckInput.nativeElement.checked = true
-    component.saveViewConfigForm.get('showOnDashboard').patchValue(true) // normally done by angular
+    // "Show on dashboard" is no longer offered (the dashboard is removed)
+    expect(
+      fixture.debugElement.queryAll(By.directive(CheckComponent))
+    ).toHaveLength(1)
 
     component.save()
     expect(result).toEqual({
       name,
       showInSideBar: true,
-      showOnDashboard: true,
+      showOnDashboard: false,
     })
   })
 

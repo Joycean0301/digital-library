@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core'
+import { inject, Injectable } from '@angular/core'
 import {
   ActivatedRouteSnapshot,
   Router,
@@ -6,7 +6,11 @@ import {
   UrlTree,
 } from '@angular/router'
 import { TourService } from 'ngx-ui-tour-ng-bootstrap'
-import { PermissionsService } from '../services/permissions.service'
+import {
+  PermissionAction,
+  PermissionsService,
+  PermissionType,
+} from '../services/permissions.service'
 import { ToastService } from '../services/toast.service'
 
 @Injectable()
@@ -42,7 +46,14 @@ export class PermissionsGuard {
           $localize`You don't have permissions to do that`
         )
       }
-      return this.router.parseUrl('/dashboard')
+      // Documents is the home page; fall back to 404 if even that is refused,
+      // otherwise we would redirect in a loop.
+      return this.permissionsService.currentUserCan(
+        PermissionAction.View,
+        PermissionType.Document
+      ) && (state?.url ?? '').split('?')[0] !== '/documents'
+        ? this.router.parseUrl('/documents')
+        : this.router.parseUrl('/404')
     } else {
       return true
     }

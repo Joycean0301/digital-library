@@ -8,6 +8,17 @@ const REQUESTS_HAR4 = path.join(__dirname, 'requests/api-document-list4.har')
 const REQUESTS_HAR5 = path.join(__dirname, 'requests/api-document-list5.har')
 const REQUESTS_HAR6 = path.join(__dirname, 'requests/api-document-list6.har')
 
+test('home page is the documents list', async ({ page }) => {
+  await page.routeFromHAR(REQUESTS_HAR1, { notFound: 'fallback' })
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/documents/)
+  await page.goto('/dashboard')
+  await expect(page).toHaveURL(/\/documents/)
+  await expect(
+    page.locator('nav').getByRole('link', { name: 'Dashboard' })
+  ).not.toBeAttached()
+})
+
 test('basic filtering', async ({ page }) => {
   await page.routeFromHAR(REQUESTS_HAR1, { notFound: 'fallback' })
   await page.goto('/documents')

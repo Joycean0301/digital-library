@@ -2411,3 +2411,59 @@ msgstr "lỗi"
 #: documents/downloads.py:24
 msgid "You do not have permission to download documents."
 msgstr "Bạn không có quyền tải xuống tài liệu."
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Could not read the Excel file: %(error)s"
+msgstr "Không đọc được file Excel: %(error)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "The sheet has no '%(column)s' column. Please use the template."
+msgstr "Sheet không có cột '%(column)s'. Vui lòng dùng file mẫu."
+
+#: documents/bulk_upload.py
+msgid "The path is required."
+msgstr "Thiếu đường dẫn file."
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Unknown correspondent: %(name)s"
+msgstr "Không tìm thấy đối tác: %(name)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Unknown document type: %(name)s"
+msgstr "Không tìm thấy loại tài liệu: %(name)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Unknown tag: %(name)s"
+msgstr "Không tìm thấy nhãn: %(name)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Invalid date (expected dd/mm/yyyy): %(value)s"
+msgstr "Ngày không hợp lệ (định dạng dd/mm/yyyy): %(value)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Invalid archive serial number: %(value)s"
+msgstr "Số lưu trữ không hợp lệ: %(value)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Archive serial number %(asn)s is already in use."
+msgstr "Số lưu trữ %(asn)s đã được dùng."
+
+#: documents/views.py
+msgid "Please upload the filled template (.xlsx file)."
+msgstr "Vui lòng tải lên file mẫu đã điền (file .xlsx)."
+
+#: documents/views.py
+msgid "The sheet contains no data rows."
+msgstr "Sheet không có dòng dữ liệu nào."
+
+#: documents/views.py
+msgid "Insufficient permissions"
+msgstr "Không đủ quyền"
