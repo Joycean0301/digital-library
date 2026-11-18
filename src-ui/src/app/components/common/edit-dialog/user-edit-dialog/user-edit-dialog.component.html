@@ -10,31 +10,37 @@
     <div class="modal-body">
       <div class="row">
         <div class="col-md-4">
-          <pngx-input-text i18n-title title="Username" formControlName="username" [error]="error?.username"></pngx-input-text>
-          <pngx-input-text i18n-title title="Email" formControlName="email" [error]="error?.email"></pngx-input-text>
-          <pngx-input-password i18n-title title="Password" formControlName="password" [error]="error?.password"></pngx-input-password>
-          <pngx-input-text i18n-title title="First name" formControlName="first_name" [error]="error?.first_name"></pngx-input-text>
-          <pngx-input-text i18n-title title="Last name" formControlName="last_name" [error]="error?.first_name"></pngx-input-text>
+          <pngx-input-text i18n-title title="Username" formControlName="username" [error]="error?.username" [help]="help.username"></pngx-input-text>
+          <pngx-input-text i18n-title title="Email" formControlName="email" [error]="error?.email" [help]="help.email"></pngx-input-text>
+          <pngx-input-password i18n-title title="Password" formControlName="password" [error]="error?.password" [help]="help.password"></pngx-input-password>
+          <pngx-input-text i18n-title title="First name" formControlName="first_name" [error]="error?.first_name" [help]="help.firstName"></pngx-input-text>
+          <pngx-input-text i18n-title title="Last name" formControlName="last_name" [error]="error?.last_name" [help]="help.lastName"></pngx-input-text>
 
           <div class="mb-2 d-flex flex-column">
             <div class="form-check form-switch form-check-inline">
               <input type="checkbox" class="form-check-input" id="is_active" formControlName="is_active">
               <label class="form-check-label" for="is_active" i18n>Active</label>
+              <pngx-help-tip i18n-title title="Active" [text]="help.active"></pngx-help-tip>
             </div>
             <div class="form-check form-switch form-check-inline">
               <input type="checkbox" class="form-check-input" id="is_staff" formControlName="is_staff">
               <label class="form-check-label" for="is_staff"><ng-container i18n>Admin</ng-container> <small class="form-text text-muted ms-1" i18n>Access system status, logs, Django backend</small></label>
+              <pngx-help-tip i18n-title title="Admin" [text]="help.admin"></pngx-help-tip>
             </div>
             <div class="form-check form-switch form-check-inline">
               <input type="checkbox" class="form-check-input" id="is_superuser" formControlName="is_superuser" (change)="onToggleSuperUser()">
               <label class="form-check-label" for="is_superuser"><ng-container i18n>Superuser</ng-container> <small class="form-text text-muted ms-1" i18n>Grants all permissions and can view all objects</small></label>
+              <pngx-help-tip i18n-title title="Superuser" [text]="help.superuser"></pngx-help-tip>
             </div>
           </div>
 
-          <pngx-input-select i18n-title title="Groups" [items]="groups()" multiple="true" formControlName="groups"></pngx-input-select>
+          <pngx-input-select i18n-title title="Groups" [items]="groups()" multiple="true" formControlName="groups" [help]="help.groups"></pngx-input-select>
 
           @if (object?.is_mfa_enabled && currentUserIsSuperUser) {
-            <label class="form-label" i18n>Two-factor Authentication</label>
+            <div class="d-flex align-items-center">
+              <label class="form-label" i18n>Two-factor Authentication</label>
+              <pngx-help-tip i18n-title title="Two-factor Authentication" [text]="help.twoFactor" class="mb-2"></pngx-help-tip>
+            </div>
             <pngx-confirm-button
               label="Disable Two-factor Authentication"
               i18n-label

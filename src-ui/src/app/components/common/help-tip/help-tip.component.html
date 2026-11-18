@@ -1,0 +1,27 @@
+<button
+  type="button"
+  class="btn btn-link btn-sm text-muted p-0 ms-1 align-baseline help-tip"
+  [attr.aria-label]="label"
+  [title]="label"
+  [ngbPopover]="helpContent"
+  [popoverTitle]="title"
+  popoverClass="help-tip-popover"
+  autoClose="outside"
+  container="body"
+  placement="auto"
+>
+  <i-bs name="question-circle" width="0.95em" height="0.95em"></i-bs>
+</button>
+<ng-template #helpContent>
+  @for (block of blocks; track $index) {
+    @if (block.items) {
+      <ul class="ps-3 mb-2">
+        @for (item of block.items; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="mb-2">{{ block.text }}</p>
+    }
+  }
+</ng-template>

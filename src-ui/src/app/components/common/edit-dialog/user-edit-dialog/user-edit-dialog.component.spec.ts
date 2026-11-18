@@ -6,6 +6,7 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms'
+import { By } from '@angular/platform-browser'
 import { NgbActiveModal, NgbModule } from '@ng-bootstrap/ng-bootstrap'
 import { NgSelectModule } from '@ng-select/ng-select'
 import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
@@ -79,6 +80,15 @@ describe('UserEditDialogComponent', () => {
     component = fixture.componentInstance
 
     fixture.detectChanges()
+  })
+
+  it('should show a help tip for every field', () => {
+    fixture.detectChanges()
+    // username, email, password, first, last, groups, active, admin,
+    // superuser, + the permissions grid tips
+    const tips = fixture.debugElement.queryAll(By.css('pngx-help-tip'))
+    expect(tips.length).toBeGreaterThanOrEqual(9)
+    expect(component.help.superuser).toContain('Quản trị tối cao')
   })
 
   it('should support create and edit modes', () => {

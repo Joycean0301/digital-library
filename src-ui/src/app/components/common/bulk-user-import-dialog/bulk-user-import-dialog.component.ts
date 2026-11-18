@@ -7,14 +7,18 @@ import {
   UserService,
 } from 'src/app/services/rest/user.service'
 import { ToastService } from 'src/app/services/toast.service'
+import { BULK_IMPORT_HELP } from '../../admin/users-groups/user-help'
+import { HelpTipComponent } from '../help-tip/help-tip.component'
 
 @Component({
   selector: 'pngx-bulk-user-import-dialog',
   templateUrl: './bulk-user-import-dialog.component.html',
   styleUrls: ['./bulk-user-import-dialog.component.scss'],
-  imports: [NgxBootstrapIconsModule],
+  imports: [NgxBootstrapIconsModule, HelpTipComponent],
 })
 export class BulkUserImportDialogComponent {
+  readonly help = BULK_IMPORT_HELP
+
   activeModal = inject(NgbActiveModal)
   private userService = inject(UserService)
   private toastService = inject(ToastService)

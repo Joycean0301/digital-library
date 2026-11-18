@@ -58,6 +58,10 @@ export class AbstractInputComponent<T> implements OnInit, ControlValueAccessor {
   @Input()
   hint: string
 
+  /** Fork: text of a "?" help popover shown next to the label */
+  @Input()
+  help: string
+
   @Input()
   horizontal: boolean = false
 

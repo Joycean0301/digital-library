@@ -1,6 +1,7 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap'
 import { allIcons, NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { of, throwError } from 'rxjs'
@@ -37,6 +38,14 @@ describe('BulkUserImportDialogComponent', () => {
     userService = TestBed.inject(UserService)
     toastService = TestBed.inject(ToastService)
     fixture.detectChanges()
+  })
+
+  it('should explain the file format with a help tip', () => {
+    fixture.detectChanges()
+    expect(
+      fixture.debugElement.query(By.css('pngx-help-tip.file-help'))
+    ).not.toBeNull()
+    expect(component.help).toContain('username')
   })
 
   it('should select a file from the input', () => {

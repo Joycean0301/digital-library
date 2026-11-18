@@ -10,6 +10,7 @@ import { Group } from 'src/app/data/group'
 import { GroupService } from 'src/app/services/rest/group.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
+import { GROUP_HELP } from '../../../admin/users-groups/user-help'
 import { TextComponent } from '../../input/text/text.component'
 import { PermissionsSelectComponent } from '../../permissions-select/permissions-select.component'
 
@@ -25,6 +26,8 @@ import { PermissionsSelectComponent } from '../../permissions-select/permissions
   ],
 })
 export class GroupEditDialogComponent extends EditDialogComponent<Group> {
+  readonly help = GROUP_HELP
+
   constructor() {
     super()
     this.service = inject(GroupService)
