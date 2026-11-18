@@ -129,10 +129,10 @@ describe('AppComponent', () => {
     expect(toastSpy).toHaveBeenCalled()
   })
 
-  it('should suppress dashboard notifications if set', () => {
+  it('should suppress notifications on the upload page if set', () => {
     jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
     jest.spyOn(settingsService, 'get').mockReturnValue(true)
-    jest.spyOn(router, 'url', 'get').mockReturnValue('/dashboard')
+    jest.spyOn(router, 'url', 'get').mockReturnValue('/upload')
     const toastSpy = jest.spyOn(toastService, 'show')
     const fileStatusSubject = new Subject<FileStatus>()
     jest
@@ -164,7 +164,7 @@ describe('AppComponent', () => {
     component.ngOnInit()
     expect(addShortcutSpy).toHaveBeenCalled()
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'h' }))
-    expect(routerSpy).toHaveBeenCalledWith(['/dashboard'])
+    expect(routerSpy).not.toHaveBeenCalledWith(['/dashboard'])
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'd' }))
     expect(routerSpy).toHaveBeenCalledWith(['/documents'])
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 's' }))

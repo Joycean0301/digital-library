@@ -9,13 +9,13 @@ import { TrashComponent } from './components/admin/trash/trash.component'
 import { UsersAndGroupsComponent } from './components/admin/users-groups/users-groups.component'
 import { AnalyticsComponent } from './components/analytics/analytics.component'
 import { AppFrameComponent } from './components/app-frame/app-frame.component'
-import { DashboardComponent } from './components/dashboard/dashboard.component'
 import { DocumentAsnComponent } from './components/document-asn/document-asn.component'
 import { DocumentDetailComponent } from './components/document-detail/document-detail.component'
 import { DocumentListComponent } from './components/document-list/document-list.component'
 import { DocumentAttributesComponent } from './components/manage/document-attributes/document-attributes.component'
 import { SavedViewsComponent } from './components/manage/saved-views/saved-views.component'
 import { NotFoundComponent } from './components/not-found/not-found.component'
+import { UploadComponent } from './components/upload/upload.component'
 import { DirtyDocGuard } from './guards/dirty-doc.guard'
 import { DirtyFormGuard } from './guards/dirty-form.guard'
 import { DirtySavedViewGuard } from './guards/dirty-saved-view.guard'
@@ -26,18 +26,16 @@ import {
 } from './services/permissions.service'
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: '', redirectTo: 'documents', pathMatch: 'full' },
   {
     path: '',
     component: AppFrameComponent,
     canDeactivate: [DirtyDocGuard],
     children: [
+      // the dashboard is removed in this product; documents is the home page
       {
         path: 'dashboard',
-        component: DashboardComponent,
-        data: {
-          componentName: 'AppFrameComponent',
-        },
+        redirectTo: '/documents',
       },
       {
         path: 'documents',
@@ -50,6 +48,18 @@ export const routes: Routes = [
             type: PermissionType.Document,
           },
           componentName: 'DocumentListComponent',
+        },
+      },
+      {
+        path: 'upload',
+        component: UploadComponent,
+        canActivate: [PermissionsGuard],
+        data: {
+          requiredPermission: {
+            action: PermissionAction.Add,
+            type: PermissionType.Document,
+          },
+          componentName: 'UploadComponent',
         },
       },
       {
@@ -220,15 +230,15 @@ export const routes: Routes = [
       // mail import and workflows are disabled in this product
       {
         path: 'settings/mail',
-        redirectTo: '/dashboard',
+        redirectTo: '/documents',
       },
       {
         path: 'mail',
-        redirectTo: '/dashboard',
+        redirectTo: '/documents',
       },
       {
         path: 'workflows',
-        redirectTo: '/dashboard',
+        redirectTo: '/documents',
       },
       {
         path: 'settings/usersgroups',

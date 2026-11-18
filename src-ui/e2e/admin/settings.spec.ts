@@ -18,11 +18,17 @@ test('should warn on unsaved changes', async ({ page }) => {
   await page.routeFromHAR(REQUESTS_HAR, { notFound: 'fallback' })
   await page.goto('/settings')
   await page.getByLabel('Use system setting').click()
-  await page.getByRole('link', { name: 'Dashboard' }).click()
+  await page
+    .locator('nav')
+    .getByRole('link', { name: 'Documents', exact: true })
+    .click()
   await expect(page.getByRole('dialog')).toHaveText(/unsaved changes/)
   await page.getByRole('button', { name: 'Cancel' }).click()
   await page.getByLabel('Use system setting').click()
-  await page.getByRole('link', { name: 'Dashboard' }).click()
+  await page
+    .locator('nav')
+    .getByRole('link', { name: 'Documents', exact: true })
+    .click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 

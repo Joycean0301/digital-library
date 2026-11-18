@@ -19,6 +19,8 @@ from documents.views import AnalyticsView
 from documents.views import BulkDownloadView
 from documents.views import BulkEditObjectsView
 from documents.views import BulkEditView
+from documents.views import BulkUploadParseView
+from documents.views import BulkUploadTemplateView
 from documents.views import ChatStreamingView
 from documents.views import CorrespondentViewSet
 from documents.views import CustomFieldViewSet
@@ -143,6 +145,23 @@ urlpatterns = [
                     "^analytics/",
                     AnalyticsView.as_view(),
                     name="analytics",
+                ),
+                re_path(
+                    "^bulk_upload/",
+                    include(
+                        [
+                            re_path(
+                                "^template/",
+                                BulkUploadTemplateView.as_view(),
+                                name="bulk_upload_template",
+                            ),
+                            re_path(
+                                "^parse/",
+                                BulkUploadParseView.as_view(),
+                                name="bulk_upload_parse",
+                            ),
+                        ],
+                    ),
                 ),
                 re_path(
                     "^documents/",

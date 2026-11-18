@@ -13717,6 +13717,102 @@
         <source>Zoom out</source>
         <target state="final">Thu nhỏ</target>
       </trans-unit>
+      <trans-unit id="1258346711146951293" datatype="html">
+        <source>Download template (template.xlsx)</source>
+        <target state="final">Tải file mẫu (template.xlsx)</target>
+      </trans-unit>
+      <trans-unit id="1267596946440344425" datatype="html">
+        <source>Uploading <x id="PH" equiv-text="rows.length"/> document(s). Progress is shown at the bottom of the page.</source>
+        <target state="final">Đang tải lên <x id="PH" equiv-text="rows.length"/> tài liệu. Tiến trình hiển thị ở cuối trang.</target>
+      </trans-unit>
+      <trans-unit id="1270265003552608201" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{invalidCount}}"/> with errors (will be skipped)</source>
+        <target state="final"><x id="INTERPOLATION" equiv-text="{{invalidCount}}"/> dòng lỗi (sẽ bỏ qua)</target>
+      </trans-unit>
+      <trans-unit id="1451866861251625631" datatype="html">
+        <source>File not found in the selected folder: <x id="PH" equiv-text="row.path"/></source>
+        <target state="final">Không tìm thấy file trong thư mục đã chọn: <x id="PH" equiv-text="row.path"/></target>
+      </trans-unit>
+      <trans-unit id="159063532170258506" datatype="html">
+        <source>Download and fill in the template</source>
+        <target state="final">Tải file mẫu và điền thông tin</target>
+      </trans-unit>
+      <trans-unit id="169150669433548552" datatype="html">
+        <source>Upload <x id="INTERPOLATION" equiv-text="{{validRows.length}}"/> document(s)</source>
+        <target state="final">Tải lên <x id="INTERPOLATION" equiv-text="{{validRows.length}}"/> tài liệu</target>
+      </trans-unit>
+      <trans-unit id="2099926152201934495" datatype="html">
+        <source>Row</source>
+        <target state="final">Dòng</target>
+      </trans-unit>
+      <trans-unit id="2465888976666030342" datatype="html">
+        <source>Bulk upload</source>
+        <target state="final">Tải tài liệu hàng loạt</target>
+      </trans-unit>
+      <trans-unit id="2497745740399563596" datatype="html">
+        <source>Error downloading the template.</source>
+        <target state="final">Lỗi khi tải file mẫu.</target>
+      </trans-unit>
+      <trans-unit id="2688704688122253963" datatype="html">
+        <source>Folder &quot;<x id="INTERPOLATION" equiv-text="{{folderName()}}"/>&quot;: <x id="INTERPOLATION_1" equiv-text="{{folderFiles().length}}"/> file(s)</source>
+        <target state="final">Thư mục &quot;<x id="INTERPOLATION" equiv-text="{{folderName()}}"/>&quot;: <x id="INTERPOLATION_1" equiv-text="{{folderFiles().length}}"/> file</target>
+      </trans-unit>
+      <trans-unit id="3351984910527525530" datatype="html">
+        <source>Choose the filled Excel file</source>
+        <target state="final">Chọn file Excel đã điền</target>
+      </trans-unit>
+      <trans-unit id="3578887808333379355" datatype="html">
+        <source>This file is already used by another row.</source>
+        <target state="final">File này đã được dùng ở một dòng khác.</target>
+      </trans-unit>
+      <trans-unit id="3621002055310132815" datatype="html">
+        <source>Several files are named &quot;<x id="PH" equiv-text="row.path"/>&quot;; give the path inside the folder.</source>
+        <target state="final">Có nhiều file tên &quot;<x id="PH" equiv-text="row.path"/>&quot;; hãy ghi đường dẫn đầy đủ trong thư mục.</target>
+      </trans-unit>
+      <trans-unit id="3823022901836897349" datatype="html">
+        <source>This will suppress all messages about document processing status on the upload page.</source>
+        <target state="final">Tắt mọi thông báo về trạng thái xử lý tài liệu khi đang ở trang tải lên.</target>
+      </trans-unit>
+      <trans-unit id="4019857959663323984" datatype="html">
+        <source>Suppress notifications on upload page</source>
+        <target state="final">Tắt thông báo trên trang tải lên</target>
+      </trans-unit>
+      <trans-unit id="5057778610741112351" datatype="html">
+        <source>Single document</source>
+        <target state="final">Tải tài liệu đơn</target>
+      </trans-unit>
+      <trans-unit id="5074695696514098401" datatype="html">
+        <source>One row per document. The &quot;Hướng dẫn&quot; sheet explains how to fill in every column; the &quot;Danh mục&quot; sheet lists the existing correspondents, document types and tags. The path column is the path of the file inside the folder you choose in step 2.</source>
+        <target state="final">Mỗi dòng là một tài liệu. Sheet &quot;Hướng dẫn&quot; giải thích cách điền từng cột; sheet &quot;Danh mục&quot; liệt kê các đối tác, loại tài liệu và nhãn đang có. Cột Đường dẫn là đường dẫn của file bên trong thư mục bạn chọn ở bước 2.</target>
+      </trans-unit>
+      <trans-unit id="5795302900719492837" datatype="html">
+        <source>Go to Documents</source>
+        <target state="final">Về trang tài liệu</target>
+      </trans-unit>
+      <trans-unit id="6881017316812687257" datatype="html">
+        <source>Error reading the Excel file.</source>
+        <target state="final">Lỗi khi đọc file Excel.</target>
+      </trans-unit>
+      <trans-unit id="7477291579743803837" datatype="html">
+        <source>Upload a single document or many documents at once from a folder and an Excel sheet</source>
+        <target state="final">Tải lên từng tài liệu, hoặc nhiều tài liệu cùng lúc từ một thư mục và một file Excel</target>
+      </trans-unit>
+      <trans-unit id="7577370226861150939" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{validRows.length}}"/> ready</source>
+        <target state="final"><x id="INTERPOLATION" equiv-text="{{validRows.length}}"/> dòng hợp lệ</target>
+      </trans-unit>
+      <trans-unit id="7917270530057742029" datatype="html">
+        <source>Choose the folder with the documents</source>
+        <target state="final">Chọn thư mục chứa tài liệu</target>
+      </trans-unit>
+      <trans-unit id="9041078670559726454" datatype="html">
+        <source>Check</source>
+        <target state="final">Kiểm tra</target>
+      </trans-unit>
+      <trans-unit id="9169033044926549621" datatype="html">
+        <source>Any combination of filters can be saved as a &apos;view&apos; which can then be displayed on the sidebar.</source>
+        <target state="final">Mọi tổ hợp bộ lọc đều có thể lưu thành một &apos;chế độ xem&apos; để hiển thị trên thanh bên.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

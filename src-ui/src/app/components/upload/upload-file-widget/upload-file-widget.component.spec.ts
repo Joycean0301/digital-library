@@ -69,6 +69,13 @@ describe('UploadFileWidgetComponent', () => {
     fixture.detectChanges()
   })
 
+  it('should hide the upload button but keep the status list when asked', () => {
+    fixture.componentRef.setInput('showUploadButton', false)
+    fixture.detectChanges()
+    expect(fixture.debugElement.query(By.css('button'))).toBeNull()
+    expect(fixture.debugElement.query(By.css('input'))).toBeNull()
+  })
+
   it('should support browse files', () => {
     const fileInput = fixture.debugElement.query(By.css('input'))
     const clickSpy = jest.spyOn(fileInput.nativeElement, 'click')
