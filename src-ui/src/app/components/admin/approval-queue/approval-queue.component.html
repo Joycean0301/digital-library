@@ -91,15 +91,11 @@
           </td>
           <td>
             <div class="d-flex align-items-center gap-2">
-              <span class="fw-semibold">{{
-                document.title || '#' + document.id
-              }}</span>
-              <pngx-preview-popup
-                [document]="document"
-                linkClasses="btn btn-sm btn-link p-0"
+              <a
+                class="fw-semibold doc-link"
+                [routerLink]="['/documents', document.id, 'details']"
+                >{{ document.title || '#' + document.id }}</a
               >
-                <i-bs name="eye"></i-bs>
-              </pngx-preview-popup>
             </div>
             @for (pair of duplicatesOf(document); track pair.id) {
               <a

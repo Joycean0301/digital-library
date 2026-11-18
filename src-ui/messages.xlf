@@ -492,73 +492,75 @@
         </context-group>
       </trans-unit>
       <trans-unit id="5088076933864697442" datatype="html">
-        <source>Similar to #<x id="INTERPOLATION" equiv-text="{{ pair.existing_document.id }}"/> “<x id="INTERPOLATION_1" equiv-text="{{ pair.existing_document.title }}"/>”</source>
+        <source>Similar to #<x id="INTERPOLATION" equiv-text="{{ pair.existing_document.id }}"/> “<x id="INTERPOLATION_1" equiv-text="{{
+                  pair.existing_document.title
+                }}"/>”</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.html</context>
-          <context context-type="linenumber">109</context>
+          <context context-type="linenumber">105,107</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4979261584760868925" datatype="html">
         <source>Possible duplicate #<x id="INTERPOLATION" equiv-text="{{ pair.id }}"/> · <x id="INTERPOLATION_1" equiv-text="{{ pair.similarity }}"/>%</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.html</context>
-          <context context-type="linenumber">119</context>
+          <context context-type="linenumber">117,118</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2148218333513015643" datatype="html">
         <source>Duyệt</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.html</context>
-          <context context-type="linenumber">136</context>
+          <context context-type="linenumber">135</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2778555849387928798" datatype="html">
         <source>Từ chối</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.html</context>
-          <context context-type="linenumber">144</context>
+          <context context-type="linenumber">143</context>
         </context-group>
       </trans-unit>
       <trans-unit id="568632639574302557" datatype="html">
         <source>Error loading the approval queue</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.ts</context>
-          <context context-type="linenumber">73</context>
+          <context context-type="linenumber">71</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2654927139277419758" datatype="html">
         <source>(no owner)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.ts</context>
-          <context context-type="linenumber">107</context>
+          <context context-type="linenumber">105</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7060125919943181110" datatype="html">
         <source>Approved <x id="PH" equiv-text="documentIds.length"/> document(s)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.ts</context>
-          <context context-type="linenumber">138</context>
+          <context context-type="linenumber">136</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6605897721393140317" datatype="html">
         <source>Error approving documents</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.ts</context>
-          <context context-type="linenumber">143</context>
+          <context context-type="linenumber">141</context>
         </context-group>
       </trans-unit>
       <trans-unit id="9032477681986787889" datatype="html">
         <source>Rejected <x id="PH" equiv-text="documentIds.length"/> document(s)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.ts</context>
-          <context context-type="linenumber">161</context>
+          <context context-type="linenumber">159</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5919822741251163280" datatype="html">
         <source>Error rejecting documents</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/admin/approval-queue/approval-queue.component.ts</context>
-          <context context-type="linenumber">167</context>
+          <context context-type="linenumber">165</context>
         </context-group>
       </trans-unit>
       <trans-unit id="9063918187161876141" datatype="html">

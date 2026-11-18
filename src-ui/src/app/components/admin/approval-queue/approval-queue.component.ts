@@ -12,7 +12,6 @@ import { DocumentService } from 'src/app/services/rest/document.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { PageHeaderComponent } from '../../common/page-header/page-header.component'
-import { PreviewPopupComponent } from '../../common/preview-popup/preview-popup.component'
 import { RejectDocumentDialogComponent } from '../../common/reject-document-dialog/reject-document-dialog.component'
 
 @Component({
@@ -21,7 +20,6 @@ import { RejectDocumentDialogComponent } from '../../common/reject-document-dial
   styleUrls: ['./approval-queue.component.scss'],
   imports: [
     PageHeaderComponent,
-    PreviewPopupComponent,
     FormsModule,
     NgbPaginationModule,
     NgxBootstrapIconsModule,

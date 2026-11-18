@@ -106,6 +106,19 @@ describe('ApprovalQueueComponent', () => {
     ).toHaveLength(0)
   })
 
+  it('should open a document in the normal document view', () => {
+    fixture.detectChanges()
+    const links = fixture.debugElement.queryAll(By.css('a.doc-link'))
+    expect(links).toHaveLength(2)
+    expect(links[0].nativeElement.textContent.trim()).toEqual('Doc 1')
+    expect(links[0].nativeElement.getAttribute('href')).toEqual(
+      '/documents/1/details'
+    )
+    expect(links[0].nativeElement.getAttribute('target')).toBeNull()
+    // no more preview popup / eye icon
+    expect(fixture.debugElement.query(By.css('pngx-preview-popup'))).toBeNull()
+  })
+
   it('should resolve owner names, falling back to id', () => {
     expect(component.ownerName(docs[0])).toEqual('nguyenvana')
     expect(component.ownerName(docs[1])).toEqual('#6')
