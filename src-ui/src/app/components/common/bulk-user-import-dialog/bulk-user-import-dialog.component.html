@@ -9,59 +9,164 @@
 </div>
 <div class="modal-body">
   @if (!result()) {
-    <p i18n>
-      Upload a CSV or Excel (.xlsx) file to create multiple user accounts at
-      once.
-    </p>
-    <p class="mb-1" i18n>The first row must be a header. Supported columns:</p>
-    <ul class="small text-muted">
-      <li>
-        <code>username</code> <ng-container i18n>(required)</ng-container>
+    <ol class="list-unstyled d-flex flex-column gap-3 mb-0">
+      <li class="card step-template">
+        <div class="card-body">
+          <h6 class="card-title d-flex align-items-center">
+            <span class="badge text-bg-primary me-2">1</span>
+            <ng-container i18n>Download the template</ng-container>
+          </h6>
+          <p class="text-muted small mb-2" i18n>
+            One row per account. The "Hướng dẫn" sheet explains how to fill in
+            every column; the "Danh mục" sheet lists the existing groups.
+          </p>
+          <button
+            type="button"
+            class="btn btn-sm btn-outline-primary download-template"
+            (click)="downloadTemplate()"
+            [disabled]="downloadingTemplate()"
+          >
+            @if (downloadingTemplate()) {
+              <span
+                class="spinner-border spinner-border-sm me-1"
+                role="status"
+              ></span>
+            } @else {
+              <i-bs name="download" class="me-1"></i-bs>
+            }
+            <ng-container i18n
+              >Download template ({{ templateFilename }})</ng-container
+            >
+          </button>
+        </div>
       </li>
-      <li>
-        <code>email</code>, <code>first_name</code>, <code>last_name</code>
+      <li class="card step-upload">
+        <div class="card-body">
+          <h6 class="card-title d-flex align-items-center">
+            <span class="badge text-bg-primary me-2">2</span>
+            <label class="mb-0" for="bulk-user-file" i18n
+              >Upload the filled file and check it</label
+            >
+            <pngx-help-tip
+              i18n-title
+              title="File to import"
+              [text]="help"
+              class="file-help ms-1"
+            ></pngx-help-tip>
+          </h6>
+          <p class="text-muted small mb-2" i18n>
+            Nothing is created when checking. Only the valid rows will be
+            created in the next step.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <input
+              id="bulk-user-file"
+              type="file"
+              class="form-control form-control-sm flex-grow-1 w-auto"
+              accept=".xlsx,.csv"
+              (change)="onFileSelected($event)"
+            />
+            <button
+              type="button"
+              class="btn btn-sm btn-primary check-file"
+              (click)="check()"
+              [disabled]="!selectedFile() || checking()"
+            >
+              @if (checking()) {
+                <span
+                  class="spinner-border spinner-border-sm me-1"
+                  role="status"
+                ></span>
+              } @else {
+                <i-bs name="check2-square" class="me-1"></i-bs>
+              }
+              <ng-container i18n>Check</ng-container>
+            </button>
+          </div>
+        </div>
       </li>
-      <li>
-        <code>groups</code> —
-        <ng-container i18n
-          >existing group names separated by <code>;</code></ng-container
-        >
-      </li>
-      <li>
-        <code>is_staff</code>, <code>is_superuser</code> —
-        <ng-container i18n
-          >use <code>1</code>/<code>true</code>/<code>yes</code> (superusers
-          only)</ng-container
-        >
-      </li>
-      <li>
-        <code>password</code> —
-        <ng-container i18n
-          >optional; left blank a strong password is generated</ng-container
-        >
-      </li>
-    </ul>
+    </ol>
 
-    <div class="mb-2">
-      <div class="d-flex align-items-center mb-1">
-        <label class="form-label mb-0" for="bulk-user-file" i18n
-          >File to import</label
-        >
-        <pngx-help-tip
-          i18n-title
-          title="File to import"
-          [text]="help"
-          class="file-help"
-        ></pngx-help-tip>
+    @if (checkResult(); as checked) {
+      <div class="mt-3 check-result">
+        <p class="mb-2 check-summary">
+          <span class="text-success me-3"
+            ><i-bs name="check-circle" class="me-1"></i-bs
+            ><ng-container i18n>{{ checked.valid }} valid</ng-container></span
+          >
+          @if (checked.invalid) {
+            <span class="text-danger"
+              ><i-bs name="x-circle" class="me-1"></i-bs
+              ><ng-container i18n
+                >{{ checked.invalid }} with errors (will be
+                skipped)</ng-container
+              ></span
+            >
+          }
+        </p>
+        <div class="table-responsive check-table">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th i18n>Row</th>
+                <th i18n>Username</th>
+                <th i18n>Name</th>
+                <th i18n>Email</th>
+                <th i18n>Groups</th>
+                <th i18n>Permissions</th>
+                <th i18n>Password</th>
+                <th i18n>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of checked.rows; track row.row) {
+                <tr
+                  class="check-row"
+                  [class.table-danger]="row.status === 'error'"
+                >
+                  <td>{{ row.row }}</td>
+                  <td class="text-break fw-bold">{{ row.username }}</td>
+                  <td>{{ row.last_name }} {{ row.first_name }}</td>
+                  <td class="text-break">{{ row.email }}</td>
+                  <td>{{ row.groups.join(', ') }}</td>
+                  <td>
+                    @if (row.is_superuser) {
+                      <span class="badge text-bg-danger me-1" i18n
+                        >Superuser</span
+                      >
+                    }
+                    @if (row.is_staff) {
+                      <span class="badge text-bg-warning" i18n>Admin</span>
+                    }
+                  </td>
+                  <td class="small text-muted">
+                    @if (row.password === 'generated') {
+                      <ng-container i18n>Generated</ng-container>
+                    } @else {
+                      <ng-container i18n>From file</ng-container>
+                    }
+                  </td>
+                  <td>
+                    @if (row.status === 'ok') {
+                      <span class="text-success text-nowrap"
+                        ><i-bs name="check-circle" class="me-1"></i-bs
+                        ><ng-container i18n>Valid</ng-container></span
+                      >
+                    } @else {
+                      @for (error of errorMessages(row.errors); track $index) {
+                        <div class="text-danger small row-error">
+                          {{ error }}
+                        </div>
+                      }
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
-      <input
-        id="bulk-user-file"
-        type="file"
-        class="form-control"
-        accept=".csv,.xlsx"
-        (change)="onFileSelected($event)"
-      />
-    </div>
+    }
   } @else {
     <div
       class="alert"
@@ -131,17 +236,21 @@
     </button>
     <button
       type="button"
-      class="btn btn-primary"
+      class="btn btn-success create-users"
       (click)="submit()"
-      [disabled]="!selectedFile() || loading()"
+      [disabled]="!checkResult()?.valid || loading()"
     >
       @if (loading()) {
         <span
           class="spinner-border spinner-border-sm me-1"
           role="status"
         ></span>
+      } @else {
+        <i-bs name="person-plus" class="me-1"></i-bs>
       }
-      <ng-container i18n>Import</ng-container>
+      <ng-container i18n
+        >Create {{ checkResult()?.valid ?? 0 }} account(s)</ng-container
+      >
     </button>
   } @else {
     <button type="button" class="btn btn-primary" (click)="close()" i18n>

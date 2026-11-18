@@ -140,7 +140,7 @@ export class UsersAndGroupsComponent
   importUsers() {
     const modal = this.modalService.open(BulkUserImportDialogComponent, {
       backdrop: 'static',
-      size: 'lg',
+      size: 'xl',
     })
     modal.componentInstance.succeeded
       .pipe(takeUntil(this.unsubscribeNotifier))

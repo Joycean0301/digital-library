@@ -12,6 +12,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from documents.tests.utils import DirectoriesMixin
+from paperless.bulk_users import check_users_in_bulk
 from paperless.bulk_users import create_users_in_bulk
 from paperless.bulk_users import parse_user_file
 
@@ -220,3 +221,156 @@ class TestBulkUserApi(DirectoriesMixin, APITestCase):
         resp = self._upload("users.csv", data, "text/csv")
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
         self.assertTrue(User.objects.filter(username="newbie").exists())
+
+
+class TestBulkUserCheck(TestCase):
+    def setUp(self):
+        self.superuser = User.objects.create_superuser(username="admin")
+        Group.objects.create(name="Phòng A")
+
+    def test_vietnamese_template_headers_are_parsed(self):
+        data = _xlsx_bytes(
+            [
+                ["Tên tài khoản *", "Email", "Tên", "Họ", "Nhóm", "Quản trị viên"],
+                ["an", "an@vien69.vn", "An", "Nguyễn", "phòng a", "Có"],
+            ],
+        )
+        rows = parse_user_file("users.xlsx", data)
+        self.assertEqual(rows[0]["username"], "an")
+        self.assertEqual(rows[0]["last_name"], "Nguyễn")
+        report = create_users_in_bulk(rows, request_user=self.superuser)
+        self.assertEqual(report["created"], 1)
+        user = User.objects.get(username="an")
+        self.assertTrue(user.is_staff)
+        self.assertEqual(list(user.groups.values_list("name", flat=True)), ["Phòng A"])
+
+    def test_reads_the_users_sheet_of_the_template(self):
+        from openpyxl import load_workbook
+
+        from paperless.bulk_users import build_user_template
+
+        workbook = load_workbook(io.BytesIO(build_user_template()))
+        sheet = workbook["Người dùng"]
+        sheet.cell(row=2, column=1, value="binh")
+        buffer = io.BytesIO()
+        workbook.save(buffer)
+        rows = parse_user_file("template.xlsx", buffer.getvalue())
+        self.assertEqual([r["username"] for r in rows], ["binh"])
+
+    def test_check_creates_nothing_and_reports_every_row(self):
+        User.objects.create_user(username="taken")
+        before = User.objects.count()
+        rows = [
+            {"username": "ok", "groups": "Phòng A", "password": "Zx9!kLmn2Qpw"},
+            {"username": "OK"},
+            {"username": "taken", "email": "not-an-email"},
+            {"username": "nogroup", "groups": "Phòng A; Không có"},
+        ]
+        report = check_users_in_bulk(rows, request_user=self.superuser)
+        self.assertEqual(report["valid"], 1)
+        self.assertEqual(report["invalid"], 3)
+        first, repeated, taken, nogroup = report["rows"]
+        self.assertEqual(first["status"], "ok")
+        self.assertEqual(first["row"], 2)
+        self.assertEqual(first["groups"], ["Phòng A"])
+        self.assertEqual(first["password"], "provided")
+        self.assertNotIn("Zx9!kLmn2Qpw", str(report))
+        self.assertIn("row 2", repeated["errors"]["username"][0])
+        self.assertEqual(repeated["password"], "generated")
+        self.assertIn("username", taken["errors"])
+        self.assertIn("email", taken["errors"])
+        self.assertEqual(nogroup["groups"], ["Phòng A", "Không có"])
+        self.assertIn("groups", nogroup["errors"])
+        self.assertEqual(User.objects.count(), before)
+
+    def test_create_skips_rows_repeated_in_the_file(self):
+        report = create_users_in_bulk(
+            [{"username": "dup"}, {"username": "DUP"}],
+            request_user=self.superuser,
+        )
+        self.assertEqual(report["created"], 1)
+        self.assertEqual(report["results"][1]["status"], "error")
+
+
+class TestBulkUserTemplateApi(DirectoriesMixin, APITestCase):
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_superuser(username="admin")
+        self.client.force_authenticate(self.admin)
+        Group.objects.create(name="Phòng B")
+        Group.objects.create(name="Phòng A")
+
+    def test_template(self):
+        from openpyxl import load_workbook
+
+        resp = self.client.get("/api/users/bulk_template/")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertIn("template_nguoi_dung.xlsx", resp["Content-Disposition"])
+        workbook = load_workbook(io.BytesIO(resp.content))
+        self.assertEqual(
+            workbook.sheetnames,
+            ["Người dùng", "Hướng dẫn", "Danh mục"],
+        )
+        data = workbook["Người dùng"]
+        headers = [c.value for c in data[1]]
+        self.assertEqual(headers[0], "Tên tài khoản *")
+        self.assertIn("Quản trị tối cao", headers)
+        self.assertEqual(data.cell(row=2, column=5).value, "Phòng A")
+        lists = workbook["Danh mục"]
+        self.assertEqual(
+            [lists.cell(row=r, column=1).value for r in (1, 2, 3)],
+            ["Nhóm", "Phòng A", "Phòng B"],
+        )
+        validations = data.data_validations.dataValidation
+        self.assertEqual(len(validations), 3)
+        guide = workbook["Hướng dẫn"]
+        self.assertEqual(guide.cell(row=2, column=1).value, "Tên tài khoản")
+
+    def test_check_endpoint(self):
+        data = _csv_bytes(["Tên tài khoản,Email", "moi,moi@vien69.vn", ",x@y"])
+        resp = self.client.post(
+            "/api/users/bulk_check/",
+            {"file": SimpleUploadedFile("u.csv", data, content_type="text/csv")},
+            format="multipart",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(resp.data["valid"], 1)
+        self.assertEqual(resp.data["invalid"], 1)
+        self.assertFalse(User.objects.filter(username="moi").exists())
+
+    def test_check_errors(self):
+        resp = self.client.post("/api/users/bulk_check/", {}, format="multipart")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        resp = self.client.post(
+            "/api/users/bulk_check/",
+            {
+                "file": SimpleUploadedFile(
+                    "u.csv",
+                    b"username\n",
+                    content_type="text/csv",
+                ),
+            },
+            format="multipart",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_requires_add_permission(self):
+        viewer = User.objects.create_user(username="viewer")
+        viewer.user_permissions.add(Permission.objects.get(codename="view_user"))
+        self.client.force_authenticate(viewer)
+        self.assertEqual(
+            self.client.get("/api/users/bulk_template/").status_code,
+            status.HTTP_403_FORBIDDEN,
+        )
+        resp = self.client.post(
+            "/api/users/bulk_check/",
+            {
+                "file": SimpleUploadedFile(
+                    "u.csv",
+                    b"username\nx",
+                    content_type="text/csv",
+                ),
+            },
+            format="multipart",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)

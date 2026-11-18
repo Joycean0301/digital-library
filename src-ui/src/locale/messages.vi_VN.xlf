@@ -14363,6 +14363,70 @@ Nên cấp cho mọi người dùng; thiếu quyền này người dùng không 
 
 Nên cấp cho mọi người dùng; thiếu quyền này người dùng không lưu được thiết lập của mình.</target>
       </trans-unit>
+      <trans-unit id="1335073692428599115" datatype="html">
+        <source>Download the template</source>
+        <target state="final">Tải file mẫu</target>
+      </trans-unit>
+      <trans-unit id="1430620892464342395" datatype="html">
+        <source>Generated</source>
+        <target state="final">Tự tạo</target>
+      </trans-unit>
+      <trans-unit id="2831497907036176442" datatype="html">
+        <source>Valid</source>
+        <target state="final">Hợp lệ</target>
+      </trans-unit>
+      <trans-unit id="4257516620876302300" datatype="html">
+        <source>Download template (<x id="INTERPOLATION" equiv-text="{{ templateFilename }}"/>)</source>
+        <target state="final">Tải file mẫu (<x id="INTERPOLATION" equiv-text="{{ templateFilename }}"/>)</target>
+      </trans-unit>
+      <trans-unit id="4267679073705398165" datatype="html">
+        <source>Dùng file mẫu tải ở bước 1 (Excel .xlsx). File CSV cũ với tên cột tiếng Anh (username, email, groups…) vẫn dùng được.
+
+• Tên tài khoản (bắt buộc): tên đăng nhập, không trùng với tài khoản đã có và không lặp lại trong file.
+• Email, Tên, Họ: không bắt buộc; email nếu điền phải hợp lệ.
+• Nhóm: chọn trong danh sách hoặc gõ nhiều nhóm cách nhau bởi dấu chấm phẩy (;). Nhóm phải có sẵn.
+• Mật khẩu: để trống thì hệ thống tự tạo mật khẩu mạnh; nếu điền phải đủ mạnh.
+• Quản trị viên, Quản trị tối cao: chọn Có / Không. Chỉ Quản trị tối cao mới tạo được các tài khoản này.
+
+Bấm &quot;Kiểm tra&quot; để xem từng dòng hợp lệ hay lỗi, vì sao; lúc này chưa tạo tài khoản nào. Sau đó bấm &quot;Tạo tài khoản&quot;: chỉ các dòng hợp lệ được tạo. Mật khẩu tự tạo chỉ hiện MỘT lần; hãy sao chép và gửi cho từng người.</source>
+        <target state="final">Dùng file mẫu tải ở bước 1 (Excel .xlsx). File CSV cũ với tên cột tiếng Anh (username, email, groups…) vẫn dùng được.
+
+• Tên tài khoản (bắt buộc): tên đăng nhập, không trùng với tài khoản đã có và không lặp lại trong file.
+• Email, Tên, Họ: không bắt buộc; email nếu điền phải hợp lệ.
+• Nhóm: chọn trong danh sách hoặc gõ nhiều nhóm cách nhau bởi dấu chấm phẩy (;). Nhóm phải có sẵn.
+• Mật khẩu: để trống thì hệ thống tự tạo mật khẩu mạnh; nếu điền phải đủ mạnh.
+• Quản trị viên, Quản trị tối cao: chọn Có / Không. Chỉ Quản trị tối cao mới tạo được các tài khoản này.
+
+Bấm &quot;Kiểm tra&quot; để xem từng dòng hợp lệ hay lỗi, vì sao; lúc này chưa tạo tài khoản nào. Sau đó bấm &quot;Tạo tài khoản&quot;: chỉ các dòng hợp lệ được tạo. Mật khẩu tự tạo chỉ hiện MỘT lần; hãy sao chép và gửi cho từng người.</target>
+      </trans-unit>
+      <trans-unit id="4658349489300128629" datatype="html">
+        <source>Create <x id="INTERPOLATION" equiv-text="{{ checkResult()?.valid ?? 0 }}"/> account(s)</source>
+        <target state="final">Tạo <x id="INTERPOLATION" equiv-text="{{ checkResult()?.valid ?? 0 }}"/> tài khoản</target>
+      </trans-unit>
+      <trans-unit id="4861995875285510828" datatype="html">
+        <source>From file</source>
+        <target state="final">Có sẵn trong file</target>
+      </trans-unit>
+      <trans-unit id="487338730947784817" datatype="html">
+        <source>Upload the filled file and check it</source>
+        <target state="final">Tải lên file đã điền và kiểm tra</target>
+      </trans-unit>
+      <trans-unit id="4998626411202529991" datatype="html">
+        <source>Error checking the file</source>
+        <target state="final">Lỗi khi kiểm tra file</target>
+      </trans-unit>
+      <trans-unit id="6889246869312977441" datatype="html">
+        <source> One row per account. The &quot;Hướng dẫn&quot; sheet explains how to fill in every column; the &quot;Danh mục&quot; sheet lists the existing groups. </source>
+        <target state="final"> Mỗi dòng là một tài khoản. Sheet &quot;Hướng dẫn&quot; giải thích cách điền từng cột; sheet &quot;Danh mục&quot; liệt kê các nhóm đang có. </target>
+      </trans-unit>
+      <trans-unit id="7608275896094789672" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{ checked.valid }}"/> valid</source>
+        <target state="final"><x id="INTERPOLATION" equiv-text="{{ checked.valid }}"/> hợp lệ</target>
+      </trans-unit>
+      <trans-unit id="8332067558114042895" datatype="html">
+        <source> Nothing is created when checking. Only the valid rows will be created in the next step. </source>
+        <target state="final"> Bước kiểm tra chưa tạo tài khoản nào. Chỉ các dòng hợp lệ mới được tạo ở bước tiếp theo. </target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

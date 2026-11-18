@@ -214,4 +214,29 @@ describe('Additional service tests for UserService', () => {
     )
     req.flush({ created: 1, failed: 0, results: [] })
   })
+
+  it('should download the bulk import template', () => {
+    subscription = service.downloadBulkTemplate().subscribe()
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/bulk_template/`
+    )
+    expect(req.request.method).toEqual('GET')
+    expect(req.request.responseType).toEqual('blob')
+    req.flush(new Blob())
+  })
+
+  it('should check a bulk import file', () => {
+    const file = new File(['username\nalice'], 'users.csv', {
+      type: 'text/csv',
+    })
+    subscription = service.bulkCheck(file).subscribe()
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/bulk_check/`
+    )
+    expect(req.request.method).toEqual('POST')
+    expect((req.request.body as FormData).get('file')).toEqual(
+      expect.objectContaining({ name: 'users.csv' })
+    )
+    req.flush({ valid: 1, invalid: 0, rows: [] })
+  })
 })

@@ -1,0 +1,11 @@
+.check-table {
+  max-height: 45vh;
+  overflow-y: auto;
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--bs-body-bg);
+  }
+}

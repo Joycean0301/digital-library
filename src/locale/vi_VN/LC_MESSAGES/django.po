@@ -2592,3 +2592,38 @@ msgstr "tài liệu trùng lặp"
 #: documents/models.py
 msgid "document duplicates"
 msgstr "tài liệu trùng lặp"
+
+#: paperless/bulk_users.py
+#, python-format
+msgid "Could not read the uploaded file: %(error)s"
+msgstr "Không đọc được file đã tải lên: %(error)s"
+
+#: paperless/bulk_users.py
+msgid "Unsupported file type. Please upload a .csv or .xlsx file."
+msgstr "Loại file không được hỗ trợ. Vui lòng tải lên file .csv hoặc .xlsx."
+
+#: paperless/bulk_users.py
+msgid "This field is required."
+msgstr "Trường này là bắt buộc."
+
+#: paperless/bulk_users.py
+#, python-format
+msgid "Username is repeated in the file (row %(row)s)."
+msgstr "Tên tài khoản bị lặp lại trong file (dòng %(row)s)."
+
+#: paperless/bulk_users.py
+msgid "A user with that username already exists."
+msgstr "Tên tài khoản này đã tồn tại."
+
+#: paperless/bulk_users.py
+msgid "Enter a valid email address."
+msgstr "Địa chỉ email không hợp lệ."
+
+#: paperless/bulk_users.py
+msgid "Only a superuser can create staff or superuser accounts."
+msgstr "Chỉ Quản trị tối cao mới tạo được tài khoản Quản trị viên hoặc Quản trị tối cao."
+
+#: paperless/bulk_users.py
+#, python-format
+msgid "Group '%(name)s' does not exist."
+msgstr "Nhóm '%(name)s' không tồn tại."

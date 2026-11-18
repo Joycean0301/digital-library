@@ -15,6 +15,26 @@ export interface BulkUserImportRowResult {
   errors?: { [field: string]: string[] }
 }
 
+export interface BulkUserCheckRow {
+  row: number
+  username: string
+  email: string
+  first_name: string
+  last_name: string
+  groups: string[]
+  is_staff: boolean
+  is_superuser: boolean
+  password: 'provided' | 'generated'
+  status: 'ok' | 'error'
+  errors: { [field: string]: string[] }
+}
+
+export interface BulkUserCheckResult {
+  valid: number
+  invalid: number
+  rows: BulkUserCheckRow[]
+}
+
 export interface BulkUserImportResult {
   created: number
   failed: number
@@ -51,6 +71,21 @@ export class UserService extends AbstractNameFilterService<User> {
     return this.http.post<boolean>(
       `${this.getResourceUrl(u.id, 'deactivate_totp')}`,
       null
+    )
+  }
+
+  downloadBulkTemplate(): Observable<Blob> {
+    return this.http.get(this.getResourceUrl(null, 'bulk_template'), {
+      responseType: 'blob',
+    })
+  }
+
+  bulkCheck(file: File): Observable<BulkUserCheckResult> {
+    const formData = new FormData()
+    formData.append('file', file, file.name)
+    return this.http.post<BulkUserCheckResult>(
+      this.getResourceUrl(null, 'bulk_check'),
+      formData
     )
   }
 
