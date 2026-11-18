@@ -3336,6 +3336,10 @@ class PostDocumentView(GenericAPIView[Any]):
         note = serializer.validated_data.get("note") or None
         parent_id = serializer.validated_data.get("parent")
         citation = serializer.validated_data.get("citation")
+        permission_fields = {
+            field: serializer.validated_data.get(field)
+            for field in ("view_users", "view_groups", "change_users", "change_groups")
+        }
 
         t = int(mktime(datetime.now().timetuple()))
 
@@ -3374,6 +3378,7 @@ class PostDocumentView(GenericAPIView[Any]):
             note=note,
             parent_id=parent_id,
             citation=citation,
+            **permission_fields,
         )
 
         async_task = consume_file.apply_async(

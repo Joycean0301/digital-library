@@ -2193,6 +2193,48 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
         self.assertEqual(overrides.parent_id, parent.pk)
         self.assertEqual(overrides.citation, citation)
 
+    def test_upload_with_permissions(self) -> None:
+        self.consume_file_mock.return_value = celery.result.AsyncResult(
+            id=str(uuid.uuid4()),
+        )
+        viewer = User.objects.create_user(username="viewer")
+        editor = User.objects.create_user(username="editor")
+        group = Group.objects.create(name="nhom1")
+
+        with (Path(__file__).parent / "samples" / "simple.pdf").open("rb") as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {
+                    "document": f,
+                    "view_users": [viewer.pk],
+                    "view_groups": [group.pk],
+                    "change_users": [editor.pk],
+                },
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        _, overrides = self.assert_queue_consumption_task_call_args()
+        self.assertEqual(overrides.view_users, [viewer.pk])
+        self.assertEqual(overrides.view_groups, [group.pk])
+        self.assertEqual(overrides.change_users, [editor.pk])
+        self.assertIsNone(overrides.change_groups)
+
+    def test_upload_without_permissions_is_owner_only(self) -> None:
+        self.consume_file_mock.return_value = celery.result.AsyncResult(
+            id=str(uuid.uuid4()),
+        )
+        with (Path(__file__).parent / "samples" / "simple.pdf").open("rb") as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {"document": f},
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        _, overrides = self.assert_queue_consumption_task_call_args()
+        self.assertIsNone(overrides.view_users)
+        self.assertIsNone(overrides.view_groups)
+        self.assertIsNone(overrides.change_users)
+        self.assertIsNone(overrides.change_groups)
+        self.assertEqual(overrides.owner_id, self.user.pk)
+
     def test_upload_rejects_bad_citation_and_hidden_parent(self) -> None:
         other = User.objects.create_user(username="other-owner")
         hidden = Document.objects.create(

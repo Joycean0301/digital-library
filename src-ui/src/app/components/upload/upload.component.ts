@@ -204,6 +204,10 @@ export class UploadComponent {
         parent: row.parent ?? undefined,
         citation: row.citation ?? undefined,
         custom_fields: row.custom_fields,
+        view_users: row.view_users ?? undefined,
+        view_groups: row.view_groups ?? undefined,
+        change_users: row.change_users ?? undefined,
+        change_groups: row.change_groups ?? undefined,
       })
     }
     this.uploaded.set(true)

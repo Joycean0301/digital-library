@@ -2538,3 +2538,13 @@ msgstr "Không tìm thấy tài liệu cha: %(value)s"
 #: documents/serialisers.py
 msgid "Insufficient permissions to link to the selected parent document."
 msgstr "Không đủ quyền liên kết tới tài liệu cha đã chọn."
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Unknown or not allowed user: %(name)s"
+msgstr "Không tìm thấy hoặc không được chọn người dùng: %(name)s"
+
+#: documents/bulk_upload.py
+#, python-format
+msgid "Unknown or not allowed group: %(name)s"
+msgstr "Không tìm thấy hoặc không được chọn nhóm: %(name)s"

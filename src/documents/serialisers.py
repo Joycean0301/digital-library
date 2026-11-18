@@ -2344,6 +2344,51 @@ class PostDocumentSerializer(serializers.Serializer[dict[str, Any]]):
         required=False,
     )
 
+    # Fork: object permissions granted to the new document
+    view_users = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=User.objects.all(),
+        label="View users",
+        write_only=True,
+        required=False,
+    )
+    view_groups = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Group.objects.all(),
+        label="View groups",
+        write_only=True,
+        required=False,
+    )
+    change_users = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=User.objects.all(),
+        label="Change users",
+        write_only=True,
+        required=False,
+    )
+    change_groups = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Group.objects.all(),
+        label="Change groups",
+        write_only=True,
+        required=False,
+    )
+
+    def _ids(self, objects):
+        return [obj.id for obj in objects] if objects else None
+
+    def validate_view_users(self, users):
+        return self._ids(users)
+
+    def validate_view_groups(self, groups):
+        return self._ids(groups)
+
+    def validate_change_users(self, users):
+        return self._ids(users)
+
+    def validate_change_groups(self, groups):
+        return self._ids(groups)
+
     # Fork: extra upload-time metadata (used by bulk upload)
     note = serializers.CharField(
         label="Note",

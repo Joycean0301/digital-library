@@ -10,6 +10,7 @@ import {
 import { TestBed } from '@angular/core/testing'
 import { PaperlessTaskStatus } from '../data/paperless-task'
 import { environment } from 'src/environments/environment'
+import { PermissionsService } from './permissions.service'
 import { UploadDocumentsService } from './upload-documents.service'
 import {
   FileStatusPhase,
@@ -103,7 +104,53 @@ describe('UploadDocumentsService', () => {
     expect(plainBody.getAll('tags')).toEqual([])
     expect(plainBody.get('citation')).toBeNull()
     expect(plainBody.get('custom_fields')).toBeNull()
+    expect(plainBody.getAll('view_groups')).toEqual([])
     plain.flush('123-456')
+  })
+
+  it('shares a single upload with the uploader groups (view only)', () => {
+    const permissionsService = TestBed.inject(PermissionsService)
+    permissionsService.initialize([], {
+      id: 3,
+      username: 'user1',
+      groups: [1, 7],
+    } as any)
+    const file = new File(['x'], 'file.pdf')
+
+    uploadDocumentsService.uploadFile(file)
+    const single = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}documents/post_document/`
+    )
+    const singleBody = single.request.body as FormData
+    expect(singleBody.getAll('view_groups')).toEqual(['1', '7'])
+    expect(singleBody.getAll('change_groups')).toEqual([])
+    single.flush('1')
+
+    // bulk rows: exactly what the row says, empty = owner only
+    uploadDocumentsService.uploadFile(file, { title: 'x' })
+    const bulkEmpty = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}documents/post_document/`
+    )
+    expect((bulkEmpty.request.body as FormData).getAll('view_groups')).toEqual(
+      []
+    )
+    bulkEmpty.flush('2')
+
+    uploadDocumentsService.uploadFile(file, {
+      view_users: [4],
+      view_groups: [2],
+      change_users: [5],
+      change_groups: [6],
+    })
+    const bulk = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}documents/post_document/`
+    )
+    const bulkBody = bulk.request.body as FormData
+    expect(bulkBody.getAll('view_users')).toEqual(['4'])
+    expect(bulkBody.getAll('view_groups')).toEqual(['2'])
+    expect(bulkBody.getAll('change_users')).toEqual(['5'])
+    expect(bulkBody.getAll('change_groups')).toEqual(['6'])
+    bulk.flush('3')
   })
 
   it('updates progress during upload and failure', () => {

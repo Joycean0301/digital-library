@@ -13833,6 +13833,14 @@
         <source>Custom fields:</source>
         <target state="final">Trường tùy chỉnh:</target>
       </trans-unit>
+      <trans-unit id="1296061957531140512" datatype="html">
+        <source>Only the uploader can view</source>
+        <target state="final">Chỉ người tải lên xem được</target>
+      </trans-unit>
+      <trans-unit id="3809390754777214600" datatype="html">
+        <source>Members of your groups will be able to view the uploaded documents.</source>
+        <target state="final">Thành viên trong các nhóm của bạn sẽ xem được tài liệu tải lên.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

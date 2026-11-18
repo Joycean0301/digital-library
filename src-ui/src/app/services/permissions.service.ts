@@ -77,6 +77,11 @@ export class PermissionsService {
     return this.currentUser?.is_superuser
   }
 
+  /** Ids of the groups the current user belongs to. */
+  public currentUserGroups(): number[] {
+    return this.currentUser?.groups ?? []
+  }
+
   public currentUserOwnsObject(object: ObjectWithPermissions): boolean {
     return (
       !object ||

@@ -47,6 +47,11 @@ function row(overrides: Partial<BulkUploadRow>): BulkUploadRow {
     citation: null,
     custom_fields: {},
     custom_field_names: [],
+    view_users: null,
+    view_groups: null,
+    change_users: null,
+    change_groups: null,
+    permission_names: [],
     errors: [],
     ...overrides,
   }
@@ -183,6 +188,21 @@ describe('UploadComponent', () => {
       fixture.debugElement.query(By.css('pngx-upload-file-widget'))
     ).not.toBeNull()
     expect(fixture.debugElement.query(By.css('.bulk-upload'))).toBeNull()
+    expect(
+      fixture.debugElement.query(By.css('.single-permission-note'))
+    ).not.toBeNull()
+  })
+
+  it('shows "only the uploader" for a row without permissions', () => {
+    openBulkTab()
+    component.matchedRows.set([
+      { row: row({ path: 'a.pdf' }), file: files[0], errors: [] },
+    ])
+    fixture.detectChanges()
+    expect(
+      fixture.debugElement.query(By.css('.permission-info')).nativeElement
+        .textContent
+    ).toContain('Only the uploader can view')
   })
 
   it('downloads the template', () => {
@@ -241,6 +261,8 @@ describe('UploadComponent', () => {
             citation: { type: 'book', title: 'Hợp đồng' },
             custom_fields: { '5': 'abc' },
             custom_field_names: ['Số hiệu'],
+            view_groups: [1],
+            permission_names: ['Nhóm xem: nhom1'],
           }),
           row({ row: 3, path: 'khong-co.pdf' }),
         ],
@@ -259,6 +281,7 @@ describe('UploadComponent', () => {
     expect(extra).toContain('Has a note')
     expect(extra).toContain('Has a citation')
     expect(extra).toContain('Số hiệu')
+    expect(extra).toContain('Nhóm xem: nhom1')
 
     const uploadSpy = jest
       .spyOn(uploadDocumentsService, 'uploadFile')
@@ -277,6 +300,10 @@ describe('UploadComponent', () => {
       parent: 9,
       citation: { type: 'book', title: 'Hợp đồng' },
       custom_fields: { '5': 'abc' },
+      view_users: undefined,
+      view_groups: [1],
+      change_users: undefined,
+      change_groups: undefined,
     })
     expect(infoSpy).toHaveBeenCalled()
 
