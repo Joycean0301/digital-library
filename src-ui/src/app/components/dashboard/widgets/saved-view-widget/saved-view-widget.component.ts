@@ -287,7 +287,7 @@ export class SavedViewWidgetComponent
   }
 
   getDownloadUrl(document: Document): string {
-    return this.documentService.getDownloadUrl(document.id)
+    return this.documentService.getDownloadUrl(document.id, true)
   }
 
   public getColumnTitle(field: DisplayField): string {
