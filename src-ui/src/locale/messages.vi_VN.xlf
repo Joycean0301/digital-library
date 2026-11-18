@@ -13813,6 +13813,26 @@
         <source>Any combination of filters can be saved as a &apos;view&apos; which can then be displayed on the sidebar.</source>
         <target state="final">Mọi tổ hợp bộ lọc đều có thể lưu thành một &apos;chế độ xem&apos; để hiển thị trên thanh bên.</target>
       </trans-unit>
+      <trans-unit id="1925867274457121617" datatype="html">
+        <source>Parent:</source>
+        <target state="final">Tài liệu cha:</target>
+      </trans-unit>
+      <trans-unit id="2398655724453891613" datatype="html">
+        <source>Additional info</source>
+        <target state="final">Thông tin thêm</target>
+      </trans-unit>
+      <trans-unit id="3697487465733698337" datatype="html">
+        <source>Has a note</source>
+        <target state="final">Có ghi chú</target>
+      </trans-unit>
+      <trans-unit id="6740866266766687029" datatype="html">
+        <source>Has a citation</source>
+        <target state="final">Có trích dẫn</target>
+      </trans-unit>
+      <trans-unit id="759711147309983154" datatype="html">
+        <source>Custom fields:</source>
+        <target state="final">Trường tùy chỉnh:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

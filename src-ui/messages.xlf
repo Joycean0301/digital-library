@@ -5620,7 +5620,7 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
-          <context context-type="linenumber">81</context>
+          <context context-type="linenumber">82</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2256165083739630668" datatype="html">
@@ -8463,18 +8463,53 @@
           <context context-type="linenumber">75</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2398655724453891613" datatype="html">
+        <source>Additional info</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1925867274457121617" datatype="html">
+        <source>Parent:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3697487465733698337" datatype="html">
+        <source>Has a note</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
+          <context context-type="linenumber">100</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6740866266766687029" datatype="html">
+        <source>Has a citation</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
+          <context context-type="linenumber">103</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="759711147309983154" datatype="html">
+        <source>Custom fields:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
+          <context context-type="linenumber">106</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="6423210280939340786" datatype="html">
         <source>Ready</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
-          <context context-type="linenumber">96</context>
+          <context context-type="linenumber">111</context>
         </context-group>
       </trans-unit>
       <trans-unit id="169150669433548552" datatype="html">
         <source>Upload <x id="INTERPOLATION" equiv-text="{{validRows.length}}"/> document(s)</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/upload/upload.component.html</context>
-          <context context-type="linenumber">109</context>
+          <context context-type="linenumber">124</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3621002055310132815" datatype="html">
@@ -8516,7 +8551,7 @@
         <source>Uploading <x id="PH" equiv-text="rows.length"/> document(s). Progress is shown at the bottom of the page.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/upload/upload.component.ts</context>
-          <context context-type="linenumber">207</context>
+          <context context-type="linenumber">211</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7088714514100361567" datatype="html">
@@ -9569,28 +9604,28 @@
         <source>Connecting...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/services/upload-documents.service.ts</context>
-          <context context-type="linenumber">58</context>
+          <context context-type="linenumber">71</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1245343823699368872" datatype="html">
         <source>Uploading...</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/services/upload-documents.service.ts</context>
-          <context context-type="linenumber">71</context>
+          <context context-type="linenumber">84</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1405142710727603568" datatype="html">
         <source>HTTP error: <x id="PH" equiv-text="error.status"/> <x id="PH_1" equiv-text="error.statusText"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/services/upload-documents.service.ts</context>
-          <context context-type="linenumber">96</context>
+          <context context-type="linenumber">109</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8923330365979759722" datatype="html">
         <source>Document processing failed.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/services/upload-documents.service.ts</context>
-          <context context-type="linenumber">155</context>
+          <context context-type="linenumber">168</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2119857572761283468" datatype="html">

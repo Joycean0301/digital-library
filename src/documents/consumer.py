@@ -31,6 +31,7 @@ from documents.models import CustomField
 from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import DocumentType
+from documents.models import Note
 from documents.models import StoragePath
 from documents.models import Tag
 from documents.models import WorkflowTrigger
@@ -903,6 +904,12 @@ class ConsumerPlugin(
         if self.metadata.citation is not None:
             document.citation = self.metadata.citation
 
+        if (
+            self.metadata.parent_id is not None
+            and Document.objects.filter(pk=self.metadata.parent_id).exists()
+        ):
+            document.parent_id = self.metadata.parent_id
+
         if self.metadata.owner_id:
             document.owner = User.objects.get(
                 pk=self.metadata.owner_id,
@@ -939,6 +946,13 @@ class ConsumerPlugin(
                     value_field_name: self.metadata.custom_fields.get(field.id, None),
                 }
                 CustomFieldInstance.objects.create(**args)  # adds to document
+
+        if self.metadata.note:
+            Note.objects.create(
+                document=document,
+                note=self.metadata.note,
+                user=document.owner,
+            )
 
     def _write(self, source, target) -> None:
         with (

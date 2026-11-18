@@ -360,6 +360,42 @@ class TestConsumer(
         self.assertEqual(document.citation, citation)
         self._assert_first_last_send_progress()
 
+    def testOverrideParentAndNote(self) -> None:
+        owner = User.objects.create_user(username="uploader")
+        parent = Document.objects.create(
+            title="parent",
+            checksum="parent-checksum",
+            mime_type="application/pdf",
+        )
+
+        with self.get_consumer(
+            self.get_test_file(),
+            DocumentMetadataOverrides(
+                owner_id=owner.pk,
+                parent_id=parent.pk,
+                note="Ghi chú khi tải lên",
+            ),
+        ) as consumer:
+            consumer.run()
+
+        document = Document.objects.exclude(pk=parent.pk).get()
+        self.assertEqual(document.parent_id, parent.pk)
+        notes = list(document.notes.all())
+        self.assertEqual(len(notes), 1)
+        self.assertEqual(notes[0].note, "Ghi chú khi tải lên")
+        self.assertEqual(notes[0].user, owner)
+
+    def testOverrideMissingParentIsIgnored(self) -> None:
+        with self.get_consumer(
+            self.get_test_file(),
+            DocumentMetadataOverrides(parent_id=999999),
+        ) as consumer:
+            consumer.run()
+
+        document = Document.objects.get()
+        self.assertIsNone(document.parent_id)
+        self.assertEqual(document.notes.count(), 0)
+
     def testOverrideCorrespondent(self) -> None:
         c = Correspondent.objects.create(name="test")
 

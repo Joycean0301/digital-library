@@ -68,6 +68,10 @@ describe('UploadDocumentsService', () => {
       tags: [4, 5],
       created: '2024-03-25',
       archive_serial_number: 17,
+      note: 'Ghi chú',
+      parent: 9,
+      citation: { type: 'book', title: 'Sách' },
+      custom_fields: { '5': 'abc' },
     })
     const req = httpTestingController.expectOne(
       `${environment.apiBaseUrl}documents/post_document/`
@@ -79,6 +83,15 @@ describe('UploadDocumentsService', () => {
     expect(body.getAll('tags')).toEqual(['4', '5'])
     expect(body.get('created')).toEqual('2024-03-25T00:00:00')
     expect(body.get('archive_serial_number')).toEqual('17')
+    expect(body.get('note')).toEqual('Ghi chú')
+    expect(body.get('parent')).toEqual('9')
+    expect(JSON.parse(body.get('citation') as string)).toEqual({
+      type: 'book',
+      title: 'Sách',
+    })
+    expect(JSON.parse(body.get('custom_fields') as string)).toEqual({
+      '5': 'abc',
+    })
     req.flush('123-456')
 
     uploadDocumentsService.uploadFile(file)
@@ -88,6 +101,8 @@ describe('UploadDocumentsService', () => {
     const plainBody = plain.request.body as FormData
     expect(plainBody.get('title')).toBeNull()
     expect(plainBody.getAll('tags')).toEqual([])
+    expect(plainBody.get('citation')).toBeNull()
+    expect(plainBody.get('custom_fields')).toBeNull()
     plain.flush('123-456')
   })
 

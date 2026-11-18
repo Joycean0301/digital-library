@@ -2159,6 +2159,71 @@ class TestDocumentApi(DirectoriesMixin, ConsumeTaskMixin, APITestCase):
         self.assertIsNone(overrides.tag_ids)
         self.assertEqual(500, overrides.asn)
 
+    def test_upload_with_note_parent_and_citation(self) -> None:
+        self.consume_file_mock.return_value = celery.result.AsyncResult(
+            id=str(uuid.uuid4()),
+        )
+        parent = Document.objects.create(
+            title="parent",
+            checksum="parent",
+            mime_type="application/pdf",
+        )
+        citation = {
+            "type": "book",
+            "title": "Sách mẫu",
+            "author": [{"family": "Nguyễn", "given": "Văn A"}],
+            "issued": {"date-parts": [[2024]]},
+            "publisher": "NXB Giáo dục",
+        }
+
+        with (Path(__file__).parent / "samples" / "simple.pdf").open("rb") as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {
+                    "document": f,
+                    "note": "Ghi chú",
+                    "parent": parent.pk,
+                    "citation": json.dumps(citation),
+                },
+            )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        _, overrides = self.assert_queue_consumption_task_call_args()
+        self.assertEqual(overrides.note, "Ghi chú")
+        self.assertEqual(overrides.parent_id, parent.pk)
+        self.assertEqual(overrides.citation, citation)
+
+    def test_upload_rejects_bad_citation_and_hidden_parent(self) -> None:
+        other = User.objects.create_user(username="other-owner")
+        hidden = Document.objects.create(
+            title="hidden",
+            checksum="hidden",
+            mime_type="application/pdf",
+            owner=other,
+        )
+        uploader = User.objects.create_user(username="plain-uploader")
+        uploader.user_permissions.add(
+            *Permission.objects.filter(codename__in=["add_document", "view_document"]),
+        )
+        self.client.force_authenticate(uploader)
+
+        with (Path(__file__).parent / "samples" / "simple.pdf").open("rb") as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {"document": f, "parent": hidden.pk},
+            )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("parent", response.data)
+
+        with (Path(__file__).parent / "samples" / "simple.pdf").open("rb") as f:
+            response = self.client.post(
+                "/api/documents/post_document/",
+                {"document": f, "citation": json.dumps({"type": "poem"})},
+            )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("citation", response.data)
+        self.consume_file_mock.assert_not_called()
+
     def test_upload_with_custom_fields(self) -> None:
         self.consume_file_mock.return_value = celery.result.AsyncResult(
             id=str(uuid.uuid4()),

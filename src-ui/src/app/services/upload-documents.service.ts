@@ -23,6 +23,12 @@ export interface UploadMetadata {
   /** ISO date, e.g. 2024-03-25 */
   created?: string
   archive_serial_number?: number
+  note?: string
+  parent?: number
+  /** CSL-JSON citation */
+  citation?: object
+  /** custom field id -> value */
+  custom_fields?: { [id: string]: any }
 }
 
 @Injectable({
@@ -53,6 +59,13 @@ export class UploadDocumentsService {
         'archive_serial_number',
         metadata.archive_serial_number.toString()
       )
+    if (metadata?.note) formData.append('note', metadata.note)
+    if (metadata?.parent != null)
+      formData.append('parent', metadata.parent.toString())
+    if (metadata?.citation)
+      formData.append('citation', JSON.stringify(metadata.citation))
+    if (metadata?.custom_fields && Object.keys(metadata.custom_fields).length)
+      formData.append('custom_fields', JSON.stringify(metadata.custom_fields))
     let status = this.websocketStatusService.newFileUpload(file.name)
 
     status.message = $localize`Connecting...`

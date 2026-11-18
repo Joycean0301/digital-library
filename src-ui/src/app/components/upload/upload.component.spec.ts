@@ -41,6 +41,12 @@ function row(overrides: Partial<BulkUploadRow>): BulkUploadRow {
     tag_names: [],
     created: null,
     archive_serial_number: null,
+    note: null,
+    parent: null,
+    parent_title: null,
+    citation: null,
+    custom_fields: {},
+    custom_field_names: [],
     errors: [],
     ...overrides,
   }
@@ -213,6 +219,12 @@ describe('UploadComponent', () => {
             tags: [3, 4],
             created: '2024-03-25',
             archive_serial_number: 17,
+            note: 'Ghi chú',
+            parent: 9,
+            parent_title: 'Văn bản gốc',
+            citation: { type: 'book', title: 'Hợp đồng' },
+            custom_fields: { '5': 'abc' },
+            custom_field_names: ['Số hiệu'],
           }),
           row({ row: 3, path: 'khong-co.pdf' }),
         ],
@@ -225,6 +237,12 @@ describe('UploadComponent', () => {
     expect(
       fixture.debugElement.queryAll(By.css('.bulk-rows tbody tr'))
     ).toHaveLength(2)
+    const extra = fixture.debugElement.query(By.css('.extra-info')).nativeElement
+      .textContent
+    expect(extra).toContain('#9 Văn bản gốc')
+    expect(extra).toContain('Has a note')
+    expect(extra).toContain('Has a citation')
+    expect(extra).toContain('Số hiệu')
 
     const uploadSpy = jest
       .spyOn(uploadDocumentsService, 'uploadFile')
@@ -239,6 +257,10 @@ describe('UploadComponent', () => {
       tags: [3, 4],
       created: '2024-03-25',
       archive_serial_number: 17,
+      note: 'Ghi chú',
+      parent: 9,
+      citation: { type: 'book', title: 'Hợp đồng' },
+      custom_fields: { '5': 'abc' },
     })
     expect(infoSpy).toHaveBeenCalled()
 

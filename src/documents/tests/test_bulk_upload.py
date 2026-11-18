@@ -15,6 +15,7 @@ from documents.bulk_upload import DATA_SHEET
 from documents.bulk_upload import GUIDE_SHEET
 from documents.bulk_upload import LISTS_SHEET
 from documents.models import Correspondent
+from documents.models import CustomField
 from documents.models import Document
 from documents.models import DocumentType
 from documents.models import Tag
@@ -96,7 +97,7 @@ class TestBulkUpload(DirectoriesMixin, APITestCase):
         response = self.client.post(PARSE_URL, {"file": buffer}, format="multipart")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         row = response.data["rows"][0]
-        self.assertEqual(row["path"], "hop-dong/vb001.pdf")
+        self.assertEqual(row["path"], "vb001.pdf")
         self.assertEqual(row["errors"], [])
 
     def test_parse_valid_rows(self) -> None:
@@ -188,3 +189,334 @@ class TestBulkUpload(DirectoriesMixin, APITestCase):
             self._parse([["a.pdf"]]).status_code,
             status.HTTP_403_FORBIDDEN,
         )
+
+    def _col(self, header: str) -> int:
+        return HEADERS.index(header)
+
+    def _row(self, **cells) -> list:
+        row = [None] * len(HEADERS)
+        for header, value in cells.items():
+            row[self._col(header)] = value
+        return row
+
+    def test_template_example_uses_real_values_only(self) -> None:
+        workbook = load_workbook(io.BytesIO(self.client.get(TEMPLATE_URL).content))
+        example = [c.value for c in workbook[DATA_SHEET][2]]
+        self.assertEqual(example[0], "vb001.pdf")
+        # first value of the real (sorted) lists, never an invented name
+        self.assertEqual(example[self._col("Đối tác")], "Công ty ABC")
+        self.assertEqual(example[self._col("Loại tài liệu")], "Hợp đồng")
+        self.assertEqual(example[self._col("Nhãn")], "2024")
+        for header in ("Ghi chú", "Tài liệu cha", "Loại trích dẫn", "Tác giả"):
+            self.assertIsNone(example[self._col(header)])
+
+    def test_template_example_is_empty_without_lists(self) -> None:
+        Correspondent.objects.all().delete()
+        DocumentType.objects.all().delete()
+        Tag.objects.all().delete()
+        workbook = load_workbook(io.BytesIO(self.client.get(TEMPLATE_URL).content))
+        example = [c.value for c in workbook[DATA_SHEET][2]]
+        self.assertIsNone(example[self._col("Đối tác")])
+        self.assertIsNone(example[self._col("Loại tài liệu")])
+        self.assertIsNone(example[self._col("Nhãn")])
+
+    def test_template_is_dynamic(self) -> None:
+        self.user.user_permissions.add(
+            *Permission.objects.filter(
+                codename__in=["view_customfield", "view_document"],
+            ),
+        )
+        CustomField.objects.create(
+            name="Số hiệu",
+            data_type=CustomField.FieldDataType.STRING,
+        )
+        CustomField.objects.create(
+            name="Mức độ",
+            data_type=CustomField.FieldDataType.SELECT,
+            extra_data={
+                "select_options": [
+                    {"id": "a1", "label": "Thường"},
+                    {"id": "b2", "label": "Mật"},
+                ],
+            },
+        )
+        CustomField.objects.create(
+            name="Đã ký",
+            data_type=CustomField.FieldDataType.BOOL,
+        )
+        parent = Document.objects.create(
+            title="Văn bản gốc",
+            checksum="p",
+            mime_type="application/pdf",
+        )
+        new_tag = Tag.objects.create(name="Mới thêm")
+        self.user = User.objects.get(pk=self.user.pk)
+        self.client.force_authenticate(self.user)
+
+        workbook = load_workbook(io.BytesIO(self.client.get(TEMPLATE_URL).content))
+        headers = [c.value for c in workbook[DATA_SHEET][1]]
+        for name in ("Số hiệu", "Mức độ", "Đã ký"):
+            self.assertIn(name, headers)
+        for header in ("Ghi chú", "Tài liệu cha", "Loại trích dẫn", "Nhà xuất bản"):
+            self.assertIn(header, headers)
+
+        lists = workbook[LISTS_SHEET]
+        list_headers = [c.value for c in lists[1]]
+        columns = {
+            header: [
+                row[index]
+                for row in lists.iter_rows(min_row=2, values_only=True)
+                if row[index] is not None
+            ]
+            for index, header in enumerate(list_headers)
+            if header
+        }
+        self.assertIn(new_tag.name, columns["Nhãn"])
+        self.assertIn(
+            f"{parent.pk} - Văn bản gốc",
+            columns["Tài liệu cha (ID - Tiêu đề)"],
+        )
+        self.assertEqual(columns["Mức độ"], ["Thường", "Mật"])
+        self.assertIn("Số hiệu", columns["Trường tùy chỉnh"])
+
+        validations = {
+            str(v.sqref): (v.formula1, v.showErrorMessage)
+            for v in workbook[DATA_SHEET].data_validations.dataValidation
+        }
+
+        def column_letter(header: str) -> str:
+            from openpyxl.utils import get_column_letter
+
+            return get_column_letter(headers.index(header) + 1)
+
+        corr = validations[
+            f"{column_letter('Đối tác')}2:{column_letter('Đối tác')}1000"
+        ]
+        self.assertIn(LISTS_SHEET, corr[0])
+        self.assertTrue(corr[1])
+        tag_validation = validations[
+            f"{column_letter('Nhãn')}2:{column_letter('Nhãn')}1000"
+        ]
+        self.assertFalse(tag_validation[1])
+        self.assertIn(
+            f"{column_letter('Mức độ')}2:{column_letter('Mức độ')}1000",
+            validations,
+        )
+        self.assertIn(
+            f"{column_letter('Đã ký')}2:{column_letter('Đã ký')}1000",
+            validations,
+        )
+
+    def test_custom_fields_hidden_without_permission(self) -> None:
+        CustomField.objects.create(
+            name="Số hiệu",
+            data_type=CustomField.FieldDataType.STRING,
+        )
+        workbook = load_workbook(io.BytesIO(self.client.get(TEMPLATE_URL).content))
+        self.assertNotIn("Số hiệu", [c.value for c in workbook[DATA_SHEET][1]])
+
+    def test_parse_note_and_parent(self) -> None:
+        other = User.objects.create_user(username="someone")
+        parent = Document.objects.create(
+            title="Văn bản gốc",
+            checksum="p",
+            mime_type="application/pdf",
+        )
+        hidden = Document.objects.create(
+            title="Ẩn",
+            checksum="h",
+            mime_type="application/pdf",
+            owner=other,
+        )
+        response = self._parse(
+            [
+                self._row(
+                    **{
+                        "Đường dẫn": "a.pdf",
+                        "Ghi chú": "Ghi chú 1",
+                        "Tài liệu cha": parent.pk,
+                    },
+                ),
+                self._row(
+                    **{
+                        "Đường dẫn": "b.pdf",
+                        "Tài liệu cha": f"{parent.pk} - Văn bản gốc",
+                    },
+                ),
+                self._row(**{"Đường dẫn": "c.pdf", "Tài liệu cha": "văn bản gốc"}),
+                self._row(**{"Đường dẫn": "d.pdf", "Tài liệu cha": hidden.pk}),
+                self._row(**{"Đường dẫn": "e.pdf", "Tài liệu cha": "Không có"}),
+            ],
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rows = response.data["rows"]
+        self.assertEqual(rows[0]["note"], "Ghi chú 1")
+        for row in rows[:3]:
+            self.assertEqual(row["errors"], [])
+            self.assertEqual(row["parent"], parent.pk)
+            self.assertEqual(row["parent_title"], "Văn bản gốc")
+        self.assertEqual(len(rows[3]["errors"]), 1)
+        self.assertEqual(len(rows[4]["errors"]), 1)
+
+    def test_parse_citation(self) -> None:
+        response = self._parse(
+            [
+                self._row(
+                    **{
+                        "Đường dẫn": "sach.pdf",
+                        "Loại trích dẫn": "Sách",
+                        "Tác giả": "Nguyễn, Văn A; Trần, Thị B",
+                        "Năm xuất bản": 2024,
+                        "Nhà xuất bản": "NXB Giáo dục",
+                        "Lần xuất bản": 2,
+                    },
+                ),
+                self._row(
+                    **{
+                        "Đường dẫn": "bai.pdf",
+                        "Tiêu đề": "Bài báo khoa học",
+                        "Loại trích dẫn": "Bài báo",
+                        "Tên tạp chí": "Tạp chí KH",
+                        "Tập": 3,
+                        "Trang": "12-25",
+                        "DOI": "10.1000/xyz123",
+                    },
+                ),
+                self._row(**{"Đường dẫn": "x.pdf", "Tác giả": "Nguyễn, A"}),
+                self._row(
+                    **{
+                        "Đường dẫn": "y.pdf",
+                        "Loại trích dẫn": "Sách",
+                        "Tên tạp chí": "Sai chỗ",
+                    },
+                ),
+                self._row(
+                    **{
+                        "Đường dẫn": "z.pdf",
+                        "Loại trích dẫn": "Sách",
+                        "Năm xuất bản": "năm ngoái",
+                    },
+                ),
+            ],
+        )
+        rows = response.data["rows"]
+        self.assertEqual(rows[0]["errors"], [])
+        self.assertEqual(
+            rows[0]["citation"],
+            {
+                "type": "book",
+                "title": "sach",
+                "author": [
+                    {"family": "Nguyễn", "given": "Văn A"},
+                    {"family": "Trần", "given": "Thị B"},
+                ],
+                "issued": {"date-parts": [[2024]]},
+                "publisher": "NXB Giáo dục",
+                "edition": "2",
+            },
+        )
+        self.assertEqual(rows[1]["errors"], [])
+        self.assertEqual(rows[1]["citation"]["type"], "article-journal")
+        self.assertEqual(rows[1]["citation"]["title"], "Bài báo khoa học")
+        self.assertEqual(rows[1]["citation"]["volume"], "3")
+        self.assertEqual(rows[1]["citation"]["DOI"], "10.1000/xyz123")
+        for row in rows[2:]:
+            self.assertEqual(len(row["errors"]), 1, row)
+            self.assertIsNone(row["citation"])
+
+    def test_parse_custom_fields(self) -> None:
+        self.user.user_permissions.add(
+            *Permission.objects.filter(
+                codename__in=["view_customfield", "view_document"],
+            ),
+        )
+        self.user = User.objects.get(pk=self.user.pk)
+        self.client.force_authenticate(self.user)
+        linked = Document.objects.create(
+            title="Liên kết",
+            checksum="l",
+            mime_type="application/pdf",
+        )
+        types = CustomField.FieldDataType
+        fields = {
+            "Văn bản": CustomField.objects.create(
+                name="Văn bản",
+                data_type=types.STRING,
+            ),
+            "Ngày ký": CustomField.objects.create(name="Ngày ký", data_type=types.DATE),
+            "Đã ký": CustomField.objects.create(name="Đã ký", data_type=types.BOOL),
+            "Số trang": CustomField.objects.create(
+                name="Số trang",
+                data_type=types.INT,
+            ),
+            "Tỉ lệ": CustomField.objects.create(name="Tỉ lệ", data_type=types.FLOAT),
+            "Giá trị": CustomField.objects.create(
+                name="Giá trị",
+                data_type=types.MONETARY,
+            ),
+            "Website": CustomField.objects.create(name="Website", data_type=types.URL),
+            "Mức độ": CustomField.objects.create(
+                name="Mức độ",
+                data_type=types.SELECT,
+                extra_data={"select_options": [{"id": "s1", "label": "Mật"}]},
+            ),
+            "Liên quan": CustomField.objects.create(
+                name="Liên quan",
+                data_type=types.DOCUMENTLINK,
+            ),
+        }
+        headers = [*HEADERS, *fields.keys()]
+        good = (
+            ["a.pdf"]
+            + [None] * (len(HEADERS) - 1)
+            + [
+                "abc",
+                "25/03/2024",
+                "Có",
+                12,
+                "1,5",
+                "VND1500000",
+                "https://example.com",
+                "mật",
+                f"{linked.pk}",
+            ]
+        )
+        bad = (
+            ["b.pdf"]
+            + [None] * (len(HEADERS) - 1)
+            + [
+                "x" * 200,
+                "hôm qua",
+                "có lẽ",
+                "mười",
+                "nhiều",
+                "rất nhiều",
+                "không phải url",
+                "Không có",
+                "999999",
+            ]
+        )
+        response = self._parse([good, bad], headers=headers)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        ok, wrong = response.data["rows"]
+        self.assertEqual(ok["errors"], [])
+        values = {
+            name: ok["custom_fields"][str(field.pk)] for name, field in fields.items()
+        }
+        self.assertEqual(
+            values,
+            {
+                "Văn bản": "abc",
+                "Ngày ký": "2024-03-25",
+                "Đã ký": True,
+                "Số trang": 12,
+                "Tỉ lệ": 1.5,
+                "Giá trị": "VND1500000.00",
+                "Website": "https://example.com",
+                "Mức độ": "s1",
+                "Liên quan": [linked.pk],
+            },
+        )
+        self.assertEqual(set(ok["custom_field_names"]), set(fields))
+        self.assertEqual(len(wrong["errors"]), len(fields))
+        self.assertEqual(wrong["custom_fields"], {})
