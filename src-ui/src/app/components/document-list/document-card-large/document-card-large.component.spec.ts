@@ -98,6 +98,7 @@ describe('DocumentCardLargeComponent', () => {
     fixture.componentRef.setInput('document', { ...doc })
     fixture.detectChanges()
     expect(downloadLink()).toBeDefined()
+    expect(component.getDownloadUrl()).toContain('original=true')
   })
 
   it('should show the card', () => {

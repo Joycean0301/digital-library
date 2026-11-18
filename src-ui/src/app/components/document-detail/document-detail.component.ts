@@ -322,7 +322,6 @@ export class DocumentDetailComponent
   readonly customFields = signal<CustomField[]>(undefined)
 
   readonly downloading = signal(false)
-  public useFormattedFilename: boolean = false
 
   public readonly CustomFieldDataType = CustomFieldDataType
 
@@ -1664,14 +1663,14 @@ export class DocumentDetailComponent
       : this.selectedVersionId()
   }
 
-  download(original: boolean = false) {
+  // Always downloads the original file, with its stored filename.
+  download() {
     this.downloading.set(true)
     const selectedVersionId = this.getSelectedNonLatestVersionId()
     const downloadUrl = this.documentsService.getDownloadUrl(
       this.documentId(),
-      original,
-      selectedVersionId,
-      this.useFormattedFilename
+      true,
+      selectedVersionId
     )
     this.http
       .get(downloadUrl, { observe: 'response', responseType: 'blob' })

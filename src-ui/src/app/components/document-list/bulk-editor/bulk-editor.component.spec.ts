@@ -4,7 +4,6 @@ import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing'
-import { EventEmitter, signal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap'
@@ -31,7 +30,6 @@ import {
   SelectionData,
 } from 'src/app/services/rest/document.service'
 import { GroupService } from 'src/app/services/rest/group.service'
-import { ShareLinkBundleService } from 'src/app/services/rest/share-link-bundle.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { SettingsService } from 'src/app/services/settings.service'
@@ -42,8 +40,6 @@ import { CustomFieldEditDialogComponent } from '../../common/edit-dialog/custom-
 import { DocumentTypeEditDialogComponent } from '../../common/edit-dialog/document-type-edit-dialog/document-type-edit-dialog.component'
 import { TagEditDialogComponent } from '../../common/edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
 import { FilterableDropdownComponent } from '../../common/filterable-dropdown/filterable-dropdown.component'
-import { ShareLinkBundleDialogComponent } from '../../common/share-link-bundle-dialog/share-link-bundle-dialog.component'
-import { ShareLinkBundleManageDialogComponent } from '../../common/share-link-bundle-manage-dialog/share-link-bundle-manage-dialog.component'
 import { BulkEditorComponent } from './bulk-editor.component'
 
 const selectionData: SelectionData = {
@@ -77,7 +73,6 @@ describe('BulkEditorComponent', () => {
   let documentTypeService: DocumentTypeService
   let customFieldsService: CustomFieldsService
   let httpTestingController: HttpTestingController
-  let shareLinkBundleService: ShareLinkBundleService
 
   beforeEach(async () => {
     TestBed.configureTestingModule({
@@ -147,15 +142,6 @@ describe('BulkEditorComponent', () => {
               }),
           },
         },
-        {
-          provide: ShareLinkBundleService,
-          useValue: {
-            createBundle: jest.fn(),
-            listAllBundles: jest.fn(),
-            rebuildBundle: jest.fn(),
-            delete: jest.fn(),
-          },
-        },
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
       ],
@@ -171,7 +157,6 @@ describe('BulkEditorComponent', () => {
     documentTypeService = TestBed.inject(DocumentTypeService)
     customFieldsService = TestBed.inject(CustomFieldsService)
     httpTestingController = TestBed.inject(HttpTestingController)
-    shareLinkBundleService = TestBed.inject(ShareLinkBundleService)
 
     fixture = TestBed.createComponent(BulkEditorComponent)
     component = fixture.componentInstance
@@ -195,53 +180,23 @@ describe('BulkEditorComponent', () => {
     expect(component.tagSelectionModel.selectionSize()).toEqual(1)
   })
 
-  it('should allow sending an all-filtered selection that fits on the current page', () => {
+  it('should not show the actions or send menus', () => {
+    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
     jest
       .spyOn(documentListViewService, 'hasSelection', 'get')
       .mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'allSelected', 'get')
-      .mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'selectedCount', 'get')
-      .mockReturnValue(5)
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([1, 2, 3, 4, 5]))
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-
     fixture.detectChanges()
-
-    expect(component.canSendSelection).toBe(true)
+    expect(fixture.debugElement.query(By.css('#dropdownSelect'))).toBeNull()
+    expect(fixture.debugElement.query(By.css('#dropdownSend'))).toBeNull()
     expect(
-      fixture.debugElement.query(By.css('#dropdownSend')).nativeElement.disabled
-    ).toBe(false)
-  })
-
-  it('should prevent sending an all-filtered selection spanning multiple pages', () => {
-    jest
-      .spyOn(documentListViewService, 'hasSelection', 'get')
-      .mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'allSelected', 'get')
-      .mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'selectedCount', 'get')
-      .mockReturnValue(6)
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([1, 2, 3, 4, 5]))
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-
-    fixture.detectChanges()
-
-    expect(component.canSendSelection).toBe(false)
+      fixture.debugElement.query(By.css('.dropdown-toggle-split'))
+    ).toBeNull()
     expect(
-      fixture.debugElement.query(By.css('#dropdownSend')).nativeElement.disabled
+      fixture.debugElement.nativeElement.textContent.includes('Download')
     ).toBe(true)
   })
 
-  it('should hide download and send without download permission', () => {
+  it('should hide download without download permission', () => {
     jest
       .spyOn(permissionsService, 'currentUserCan')
       .mockImplementation(
@@ -252,7 +207,6 @@ describe('BulkEditorComponent', () => {
           )
       )
     fixture.detectChanges()
-    expect(fixture.debugElement.query(By.css('#dropdownSend'))).toBeNull()
     expect(
       fixture.debugElement.nativeElement.textContent.includes('Download')
     ).toBe(false)
@@ -969,42 +923,7 @@ describe('BulkEditorComponent', () => {
     expect(toastSpy).toHaveBeenCalled()
   })
 
-  it('should support redo ocr', () => {
-    let modal: NgbModalRef
-    modalService.activeInstances.subscribe((m) => (modal = m[0]))
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 3 }, { id: 4 }])
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([3, 4]))
-    jest
-      .spyOn(permissionsService, 'currentUserHasObjectPermissions')
-      .mockReturnValue(true)
-    component.showConfirmationDialogs = true
-    fixture.detectChanges()
-    component.reprocessSelected()
-    expect(modal).not.toBeUndefined()
-    modal.componentInstance.confirm()
-    let req = httpTestingController.expectOne(
-      `${environment.apiBaseUrl}documents/reprocess/`
-    )
-    req.flush(true)
-    expect(req.request.body).toEqual({
-      documents: [3, 4],
-    })
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=50&ordering=-created&truncate_content=true&include_selection_data=true`
-    ) // list reload
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
-    ) // listAllFilteredIds
-  })
-
-  it('should support rotate', () => {
-    let modal: NgbModalRef
-    modalService.activeInstances.subscribe((m) => (modal = m[0]))
+  it('should always bulk download the original files', () => {
     jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
     jest
       .spyOn(documentListViewService, 'documents', 'get')
@@ -1016,160 +935,16 @@ describe('BulkEditorComponent', () => {
       .spyOn(permissionsService, 'currentUserHasObjectPermissions')
       .mockReturnValue(true)
     fixture.detectChanges()
-    component.rotateSelected()
-    expect(modal).not.toBeUndefined()
-    modal.componentInstance.rotate()
-    modal.componentInstance.confirm()
-    let req = httpTestingController.expectOne(
-      `${environment.apiBaseUrl}documents/rotate/`
-    )
-    req.flush(true)
-    expect(req.request.body).toEqual({
-      documents: [3, 4],
-      degrees: 90,
-      source_mode: 'latest_version',
-    })
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=50&ordering=-created&truncate_content=true&include_selection_data=true`
-    ) // list reload
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
-    ) // listAllFilteredIds
-  })
-
-  it('should support merge', () => {
-    let modal: NgbModalRef
-    modalService.activeInstances.subscribe((m) => (modal = m[0]))
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 3 }, { id: 4 }])
-    jest.spyOn(documentService, 'getFew').mockReturnValue(
-      of({
-        all: [3, 4],
-        count: 2,
-        results: [{ id: 3 }, { id: 4 }],
-      })
-    )
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([3, 4]))
-    jest
-      .spyOn(permissionsService, 'currentUserHasObjectPermissions')
-      .mockReturnValue(true)
-    fixture.detectChanges()
-    component.mergeSelected()
-    expect(modal).not.toBeUndefined()
-    modal.componentInstance.metadataDocumentID.set(3)
-    modal.componentInstance.confirm()
-    let req = httpTestingController.expectOne(
-      `${environment.apiBaseUrl}documents/merge/`
-    )
-    req.flush(true)
-    expect(req.request.body).toEqual({
-      documents: [3, 4],
-      metadata_document_id: 3,
-    })
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=50&ordering=-created&truncate_content=true&include_selection_data=true`
-    ) // list reload
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
-    ) // listAllFilteredIds
-
-    // Test with Delete Originals enabled
-    modal.componentInstance.deleteOriginals.set(true)
-    modal.componentInstance.confirm()
-    req = httpTestingController.expectOne(
-      `${environment.apiBaseUrl}documents/merge/`
-    )
-    req.flush(true)
-    expect(req.request.body).toEqual({
-      documents: [3, 4],
-      metadata_document_id: 3,
-      delete_originals: true,
-    })
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=50&ordering=-created&truncate_content=true&include_selection_data=true`
-    ) // list reload
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
-    ) // listAllFilteredIds
-    expect(documentListViewService.selected.size).toEqual(0)
-
-    // Test with archiveFallback enabled
-    modal.componentInstance.deleteOriginals.set(false)
-    modal.componentInstance.archiveFallback.set(true)
-    modal.componentInstance.confirm()
-    req = httpTestingController.expectOne(
-      `${environment.apiBaseUrl}documents/merge/`
-    )
-    req.flush(true)
-    expect(req.request.body).toEqual({
-      documents: [3, 4],
-      metadata_document_id: 3,
-      archive_fallback: true,
-    })
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=50&ordering=-created&truncate_content=true&include_selection_data=true`
-    ) // list reload
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
-    ) // listAllFilteredIds
-    expect(documentListViewService.selected.size).toEqual(0)
-  })
-
-  it('should support bulk download with archive, originals or both and file formatting', () => {
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 3 }, { id: 4 }])
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([3, 4]))
-    jest
-      .spyOn(permissionsService, 'currentUserHasObjectPermissions')
-      .mockReturnValue(true)
-    component.downloadForm.get('downloadFileTypeArchive').patchValue(true)
-    fixture.detectChanges()
-    let downloadSpy = jest.spyOn(documentService, 'bulkDownload')
-    downloadSpy.mockReturnValue(of(new Blob()))
-    //archive
-    component.downloadSelected()
-    expect(downloadSpy).toHaveBeenCalledWith(
-      { documents: [3, 4] },
-      'archive',
-      false
-    )
-    //originals
-    component.downloadForm.get('downloadFileTypeArchive').patchValue(false)
-    component.downloadForm.get('downloadFileTypeOriginals').patchValue(true)
+    const downloadSpy = jest
+      .spyOn(documentService, 'bulkDownload')
+      .mockReturnValue(of(new Blob()))
     component.downloadSelected()
     expect(downloadSpy).toHaveBeenCalledWith(
       { documents: [3, 4] },
       'originals',
       false
     )
-    //both
-    component.downloadForm.get('downloadFileTypeArchive').patchValue(true)
-    component.downloadSelected()
-    expect(downloadSpy).toHaveBeenCalledWith(
-      { documents: [3, 4] },
-      'both',
-      false
-    )
-    //formatting
-    component.downloadForm.get('downloadUseFormatting').patchValue(true)
-    component.downloadSelected()
-    expect(downloadSpy).toHaveBeenCalledWith(
-      { documents: [3, 4] },
-      'both',
-      true
-    )
-
-    httpTestingController.match(
-      `${environment.apiBaseUrl}documents/bulk_download/`
-    )
+    expect(component.awaitingDownload()).toBe(false)
   })
 
   it('should support bulk permissions update', () => {
@@ -1478,137 +1253,5 @@ describe('BulkEditorComponent', () => {
     httpTestingController.match(
       `${environment.apiBaseUrl}documents/?page=1&page_size=100000&fields=id`
     ) // listAllFilteredIds
-  })
-
-  it('should create share link bundle and enable manage callback', () => {
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 5 }, { id: 7 }] as any)
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([5, 7]))
-
-    const confirmClicked = new EventEmitter<void>()
-    const modalRef: Partial<NgbModalRef> = {
-      close: jest.fn(),
-      componentInstance: {
-        documents: [],
-        setDocuments(docs) {
-          this.documents = docs
-        },
-        confirmClicked,
-        payload: {
-          document_ids: [5, 7],
-          file_version: 'archive',
-          expiration_days: 7,
-        },
-        loading: signal(false),
-        buttonsEnabled: true,
-        copied: signal(false),
-      },
-    }
-
-    const openSpy = jest.spyOn(modalService, 'open')
-    openSpy.mockReturnValueOnce(modalRef as NgbModalRef)
-    openSpy.mockReturnValueOnce({} as NgbModalRef)
-    ;(shareLinkBundleService.createBundle as jest.Mock).mockReturnValueOnce(
-      of({ id: 42 })
-    )
-    const toastInfoSpy = jest.spyOn(toastService, 'showInfo')
-
-    component.createShareLinkBundle()
-
-    expect(openSpy).toHaveBeenNthCalledWith(
-      1,
-      ShareLinkBundleDialogComponent,
-      expect.objectContaining({ backdrop: 'static', size: 'lg' })
-    )
-
-    const dialogInstance = modalRef.componentInstance as any
-    expect(dialogInstance.documents).toEqual([{ id: 5 }, { id: 7 }])
-
-    confirmClicked.emit()
-
-    expect(shareLinkBundleService.createBundle).toHaveBeenCalledWith({
-      document_ids: [5, 7],
-      file_version: 'archive',
-      expiration_days: 7,
-    })
-    expect(dialogInstance.loading()).toBe(false)
-    expect(dialogInstance.buttonsEnabled).toBe(false)
-    expect(dialogInstance.createdBundle).toEqual({ id: 42 })
-    expect(typeof dialogInstance.onOpenManage).toBe('function')
-    expect(toastInfoSpy).toHaveBeenCalledWith(
-      $localize`Share link bundle creation requested.`
-    )
-
-    dialogInstance.onOpenManage()
-    expect(modalRef.close).toHaveBeenCalled()
-    expect(openSpy).toHaveBeenNthCalledWith(
-      2,
-      ShareLinkBundleManageDialogComponent,
-      expect.objectContaining({ backdrop: 'static', size: 'lg' })
-    )
-    openSpy.mockRestore()
-  })
-
-  it('should handle share link bundle creation errors', () => {
-    jest.spyOn(permissionsService, 'currentUserCan').mockReturnValue(true)
-    jest
-      .spyOn(documentListViewService, 'documents', 'get')
-      .mockReturnValue([{ id: 9 }] as any)
-    jest
-      .spyOn(documentListViewService, 'selected', 'get')
-      .mockReturnValue(new Set([9]))
-
-    const confirmClicked = new EventEmitter<void>()
-    const modalRef: Partial<NgbModalRef> = {
-      componentInstance: {
-        documents: [],
-        setDocuments(docs) {
-          this.documents = docs
-        },
-        confirmClicked,
-        payload: {
-          document_ids: [9],
-          file_version: 'original',
-          expiration_days: null,
-        },
-        loading: signal(false),
-        buttonsEnabled: true,
-      },
-    }
-
-    const openSpy = jest
-      .spyOn(modalService, 'open')
-      .mockReturnValue(modalRef as NgbModalRef)
-    ;(shareLinkBundleService.createBundle as jest.Mock).mockReturnValueOnce(
-      throwError(() => new Error('bundle failure'))
-    )
-    const toastErrorSpy = jest.spyOn(toastService, 'showError')
-
-    component.createShareLinkBundle()
-
-    const dialogInstance = modalRef.componentInstance as any
-    confirmClicked.emit()
-
-    expect(toastErrorSpy).toHaveBeenCalledWith(
-      $localize`Share link bundle creation is not available yet.`,
-      expect.any(Error)
-    )
-    expect(dialogInstance.loading()).toBe(false)
-    expect(dialogInstance.buttonsEnabled).toBe(true)
-    openSpy.mockRestore()
-  })
-
-  it('should open share link bundle management dialog', () => {
-    const openSpy = jest.spyOn(modalService, 'open')
-    component.manageShareLinkBundles()
-    expect(openSpy).toHaveBeenCalledWith(
-      ShareLinkBundleManageDialogComponent,
-      expect.objectContaining({ backdrop: 'static', size: 'lg' })
-    )
-    openSpy.mockRestore()
   })
 })

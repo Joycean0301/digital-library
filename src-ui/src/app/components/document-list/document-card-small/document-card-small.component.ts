@@ -112,7 +112,7 @@ export class DocumentCardSmallComponent
   }
 
   getDownloadUrl() {
-    return this.documentService.getDownloadUrl(this.document().id)
+    return this.documentService.getDownloadUrl(this.document().id, true)
   }
 
   get tagIDs() {

@@ -205,6 +205,9 @@ describe('SavedViewWidgetComponent', () => {
     expect(
       fixture.debugElement.queryAll(By.css('td a.btn'))[1].attributes['href']
     ).toEqual(component.getDownloadUrl(documentResults[0]))
+    expect(component.getDownloadUrl(documentResults[0])).toContain(
+      'original=true'
+    )
     jest.useRealTimers()
   })
 

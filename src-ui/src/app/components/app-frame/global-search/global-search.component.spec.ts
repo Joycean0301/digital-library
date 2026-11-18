@@ -378,7 +378,10 @@ describe('GlobalSearchComponent', () => {
     const doc = searchResults.documents[0]
     const openSpy = jest.spyOn(window, 'open')
     component.secondaryAction('document', doc)
-    expect(openSpy).toHaveBeenCalledWith(documentService.getDownloadUrl(doc.id))
+    expect(openSpy).toHaveBeenCalledWith(
+      documentService.getDownloadUrl(doc.id, true)
+    )
+    expect(openSpy.mock.calls[0][0]).toContain('original=true')
 
     const correspondent = searchResults.correspondents[0]
     const modalSpy = jest.spyOn(modalService, 'open')

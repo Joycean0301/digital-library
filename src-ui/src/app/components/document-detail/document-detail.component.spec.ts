@@ -2153,11 +2153,13 @@ describe('DocumentDetailComponent', () => {
     jest.spyOn(deviceDetectorService, 'isDesktop').mockReturnValue(false)
     component.download()
     httpTestingController
-      .expectOne(`${environment.apiBaseUrl}documents/${doc.id}/download/`)
+      .expectOne(
+        `${environment.apiBaseUrl}documents/${doc.id}/download/?original=true`
+      )
       .error(new ProgressEvent('failed'))
     expect(shareSpy).not.toHaveBeenCalled()
 
-    component.download(true)
+    component.download()
     httpTestingController
       .expectOne(
         `${environment.apiBaseUrl}documents/${doc.id}/download/?original=true`
@@ -2170,7 +2172,9 @@ describe('DocumentDetailComponent', () => {
     jest.spyOn(deviceDetectorService, 'isDesktop').mockReturnValue(true)
     component.download()
     httpTestingController
-      .expectOne(`${environment.apiBaseUrl}documents/${doc.id}/download/`)
+      .expectOne(
+        `${environment.apiBaseUrl}documents/${doc.id}/download/?original=true`
+      )
       .flush(new ArrayBuffer(100))
     expect(shareSpy).not.toHaveBeenCalled()
     expect(createSpy).toHaveBeenCalledWith('a')
@@ -2193,13 +2197,7 @@ describe('DocumentDetailComponent', () => {
 
     component.selectedVersionId.set(10)
     component.download()
-    expect(getDownloadUrlSpy).toHaveBeenNthCalledWith(
-      1,
-      doc.id,
-      false,
-      null,
-      false
-    )
+    expect(getDownloadUrlSpy).toHaveBeenNthCalledWith(1, doc.id, true, null)
     httpTestingController
       .expectOne('download-latest')
       .error(new ProgressEvent('failed'))
@@ -2212,13 +2210,7 @@ describe('DocumentDetailComponent', () => {
 
     component.selectedVersionId.set(doc.id)
     component.download()
-    expect(getDownloadUrlSpy).toHaveBeenNthCalledWith(
-      3,
-      doc.id,
-      false,
-      doc.id,
-      false
-    )
+    expect(getDownloadUrlSpy).toHaveBeenNthCalledWith(3, doc.id, true, doc.id)
     httpTestingController
       .expectOne('download-non-latest')
       .error(new ProgressEvent('failed'))
@@ -2241,13 +2233,7 @@ describe('DocumentDetailComponent', () => {
       .mockReturnValueOnce('print-no-version')
 
     component.download()
-    expect(getDownloadUrlSpy).toHaveBeenNthCalledWith(
-      1,
-      doc.id,
-      false,
-      null,
-      false
-    )
+    expect(getDownloadUrlSpy).toHaveBeenNthCalledWith(1, doc.id, true, null)
     httpTestingController
       .expectOne('download-no-version')
       .error(new ProgressEvent('failed'))

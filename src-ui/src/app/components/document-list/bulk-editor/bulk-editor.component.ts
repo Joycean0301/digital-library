@@ -6,17 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core'
-import {
-  FormControl,
-  FormGroup,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms'
-import {
-  NgbDropdownModule,
-  NgbModal,
-  NgbModalRef,
-} from '@ng-bootstrap/ng-bootstrap'
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap'
 import { saveAs } from 'file-saver'
 import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { first, map, Observable, Subject, switchMap, takeUntil } from 'rxjs'
@@ -40,23 +30,18 @@ import {
   DocumentBulkEditMethod,
   DocumentSelectionQuery,
   DocumentService,
-  MergeDocumentsRequest,
 } from 'src/app/services/rest/document.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
-import { ShareLinkBundleService } from 'src/app/services/rest/share-link-bundle.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { flattenTags } from 'src/app/utils/flatten-tags'
 import { queryParamsFromFilterRules } from 'src/app/utils/query-params'
-import { MergeConfirmDialogComponent } from '../../common/confirm-dialog/merge-confirm-dialog/merge-confirm-dialog.component'
-import { RotateConfirmDialogComponent } from '../../common/confirm-dialog/rotate-confirm-dialog/rotate-confirm-dialog.component'
 import { CorrespondentEditDialogComponent } from '../../common/edit-dialog/correspondent-edit-dialog/correspondent-edit-dialog.component'
 import { CustomFieldEditDialogComponent } from '../../common/edit-dialog/custom-field-edit-dialog/custom-field-edit-dialog.component'
 import { DocumentTypeEditDialogComponent } from '../../common/edit-dialog/document-type-edit-dialog/document-type-edit-dialog.component'
 import { EditDialogMode } from '../../common/edit-dialog/edit-dialog.component'
 import { TagEditDialogComponent } from '../../common/edit-dialog/tag-edit-dialog/tag-edit-dialog.component'
-import { EmailDocumentDialogComponent } from '../../common/email-document-dialog/email-document-dialog.component'
 import {
   ChangedItems,
   FilterableDropdownComponent,
@@ -64,8 +49,6 @@ import {
 } from '../../common/filterable-dropdown/filterable-dropdown.component'
 import { ToggleableItemState } from '../../common/filterable-dropdown/toggleable-dropdown-button/toggleable-dropdown-button.component'
 import { PermissionsDialogComponent } from '../../common/permissions-dialog/permissions-dialog.component'
-import { ShareLinkBundleDialogComponent } from '../../common/share-link-bundle-dialog/share-link-bundle-dialog.component'
-import { ShareLinkBundleManageDialogComponent } from '../../common/share-link-bundle-manage-dialog/share-link-bundle-manage-dialog.component'
 import { ComponentWithPermissions } from '../../with-permissions/with-permissions.component'
 import { CustomFieldsBulkEditDialogComponent } from './custom-fields-bulk-edit-dialog/custom-fields-bulk-edit-dialog.component'
 
@@ -76,9 +59,6 @@ import { CustomFieldsBulkEditDialogComponent } from './custom-fields-bulk-edit-d
   imports: [
     FilterableDropdownComponent,
     IfPermissionsDirective,
-    FormsModule,
-    ReactiveFormsModule,
-    NgbDropdownModule,
     NgxBootstrapIconsModule,
   ],
 })
@@ -98,7 +78,6 @@ export class BulkEditorComponent
   private customFieldService = inject(CustomFieldsService)
   private permissionService = inject(PermissionsService)
   private savedViewService = inject(SavedViewService)
-  private readonly shareLinkBundleService = inject(ShareLinkBundleService)
 
   tagSelectionModel = new FilterableDropdownSelectionModel(true)
   correspondentSelectionModel = new FilterableDropdownSelectionModel()
@@ -111,12 +90,6 @@ export class BulkEditorComponent
   readonly awaitingDownload = signal(false)
 
   unsubscribeNotifier: Subject<any> = new Subject()
-
-  downloadForm = new FormGroup({
-    downloadFileTypeArchive: new FormControl(true),
-    downloadFileTypeOriginals: new FormControl(false),
-    downloadUseFormatting: new FormControl(false),
-  })
 
   @Input()
   public disabled: boolean = false
@@ -220,27 +193,6 @@ export class BulkEditorComponent
           (result) => (this.customFieldsSelectionModel.items = result.results)
         )
     }
-
-    this.downloadForm
-      .get('downloadFileTypeArchive')
-      .valueChanges.pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe((newValue) => {
-        if (!newValue) {
-          this.downloadForm
-            .get('downloadFileTypeOriginals')
-            .patchValue(true, { emitEvent: false })
-        }
-      })
-    this.downloadForm
-      .get('downloadFileTypeOriginals')
-      .valueChanges.pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe((newValue) => {
-        if (!newValue) {
-          this.downloadForm
-            .get('downloadFileTypeArchive')
-            .patchValue(true, { emitEvent: false })
-        }
-      })
   }
 
   ngOnDestroy(): void {
@@ -786,43 +738,13 @@ export class BulkEditorComponent
 
   downloadSelected() {
     this.awaitingDownload.set(true)
-    let downloadFileType: string =
-      this.downloadForm.get('downloadFileTypeArchive').value &&
-      this.downloadForm.get('downloadFileTypeOriginals').value
-        ? 'both'
-        : this.downloadForm.get('downloadFileTypeArchive').value
-          ? 'archive'
-          : 'originals'
+    // Always the original files, with their stored filenames
     this.documentService
-      .bulkDownload(
-        this.getSelectionQuery(),
-        downloadFileType,
-        this.downloadForm.get('downloadUseFormatting').value
-      )
+      .bulkDownload(this.getSelectionQuery(), 'originals', false)
       .pipe(first())
       .subscribe((result: any) => {
         saveAs(result, 'documents.zip')
         this.awaitingDownload.set(false)
-      })
-  }
-
-  reprocessSelected() {
-    let modal = this.modalService.open(ConfirmDialogComponent, {
-      backdrop: 'static',
-    })
-    modal.componentInstance.title = $localize`Reprocess confirm`
-    modal.componentInstance.messageBold = $localize`This operation will permanently recreate the archive files for ${this.getSelectionSize()} selected document(s).`
-    modal.componentInstance.message = $localize`The archive files will be re-generated with the current settings.`
-    modal.componentInstance.btnClass = 'btn-danger'
-    modal.componentInstance.btnCaption = $localize`Proceed`
-    modal.componentInstance.confirmClicked
-      .pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe(() => {
-        modal.componentInstance.buttonsEnabled = false
-        this.executeDocumentAction(
-          modal,
-          this.documentService.reprocessDocuments(this.getSelectionQuery())
-        )
       })
   }
 
@@ -839,65 +761,6 @@ export class BulkEditorComponent
         })
       }
     )
-  }
-
-  rotateSelected() {
-    let modal = this.modalService.open(RotateConfirmDialogComponent, {
-      backdrop: 'static',
-      size: 'lg',
-    })
-    const rotateDialog = modal.componentInstance as RotateConfirmDialogComponent
-    rotateDialog.title = $localize`Rotate confirm`
-    rotateDialog.messageBold = $localize`This operation will add rotated versions of the ${this.getSelectionSize()} document(s).`
-    rotateDialog.btnClass = 'btn-danger'
-    rotateDialog.btnCaption = $localize`Proceed`
-    rotateDialog.documentID.set(Array.from(this.list.selected)[0])
-    rotateDialog.confirmClicked
-      .pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe(() => {
-        rotateDialog.buttonsEnabled = false
-        this.executeDocumentAction(
-          modal,
-          this.documentService.rotateDocuments(
-            this.getSelectionQuery(),
-            rotateDialog.degrees
-          )
-        )
-      })
-  }
-
-  mergeSelected() {
-    let modal = this.modalService.open(MergeConfirmDialogComponent, {
-      backdrop: 'static',
-    })
-    const mergeDialog = modal.componentInstance as MergeConfirmDialogComponent
-    mergeDialog.title = $localize`Merge confirm`
-    mergeDialog.messageBold = $localize`This operation will merge ${this.getSelectionSize()} selected documents into a new document.`
-    mergeDialog.btnCaption = $localize`Proceed`
-    mergeDialog.documentIDs.set(Array.from(this.list.selected))
-    mergeDialog.confirmClicked
-      .pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe(() => {
-        const args: MergeDocumentsRequest = {}
-        if (mergeDialog.metadataDocumentID() > -1) {
-          args.metadata_document_id = mergeDialog.metadataDocumentID()
-        }
-        if (mergeDialog.deleteOriginals()) {
-          args.delete_originals = true
-        }
-        if (mergeDialog.archiveFallback()) {
-          args.archive_fallback = true
-        }
-        mergeDialog.buttonsEnabled = false
-        this.executeDocumentAction(
-          modal,
-          this.documentService.mergeDocuments(mergeDialog.documentIDs(), args),
-          { deleteOriginals: !!args.delete_originals }
-        )
-        this.toastService.showInfo(
-          $localize`Merged document will be queued for consumption.`
-        )
-      })
   }
 
   public setCustomFieldValues(changedCustomFields: ChangedItems) {
@@ -933,81 +796,5 @@ export class BulkEditorComponent
         error
       )
     })
-  }
-
-  public get emailEnabled(): boolean {
-    return this.settings.get(SETTINGS_KEYS.EMAIL_ENABLED)
-  }
-
-  public get canSendSelection(): boolean {
-    return (
-      this.list.hasSelection &&
-      (!this.list.allSelected ||
-        this.list.selectedCount === this.list.selected.size)
-    )
-  }
-
-  createShareLinkBundle() {
-    const modal = this.modalService.open(ShareLinkBundleDialogComponent, {
-      backdrop: 'static',
-      size: 'lg',
-    })
-    const dialog = modal.componentInstance as ShareLinkBundleDialogComponent
-    const selectedDocuments = this.list.documents.filter((d) =>
-      this.list.selected.has(d.id)
-    )
-    dialog.setDocuments(selectedDocuments)
-    dialog.confirmClicked
-      .pipe(takeUntil(this.unsubscribeNotifier))
-      .subscribe(() => {
-        dialog.loading.set(true)
-        dialog.buttonsEnabled = false
-        this.shareLinkBundleService
-          .createBundle(dialog.payload)
-          .pipe(first())
-          .subscribe({
-            next: (result) => {
-              dialog.loading.set(false)
-              dialog.buttonsEnabled = false
-              dialog.createdBundle = result
-              dialog.copied.set(false)
-              dialog.payload = null
-              dialog.onOpenManage = () => {
-                modal.close()
-                this.manageShareLinkBundles()
-              }
-              this.toastService.showInfo(
-                $localize`Share link bundle creation requested.`
-              )
-            },
-            error: (error) => {
-              dialog.loading.set(false)
-              dialog.buttonsEnabled = true
-              this.toastService.showError(
-                $localize`Share link bundle creation is not available yet.`,
-                error
-              )
-            },
-          })
-      })
-  }
-
-  manageShareLinkBundles() {
-    this.modalService.open(ShareLinkBundleManageDialogComponent, {
-      backdrop: 'static',
-      size: 'lg',
-    })
-  }
-
-  emailSelected() {
-    const allHaveArchiveVersion = this.list.documents
-      .filter((d) => this.list.selected.has(d.id))
-      .every((doc) => !!doc.archived_file_name)
-
-    const modal = this.modalService.open(EmailDocumentDialogComponent, {
-      backdrop: 'static',
-    })
-    modal.componentInstance.documentIds.set(Array.from(this.list.selected))
-    modal.componentInstance.hasArchiveVersion.set(allHaveArchiveVersion)
   }
 }

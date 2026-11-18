@@ -205,7 +205,7 @@ export class GlobalSearchComponent implements OnInit {
     let size: string = 'md'
     switch (type) {
       case DataType.Document:
-        window.open(this.documentService.getDownloadUrl(object.id))
+        window.open(this.documentService.getDownloadUrl(object.id, true))
         break
       case DataType.Correspondent:
         editDialogComponent = CorrespondentEditDialogComponent
