@@ -6,6 +6,7 @@ import {
 } from '@angular/forms'
 import { RouterLink } from '@angular/router'
 import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
+import { HelpTipComponent } from '../../help-tip/help-tip.component'
 import { AbstractInputComponent } from '../abstract-input'
 
 @Component({
@@ -24,6 +25,7 @@ import { AbstractInputComponent } from '../abstract-input'
     ReactiveFormsModule,
     NgxBootstrapIconsModule,
     RouterLink,
+    HelpTipComponent,
   ],
 })
 export class TextComponent extends AbstractInputComponent<string> {

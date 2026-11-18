@@ -1,0 +1,13 @@
+:host {
+  display: inline-block;
+}
+
+::ng-deep .help-tip-popover {
+  max-width: 380px;
+  font-size: 0.85rem;
+
+  .popover-body p:last-child,
+  .popover-body ul:last-child {
+    margin-bottom: 0 !important;
+  }
+}

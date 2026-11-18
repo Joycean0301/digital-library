@@ -43,7 +43,19 @@
     </ul>
 
     <div class="mb-2">
+      <div class="d-flex align-items-center mb-1">
+        <label class="form-label mb-0" for="bulk-user-file" i18n
+          >File to import</label
+        >
+        <pngx-help-tip
+          i18n-title
+          title="File to import"
+          [text]="help"
+          class="file-help"
+        ></pngx-help-tip>
+      </div>
       <input
+        id="bulk-user-file"
         type="file"
         class="form-control"
         accept=".csv,.xlsx"

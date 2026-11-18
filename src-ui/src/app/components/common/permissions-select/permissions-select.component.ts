@@ -17,7 +17,9 @@ import {
   PermissionType,
 } from 'src/app/services/permissions.service'
 import { SettingsService } from 'src/app/services/settings.service'
+import { PERMISSIONS_HELP } from '../../admin/users-groups/user-help'
 import { ComponentWithPermissions } from '../../with-permissions/with-permissions.component'
+import { HelpTipComponent } from '../help-tip/help-tip.component'
 
 @Component({
   providers: [
@@ -35,6 +37,7 @@ import { ComponentWithPermissions } from '../../with-permissions/with-permission
     NgbPopoverModule,
     FormsModule,
     ReactiveFormsModule,
+    HelpTipComponent,
   ],
 })
 export class PermissionsSelectComponent
@@ -65,15 +68,54 @@ export class PermissionsSelectComponent
     { key: 'View', value: PermissionAction.View },
   ]
 
-  // Friendly labels for the single-action pseudo-types.
+  // Display names for every permission type (the enum keys are not
+  // user-facing), including the single-action pseudo-types.
   private readonly typeLabels: { [key: string]: string } = {
+    Document: $localize`Documents`,
+    Tag: $localize`Tags`,
+    Correspondent: $localize`Correspondents`,
+    DocumentType: $localize`Document types`,
+    StoragePath: $localize`Storage paths`,
+    SavedView: $localize`Saved views`,
+    PaperlessTask: $localize`Tasks`,
+    AppConfig: $localize`Application configuration`,
+    UISettings: $localize`UI settings`,
+    History: $localize`History`,
+    Note: $localize`Notes`,
+    MailAccount: $localize`Mail accounts`,
+    MailRule: $localize`Mail rules`,
+    User: $localize`Users`,
+    Group: $localize`Groups`,
+    ShareLink: $localize`Share links`,
+    CustomField: $localize`Custom fields`,
     DocumentApprove: $localize`Approval`,
     DocumentApproval: $localize`Bypass approval`,
     DocumentDownload: $localize`Download documents`,
+    Workflow: $localize`Workflows`,
+    ProcessedMail: $localize`Processed mail`,
+    GlobalStatistics: $localize`Global statistics`,
+    SystemMonitoring: $localize`System monitoring`,
   }
 
   public getTypeLabel(typeKey: string): string {
     return this.typeLabels[typeKey] ?? typeKey
+  }
+
+  readonly help = PERMISSIONS_HELP
+
+  public getTypeHelp(typeKey: string): string {
+    return PERMISSIONS_HELP.types[typeKey] ?? ''
+  }
+
+  public getColumnHelp(actionKey: string): string {
+    return (
+      {
+        Add: PERMISSIONS_HELP.columnAdd,
+        Change: PERMISSIONS_HELP.columnChange,
+        Delete: PERMISSIONS_HELP.columnDelete,
+        View: PERMISSIONS_HELP.columnView,
+      }[actionKey] ?? ''
+    )
   }
 
   _inheritedPermissions: string[] = []

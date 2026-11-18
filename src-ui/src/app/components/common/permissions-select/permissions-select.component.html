@@ -1,27 +1,20 @@
 <form [formGroup]="form" [class.opacity-50]="disabled">
   <label class="form-label">
     {{title}}
-    <button class="btn btn-sm btn-link text-muted me-auto p-0 p-md-2" title="What's this?" i18n-title type="button" [ngbPopover]="infoPopover" [autoClose]="true" container="body">
-      <i-bs name="question-circle"></i-bs>
-    </button>
-    <ng-template #infoPopover>
-      <p i18n>Global permissions define what areas of the app and API endpoints users can access.</p>
-      <a href="https://docs.paperless-ngx.com/usage/#global-permissions" target="_blank" referrerpolicy="noopener noreferrer" i18n>Read more</a>
-      <i-bs class="ms-1" width=".8em" height=".8em" name="box-arrow-up-right"></i-bs>
-    </ng-template>
+    <pngx-help-tip [title]="title" [text]="help.overview" class="permissions-help"></pngx-help-tip>
   </label>
   <ul class="list-group">
     <li class="list-group-item d-flex">
       <div class="col-3" i18n>Type</div>
-      <div class="col" i18n>All</div>
-      <div class="col" i18n>Add</div>
-      <div class="col" i18n>Change</div>
-      <div class="col" i18n>Delete</div>
-      <div class="col" i18n>View</div>
+      <div class="col text-nowrap"><ng-container i18n>All</ng-container><pngx-help-tip i18n-title title="All" [text]="help.columnAll" class="column-help"></pngx-help-tip></div>
+      <div class="col text-nowrap"><ng-container i18n>Add</ng-container><pngx-help-tip i18n-title title="Add" [text]="getColumnHelp('Add')" class="column-help"></pngx-help-tip></div>
+      <div class="col text-nowrap"><ng-container i18n>Change</ng-container><pngx-help-tip i18n-title title="Change" [text]="getColumnHelp('Change')" class="column-help"></pngx-help-tip></div>
+      <div class="col text-nowrap"><ng-container i18n>Delete</ng-container><pngx-help-tip i18n-title title="Delete" [text]="getColumnHelp('Delete')" class="column-help"></pngx-help-tip></div>
+      <div class="col text-nowrap"><ng-container i18n>View</ng-container><pngx-help-tip i18n-title title="View" [text]="getColumnHelp('View')" class="column-help"></pngx-help-tip></div>
     </li>
     @for (type of allowedTypes; track type) {
       <li class="list-group-item d-flex" [formGroupName]="type">
-        <div class="col-3">{{getTypeLabel(type)}}:</div>
+        <div class="col-3 type-label">{{getTypeLabel(type)}}@if (getTypeHelp(type)) {<pngx-help-tip [title]="getTypeLabel(type)" [text]="getTypeHelp(type)" class="row-help"></pngx-help-tip>}</div>
         <div class="col form-check form-check-inline form-switch" [ngbPopover]="inheritedWarning" [disablePopover]="!isInherited(type)" placement="left" triggers="mouseenter:mouseleave">
           <input type="checkbox" class="form-check-input" id="{{type}}_all" (change)="toggleAll($event, type)" [checked]="typesWithAllActions.has(type) || isInherited(type)" [attr.disabled]="disabled || isInherited(type) ? true : null">
           <label class="form-check-label visually-hidden" for="{{type}}_all" i18n>All</label>

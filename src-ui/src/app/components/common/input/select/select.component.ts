@@ -14,6 +14,7 @@ import { RouterModule } from '@angular/router'
 import { NgSelectModule } from '@ng-select/ng-select'
 import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { matchesSearchText } from 'src/app/utils/text-search'
+import { HelpTipComponent } from '../../help-tip/help-tip.component'
 import { AbstractInputComponent } from '../abstract-input'
 
 @Component({
@@ -33,6 +34,7 @@ import { AbstractInputComponent } from '../abstract-input'
     ReactiveFormsModule,
     RouterModule,
     NgxBootstrapIconsModule,
+    HelpTipComponent,
   ],
 })
 export class SelectComponent extends AbstractInputComponent<number> {

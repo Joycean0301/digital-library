@@ -73,6 +73,30 @@ describe('PermissionsSelectComponent', () => {
     component.setDisabledState(true)
   })
 
+  it('should give every visible type a translated label and help', () => {
+    component.ngOnInit()
+    fixture.detectChanges()
+    for (const type of component.allowedTypes) {
+      // every type has its own (translatable) display name
+      expect((component as any).typeLabels[type]).toBeDefined()
+      expect(component.getTypeHelp(type).length).toBeGreaterThan(20)
+    }
+    expect(component.getTypeLabel('Document')).toEqual('Documents')
+    expect(component.getTypeLabel('Unknown')).toEqual('Unknown')
+    expect(component.getTypeHelp('Unknown')).toEqual('')
+    expect(component.getColumnHelp('View').length).toBeGreaterThan(20)
+    expect(component.getColumnHelp('Nope')).toEqual('')
+    expect(
+      fixture.debugElement.queryAll(By.css('pngx-help-tip.row-help'))
+    ).toHaveLength(component.allowedTypes.length)
+    expect(
+      fixture.debugElement.queryAll(By.css('pngx-help-tip.column-help'))
+    ).toHaveLength(5)
+    expect(
+      fixture.debugElement.query(By.css('pngx-help-tip.permissions-help'))
+    ).not.toBeNull()
+  })
+
   it('should expose download documents as a single-action row', () => {
     component.ngOnInit()
     expect(component.allowedTypes).toContain('DocumentDownload')
