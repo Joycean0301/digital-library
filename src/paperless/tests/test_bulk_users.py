@@ -120,7 +120,7 @@ class TestBulkUserCreation(TestCase):
     def test_assigns_existing_groups_by_name(self):
         editors = Group.objects.create(name="Editors")
         Group.objects.create(name="Viewers")
-        rows = [{"username": "grouped", "groups": "Editors ; Viewers"}]
+        rows = [{"username": "grouped", "groups": "Editors , Viewers"}]
         report = create_users_in_bulk(rows, request_user=self.superuser)
         self.assertEqual(report["created"], 1)
         user = User.objects.get(username="grouped")
@@ -264,7 +264,7 @@ class TestBulkUserCheck(TestCase):
             {"username": "ok", "groups": "Phòng A", "password": "Zx9!kLmn2Qpw"},
             {"username": "OK"},
             {"username": "taken", "email": "not-an-email"},
-            {"username": "nogroup", "groups": "Phòng A; Không có"},
+            {"username": "nogroup", "groups": "Phòng A, Không có"},
         ]
         report = check_users_in_bulk(rows, request_user=self.superuser)
         self.assertEqual(report["valid"], 1)
@@ -315,7 +315,8 @@ class TestBulkUserTemplateApi(DirectoriesMixin, APITestCase):
         headers = [c.value for c in data[1]]
         self.assertEqual(headers[0], "Tên tài khoản *")
         self.assertIn("Quản trị tối cao", headers)
-        self.assertEqual(data.cell(row=2, column=5).value, "Phòng A")
+        # two real groups show how several values are typed
+        self.assertEqual(data.cell(row=2, column=5).value, "Phòng A, Phòng B")
         lists = workbook["Danh mục"]
         self.assertEqual(
             [lists.cell(row=r, column=1).value for r in (1, 2, 3)],
@@ -374,3 +375,81 @@ class TestBulkUserTemplateApi(DirectoriesMixin, APITestCase):
             format="multipart",
         )
         self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+
+
+class TestBulkUserMultiValues(TestCase):
+    def setUp(self):
+        self.superuser = User.objects.create_superuser(username="admin")
+        self.a = Group.objects.create(name="Phòng A")
+        self.b = Group.objects.create(name="Phòng B")
+        self.comma = Group.objects.create(name="Phòng C, D")
+
+    def _groups(self, raw: str) -> dict:
+        report = check_users_in_bulk(
+            [{"username": "x", "groups": raw}],
+            request_user=self.superuser,
+        )
+        return report["rows"][0]
+
+    def test_groups_are_comma_separated(self):
+        row = self._groups("Phòng A, phòng b, Phòng A")
+        self.assertEqual(row["status"], "ok")
+        self.assertEqual(row["groups"], ["Phòng A", "Phòng B"])
+
+    def test_semicolon_is_not_a_separator(self):
+        row = self._groups("Phòng A; Phòng B")
+        self.assertEqual(row["status"], "error")
+        self.assertIn("Phòng A; Phòng B", row["errors"]["groups"][0])
+
+    def test_group_name_with_a_comma_matches_as_a_whole(self):
+        row = self._groups("Phòng C, D")
+        self.assertEqual(row["status"], "ok")
+        self.assertEqual(row["groups"], ["Phòng C, D"])
+
+    def test_template_marks_single_and_multiple_columns(self):
+        from openpyxl import load_workbook
+        from openpyxl.utils import get_column_letter
+
+        from paperless.bulk_users import COLUMNS
+        from paperless.bulk_users import build_user_template
+
+        workbook = load_workbook(io.BytesIO(build_user_template()))
+        data = workbook["Người dùng"]
+        prompts = {
+            str(v.sqref).split(":")[0].rstrip("0123456789"): v
+            for v in data.data_validations.dataValidation
+        }
+
+        def letter(key):
+            return get_column_letter(
+                next(i for i, c in enumerate(COLUMNS, start=1) if c.key == key),
+            )
+
+        groups = prompts[letter("groups")]
+        self.assertEqual(groups.promptTitle, "Nhiều giá trị")
+        self.assertIn("dấu phẩy (,)", groups.prompt)
+        self.assertFalse(groups.showErrorMessage)
+        for key in ("is_staff", "is_superuser"):
+            self.assertEqual(prompts[letter(key)].promptTitle, "Một giá trị")
+            self.assertTrue(prompts[letter(key)].showErrorMessage)
+
+        guide = workbook["Hướng dẫn"]
+        self.assertEqual(guide.cell(row=1, column=3).value, "Số giá trị")
+        values = {
+            row[0]: row[2] for row in guide.iter_rows(min_row=2, values_only=True)
+        }
+        self.assertEqual(values["Nhóm"], "Nhiều (cách nhau bởi dấu ,)")
+        self.assertEqual(values["Quản trị viên"], "Một")
+        self.assertIsNone(values["Email"])
+
+    def test_template_without_groups_still_explains_the_format(self):
+        from openpyxl import load_workbook
+
+        from paperless.bulk_users import build_user_template
+
+        Group.objects.all().delete()
+        workbook = load_workbook(io.BytesIO(build_user_template()))
+        data = workbook["Người dùng"]
+        titles = [v.promptTitle for v in data.data_validations.dataValidation]
+        self.assertIn("Nhiều giá trị", titles)
+        self.assertIsNone(data.cell(row=2, column=5).value)

@@ -14,7 +14,7 @@ original English names are both accepted):
     email         / Email
     first_name    / Tên
     last_name     / Họ
-    groups        / Nhóm            (existing group names, separated by ``;``)
+    groups        / Nhóm            (existing group names, separated by ``,``)
     password      / Mật khẩu        (optional; empty = a strong one is generated)
     is_staff      / Quản trị viên   (Có / 1 / true / yes / x)
     is_superuser  / Quản trị tối cao
@@ -41,11 +41,18 @@ from django.utils.crypto import get_random_string
 from django.utils.translation import gettext as _
 
 from documents.bulk_upload import GROUP_COLORS
+from documents.bulk_upload import MANY
+from documents.bulk_upload import MULTI_SEPARATOR
 from documents.bulk_upload import NO
+from documents.bulk_upload import ONE
+from documents.bulk_upload import SINGLE_LABEL
 from documents.bulk_upload import YES
+from documents.bulk_upload import input_message
+from documents.bulk_upload import multi_label
+from documents.bulk_upload import resolve_names
+from documents.bulk_upload import split_multi
 
 GENERATED_PASSWORD_LENGTH = 16
-GROUP_SEPARATOR = ";"
 _TRUTHY = {"1", "true", "yes", "y", "x", "on", "✓", "có", "co", "đúng", "dung"}
 
 DATA_SHEET = "Người dùng"
@@ -62,6 +69,14 @@ class Column:
     example: str = ""
     required: bool = False
     group: str = ""
+    # ONE = pick one value from a list, MANY = several values in one cell
+    values: str = ""
+
+    @property
+    def values_label(self) -> str:
+        if self.values == MANY:
+            return multi_label()
+        return SINGLE_LABEL if self.values == ONE else ""
 
 
 COLUMNS: tuple[Column, ...] = (
@@ -98,10 +113,11 @@ COLUMNS: tuple[Column, ...] = (
         "groups",
         "Nhóm",
         group="permission",
+        values=MANY,
         guide=(
             "Không bắt buộc. Chọn một nhóm trong danh sách (sheet 'Danh mục'); "
-            "nhiều nhóm thì gõ tên, cách nhau bởi dấu chấm phẩy, ví dụ "
-            "'Nhóm A; Nhóm B'. Nhóm phải có sẵn trong hệ thống. Người dùng "
+            "danh sách chỉ chọn được một nhóm, muốn nhiều nhóm thì gõ tên, "
+            "cách nhau bởi dấu phẩy, ví dụ 'Nhóm A, Nhóm B'. Nhóm phải có sẵn trong hệ thống. Người dùng "
             "được hưởng mọi quyền của nhóm."
         ),
     ),
@@ -118,6 +134,7 @@ COLUMNS: tuple[Column, ...] = (
         "is_staff",
         "Quản trị viên",
         group="permission",
+        values=ONE,
         example=NO,
         guide=(
             "Có / Không (để trống = Không). Quản trị viên vào được Trạng thái "
@@ -129,6 +146,7 @@ COLUMNS: tuple[Column, ...] = (
         "is_superuser",
         "Quản trị tối cao",
         group="permission",
+        values=ONE,
         example=NO,
         guide=(
             "Có / Không (để trống = Không). Có mọi quyền và xem được mọi tài "
@@ -261,6 +279,7 @@ def _check_row(
     *,
     request_user: User,
     seen: dict[str, int],
+    groups_by_name: dict[str, Group],
 ) -> CheckedRow:
     values = _clean(row)
     checked = CheckedRow(
@@ -303,16 +322,13 @@ def _check_row(
             for message in exc.messages:
                 checked.add_error("password", message)
 
-    names = [n.strip() for n in values["groups"].split(GROUP_SEPARATOR) if n.strip()]
-    for name in names:
-        group = Group.objects.filter(name__iexact=name).first()
-        if group is None:
-            checked.add_error(
-                "groups",
-                _("Group '%(name)s' does not exist.") % {"name": name},
-            )
-        elif group not in checked.groups:
-            checked.groups.append(group)
+    found, unknown = resolve_names(values["groups"], groups_by_name)
+    checked.groups = found
+    for name in unknown:
+        checked.add_error(
+            "groups",
+            _("Group '%(name)s' does not exist.") % {"name": name},
+        )
 
     return checked
 
@@ -324,9 +340,16 @@ def check_rows(
 ) -> list[CheckedRow]:
     """Validate every row; nothing is written."""
     seen: dict[str, int] = {}
+    groups_by_name = {g.name.strip().lower(): g for g in Group.objects.all()}
     # Header occupies spreadsheet row 1, so data rows start at 2.
     return [
-        _check_row(index, row, request_user=request_user, seen=seen)
+        _check_row(
+            index,
+            row,
+            request_user=request_user,
+            seen=seen,
+            groups_by_name=groups_by_name,
+        )
         for index, row in enumerate(rows, start=2)
     ]
 
@@ -353,11 +376,7 @@ def check_users_in_bulk(
                 "groups": (
                     [g.name for g in checked.groups]
                     if not checked.errors.get("groups")
-                    else [
-                        n.strip()
-                        for n in values["groups"].split(GROUP_SEPARATOR)
-                        if n.strip()
-                    ]
+                    else split_multi(values["groups"])
                 ),
                 "is_staff": checked.is_staff,
                 "is_superuser": checked.is_superuser,
@@ -491,7 +510,8 @@ def build_user_template() -> bytes:
     data.append([c.header + (" *" if c.required else "") for c in COLUMNS])
     example = {c.key: c.example for c in COLUMNS}
     if group_names:
-        example["groups"] = group_names[0]
+        # two groups (when there are) show how several values are typed
+        example["groups"] = f"{MULTI_SEPARATOR} ".join(group_names[:2])
     data.append([example[c.key] or None for c in COLUMNS])
     for index, column in enumerate(COLUMNS, start=1):
         cell = data.cell(row=1, column=index)
@@ -503,36 +523,48 @@ def build_user_template() -> bytes:
     data.freeze_panes = "A2"
 
     def add_dropdown(key: str, source: str | None, *, strict: bool) -> None:
+        column = next(c for c in COLUMNS if c.key == key)
         if source is None:
-            return
-        validation = DataValidation(
-            type="list",
-            formula1=f"={source}",
-            allow_blank=True,
-            showErrorMessage=strict,
-            errorStyle="stop",
-            errorTitle="Giá trị không hợp lệ",
-            error="Vui lòng chọn một giá trị trong danh sách.",
-        )
-        index = next(i for i, c in enumerate(COLUMNS, start=1) if c.key == key)
+            # no list to pick from: still say how to type several values
+            validation = DataValidation(
+                allow_blank=True,
+                **input_message(column.values, has_list=False),
+            )
+        else:
+            validation = DataValidation(
+                type="list",
+                formula1=f"={source}",
+                allow_blank=True,
+                showErrorMessage=strict,
+                errorStyle="stop",
+                errorTitle="Giá trị không hợp lệ",
+                error="Vui lòng chọn một giá trị trong danh sách.",
+                **input_message(column.values),
+            )
+        index = COLUMNS.index(column) + 1
         letter = get_column_letter(index)
         validation.add(f"{letter}2:{letter}{VALIDATION_LAST_ROW}")
         data.add_data_validation(validation)
 
-    # several groups may be typed, so the group list only suggests
+    # several groups may be typed (comma separated), so the list only suggests
     add_dropdown("groups", list_ranges["Nhóm"], strict=False)
     add_dropdown("is_staff", list_ranges["Có/Không"], strict=True)
     add_dropdown("is_superuser", list_ranges["Có/Không"], strict=True)
 
     # ---- "Hướng dẫn" ----
     guide = workbook.create_sheet(GUIDE_SHEET, 1)
-    guide.append(["Cột", "Bắt buộc", "Cách điền"])
+    guide.append(["Cột", "Bắt buộc", "Số giá trị", "Cách điền"])
     for cell in guide[1]:
         cell.font = bold
         cell.fill = fills[""]
     for column in COLUMNS:
         guide.append(
-            [column.header, "Có" if column.required else "Không", column.guide],
+            [
+                column.header,
+                "Có" if column.required else "Không",
+                column.values_label,
+                column.guide,
+            ],
         )
         for cell in guide[guide.max_row]:
             cell.fill = fills[column.group]
@@ -541,9 +573,13 @@ def build_user_template() -> bytes:
         [
             "Lưu ý",
             "",
+            "",
             (
                 "Mỗi dòng trong sheet 'Người dùng' là một tài khoản; xóa dòng ví "
-                "dụ trước khi tải lên. Không đổi tên cột hay tên sheet. Cột có "
+                "dụ trước khi tải lên. Cột 'Số giá trị' cho biết ô nhận một "
+                "hay nhiều giá trị. Danh sách thả xuống chỉ chọn được MỘT giá "
+                "trị mỗi lần; với cột 'Nhiều' hãy gõ các giá trị, cách nhau "
+                "bởi dấu phẩy. Không đổi tên cột hay tên sheet. Cột có "
                 "dấu * là bắt buộc. Màu của từng dòng trong sheet này trùng màu "
                 "tiêu đề cột ở sheet 'Người dùng': xanh dương là thông tin tài "
                 "khoản, tím là nhóm và quyền. File mẫu được tạo theo dữ liệu "
@@ -555,7 +591,8 @@ def build_user_template() -> bytes:
     )
     guide.column_dimensions["A"].width = 22
     guide.column_dimensions["B"].width = 10
-    guide.column_dimensions["C"].width = 100
+    guide.column_dimensions["C"].width = 28
+    guide.column_dimensions["D"].width = 100
     for row in guide.iter_rows(min_row=2):
         for cell in row:
             cell.alignment = wrap

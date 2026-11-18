@@ -69,6 +69,81 @@ _FALSE_VALUES = {"không", "khong", "no", "false", "0", "sai"}
 _DATE_FORMATS = ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%Y-%m-%d")
 
 
+# Multi-value cells: several values typed in one cell, separated by a comma.
+# (Excel's dropdown can only pick one value at a time.) "Tác giả" is the
+# only exception: each author is written "Họ, Tên", so authors use ";".
+MULTI_SEPARATOR = ","
+AUTHOR_SEPARATOR = ";"
+
+# What the "Số giá trị" column of the guide says, and the Excel input
+# message shown when a cell of that column is selected.
+ONE = "one"
+MANY = "many"
+SINGLE_LABEL = "Một"
+SINGLE_PROMPT_TITLE = "Một giá trị"
+SINGLE_PROMPT = "Chọn MỘT giá trị trong danh sách."
+MULTI_PROMPT_TITLE = "Nhiều giá trị"
+
+
+def multi_label(separator: str = MULTI_SEPARATOR) -> str:
+    return f"Nhiều (cách nhau bởi dấu {separator})"
+
+
+def multi_prompt(separator: str = MULTI_SEPARATOR, *, has_list: bool = True) -> str:
+    name = "phẩy" if separator == MULTI_SEPARATOR else "chấm phẩy"
+    example = "A, B" if separator == MULTI_SEPARATOR else "Nguyễn, Văn A; Trần, Thị B"
+    prefix = (
+        "Danh sách chỉ chọn được một giá trị mỗi lần. Muốn nhiều giá trị thì gõ tên"
+        if has_list
+        else "Gõ nhiều giá trị"
+    )
+    return f"{prefix}, cách nhau bởi dấu {name} ({separator}), ví dụ: {example}"
+
+
+def split_multi(text: str, separator: str = MULTI_SEPARATOR) -> list[str]:
+    """Split a multi-value cell, dropping blanks."""
+    return [part.strip() for part in str(text or "").split(separator) if part.strip()]
+
+
+def resolve_names(text: str, lookup: dict[str, Any]) -> tuple[list[Any], list[str]]:
+    """
+    Resolve a multi-value cell of names against ``lookup`` (lower-cased name
+    -> object). The whole cell is tried first, so a name that itself contains
+    a comma still matches. Returns ``(objects, unknown names)``.
+    """
+    whole = str(text or "").strip()
+    if not whole:
+        return [], []
+    if whole.lower() in lookup:
+        return [lookup[whole.lower()]], []
+    found: list[Any] = []
+    unknown: list[str] = []
+    for name in split_multi(whole):
+        obj = lookup.get(name.lower())
+        if obj is None:
+            unknown.append(name)
+        elif obj not in found:
+            found.append(obj)
+    return found, unknown
+
+
+def input_message(
+    values: str,
+    separator: str = MULTI_SEPARATOR,
+    *,
+    has_list: bool = True,
+) -> dict[str, Any]:
+    """``DataValidation`` kwargs for the message Excel shows on a cell."""
+    many = values == MANY
+    return {
+        "showInputMessage": True,
+        "promptTitle": MULTI_PROMPT_TITLE if many else SINGLE_PROMPT_TITLE,
+        "prompt": (
+            multi_prompt(separator, has_list=has_list) if many else SINGLE_PROMPT
+        ),
+    }
+
+
 @dataclass(frozen=True)
 class Column:
     key: str
@@ -76,6 +151,15 @@ class Column:
     guide: str
     required: bool = False
     group: str = ""
+    # ONE = pick one value from a list, MANY = several values in one cell
+    values: str = ""
+    separator: str = MULTI_SEPARATOR
+
+    @property
+    def values_label(self) -> str:
+        if self.values == MANY:
+            return multi_label(self.separator)
+        return SINGLE_LABEL if self.values == ONE else ""
 
 
 # Header colors per column group, reused by every sheet of the template
@@ -109,6 +193,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "correspondent",
         "Đối tác",
+        values=ONE,
         guide=(
             "Chọn từ danh sách thả xuống (lấy từ sheet 'Danh mục'). "
             "Để trống thì hệ thống tự gợi ý."
@@ -117,6 +202,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "document_type",
         "Loại tài liệu",
+        values=ONE,
         guide=(
             "Chọn từ danh sách thả xuống (lấy từ sheet 'Danh mục'). "
             "Để trống thì hệ thống tự gợi ý."
@@ -125,9 +211,11 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "tags",
         "Nhãn",
+        values=MANY,
         guide=(
-            "Chọn từ danh sách thả xuống (sheet 'Danh mục'). Muốn gắn nhiều "
-            "nhãn thì gõ các tên nhãn có sẵn, cách nhau bởi dấu phẩy."
+            "Chọn từ danh sách thả xuống (sheet 'Danh mục'). Danh sách chỉ "
+            "chọn được một nhãn; muốn gắn nhiều nhãn thì gõ các tên nhãn có "
+            "sẵn, cách nhau bởi dấu phẩy, ví dụ 'Nhãn A, Nhãn B'."
         ),
     ),
     Column(
@@ -153,6 +241,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "parent",
         "Tài liệu cha",
+        values=ONE,
         guide=(
             "Tài liệu cha đã có trong hệ thống (ví dụ văn bản chính của một "
             "phụ lục). Chọn từ danh sách thả xuống dạng 'ID - Tiêu đề', hoặc "
@@ -162,6 +251,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "citation_type",
         "Loại trích dẫn",
+        values=ONE,
         group="citation",
         guide=(
             "Chỉ điền khi muốn lưu trích dẫn APA. Chọn 'Sách' hoặc 'Bài báo'. "
@@ -172,6 +262,8 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "citation_authors",
         "Tác giả",
+        values=MANY,
+        separator=AUTHOR_SEPARATOR,
         group="citation",
         guide=(
             "Mỗi tác giả dạng 'Họ, Tên', nhiều tác giả cách nhau bởi dấu chấm "
@@ -235,6 +327,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "view_users",
         "Người xem",
+        values=MANY,
         group="permission",
         guide=(
             "Những người được xem tài liệu (tên đăng nhập, xem sheet 'Danh "
@@ -245,6 +338,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "view_groups",
         "Nhóm xem",
+        values=MANY,
         group="permission",
         guide=(
             "Những nhóm được xem tài liệu (xem sheet 'Danh mục'), cách nhau "
@@ -254,6 +348,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "change_users",
         "Người sửa",
+        values=MANY,
         group="permission",
         guide=(
             "Những người được sửa tài liệu (tên đăng nhập), cách nhau bởi dấu "
@@ -263,6 +358,7 @@ COLUMNS: tuple[Column, ...] = (
     Column(
         "change_groups",
         "Nhóm sửa",
+        values=MANY,
         group="permission",
         guide=(
             "Những nhóm được sửa tài liệu, cách nhau bởi dấu phẩy. Thành viên "
@@ -400,6 +496,15 @@ def _custom_field_headers(fields: list[CustomField]) -> list[tuple[str, CustomFi
 # --------------------------------------------------------------------------
 
 
+def _custom_field_values(field: CustomField) -> str:
+    types = CustomField.FieldDataType
+    if field.data_type == types.DOCUMENTLINK:
+        return MANY
+    if field.data_type in (types.SELECT, types.BOOL):
+        return ONE
+    return ""
+
+
 def build_template(user: User) -> bytes:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment
@@ -495,7 +600,8 @@ def build_template(user: User) -> bytes:
         "title": "Tiêu đề tài liệu",
         "correspondent": correspondents[0] if correspondents else None,
         "document_type": document_types[0] if document_types else None,
-        "tags": tags[0] if tags else None,
+        # two tags (when there are) show how several values are typed
+        "tags": f"{MULTI_SEPARATOR} ".join(tags[:2]) or None,
     }
     data.append([example.get(c.key) for c in COLUMNS])
 
@@ -512,8 +618,15 @@ def build_template(user: User) -> bytes:
         data.column_dimensions[cell.column_letter].width = 20
     data.freeze_panes = "B2"
 
-    def add_dropdown(column_index: int, source: str | None, *, strict: bool):
+    def add_dropdown(
+        column_index: int,
+        source: str | None,
+        *,
+        strict: bool,
+        values: str,
+    ) -> None:
         if source is None:
+            add_prompt(column_index, values, has_list=False)
             return
         validation = DataValidation(
             type="list",
@@ -523,60 +636,80 @@ def build_template(user: User) -> bytes:
             errorStyle="stop",
             errorTitle="Giá trị không hợp lệ",
             error="Vui lòng chọn một giá trị trong danh sách.",
+            **input_message(values),
+        )
+        letter = get_column_letter(column_index)
+        validation.add(f"{letter}2:{letter}{VALIDATION_LAST_ROW}")
+        data.add_data_validation(validation)
+
+    def add_prompt(
+        column_index: int,
+        values: str,
+        separator: str = MULTI_SEPARATOR,
+        *,
+        has_list: bool = False,
+    ) -> None:
+        """Only the input message, no list (multi-value free-text columns)."""
+        if values != MANY:
+            return
+        validation = DataValidation(
+            allow_blank=True,
+            **input_message(values, separator, has_list=has_list),
         )
         letter = get_column_letter(column_index)
         validation.add(f"{letter}2:{letter}{VALIDATION_LAST_ROW}")
         data.add_data_validation(validation)
 
     column_index = {c.key: i for i, c in enumerate(COLUMNS, start=1)}
-    add_dropdown(
-        column_index["correspondent"],
-        list_ranges["Đối tác"],
-        strict=True,
-    )
-    add_dropdown(
-        column_index["document_type"],
-        list_ranges["Loại tài liệu"],
-        strict=True,
-    )
-    # several tags may be typed, so the tag list only suggests
-    add_dropdown(column_index["tags"], list_ranges["Nhãn"], strict=False)
-    # a bare id may be typed, so the parent list only suggests
+    # single value, strictly from the list
+    for key, source in (
+        ("correspondent", "Đối tác"),
+        ("document_type", "Loại tài liệu"),
+        ("citation_type", "Loại trích dẫn"),
+    ):
+        add_dropdown(column_index[key], list_ranges[source], strict=True, values=ONE)
+    # single value, but a bare id may be typed, so the list only suggests
     add_dropdown(
         column_index["parent"],
         list_ranges["Tài liệu cha (ID - Tiêu đề)"],
         strict=False,
+        values=ONE,
     )
-    add_dropdown(
-        column_index["citation_type"],
-        list_ranges["Loại trích dẫn"],
-        strict=True,
-    )
-    # several users / groups may be typed, so these lists only suggest
+    # several values may be typed (comma separated), so these lists only suggest
     for key, source in (
+        ("tags", "Nhãn"),
         ("view_users", "Người dùng"),
         ("view_groups", "Nhóm"),
         ("change_users", "Người dùng"),
         ("change_groups", "Nhóm"),
     ):
-        add_dropdown(column_index[key], list_ranges[source], strict=False)
+        add_dropdown(column_index[key], list_ranges[source], strict=False, values=MANY)
+    add_prompt(column_index["citation_authors"], MANY, AUTHOR_SEPARATOR)
     for offset, (header, field) in enumerate(custom_headers):
         target = len(COLUMNS) + 1 + offset
+        values = _custom_field_values(field)
         if field.data_type == CustomField.FieldDataType.SELECT:
-            add_dropdown(target, list_ranges.get(header), strict=True)
+            add_dropdown(target, list_ranges.get(header), strict=True, values=values)
         elif field.data_type == CustomField.FieldDataType.BOOL:
-            add_dropdown(target, list_ranges["Đúng/Sai"], strict=True)
+            add_dropdown(target, list_ranges["Đúng/Sai"], strict=True, values=values)
+        else:
+            add_prompt(target, values)
 
     # ---- "Hướng dẫn" ----
     guide = workbook.create_sheet(GUIDE_SHEET, 1)
-    guide.append(["Cột", "Bắt buộc", "Cách điền"])
+    guide.append(["Cột", "Bắt buộc", "Số giá trị", "Cách điền"])
     for cell in guide[1]:
         cell.font = bold
         cell.fill = header_fill
     # each row gets the same color as the column's header in "Tài liệu"
     for column in COLUMNS:
         guide.append(
-            [column.header, "Có" if column.required else "Không", column.guide],
+            [
+                column.header,
+                "Có" if column.required else "Không",
+                column.values_label,
+                column.guide,
+            ],
         )
         for cell in guide[guide.max_row]:
             cell.fill = fills[column.group]
@@ -585,8 +718,14 @@ def build_template(user: User) -> bytes:
             field.data_type,
             (field.data_type, ""),
         )
+        values = _custom_field_values(field)
         guide.append(
-            [header, "Không", f"Trường tùy chỉnh ({type_label}). {how}"],
+            [
+                header,
+                "Không",
+                multi_label() if values == MANY else SINGLE_LABEL if values else "",
+                f"Trường tùy chỉnh ({type_label}). {how}",
+            ],
         )
         for cell in guide[guide.max_row]:
             cell.fill = custom_fill
@@ -595,9 +734,13 @@ def build_template(user: User) -> bytes:
         [
             "Lưu ý",
             "",
+            "",
             (
                 "Mỗi dòng trong sheet 'Tài liệu' là một tài liệu; xóa dòng ví "
-                "dụ trước khi tải lên. Không đổi tên cột hay tên sheet. Cột có "
+                "dụ trước khi tải lên. Cột 'Số giá trị' cho biết ô nhận một "
+                "hay nhiều giá trị. Danh sách thả xuống chỉ chọn được MỘT giá "
+                "trị mỗi lần; với cột 'Nhiều' hãy gõ các giá trị, cách nhau "
+                "bởi dấu phẩy (riêng cột Tác giả dùng dấu chấm phẩy). Không đổi tên cột hay tên sheet. Cột có "
                 "dấu * là bắt buộc. Màu của từng dòng trong sheet này trùng màu "
                 "tiêu đề cột ở sheet 'Tài liệu': xanh dương là thông tin cơ "
                 "bản, cam là trích dẫn APA, tím là phân quyền, xanh lá là trường "
@@ -612,7 +755,8 @@ def build_template(user: User) -> bytes:
     )
     guide.column_dimensions["A"].width = 26
     guide.column_dimensions["B"].width = 10
-    guide.column_dimensions["C"].width = 100
+    guide.column_dimensions["C"].width = 28
+    guide.column_dimensions["D"].width = 100
     for row in guide.iter_rows(min_row=2):
         for cell in row:
             cell.alignment = wrap
@@ -860,9 +1004,7 @@ def _parse_custom_value(
         return None, _("must be one of the listed choices")
     if data_type == types.DOCUMENTLINK:
         ids = []
-        for part in (p.strip() for p in re.split(r"[,;]", text)):
-            if not part:
-                continue
+        for part in split_multi(text):
             doc_id = _parse_int(part.split(" - ", 1)[0])
             if doc_id is None or doc_id not in visible_document_ids:
                 return None, _("unknown document id: %(value)s") % {"value": part}
@@ -966,15 +1108,10 @@ def parse_rows(data: bytes, user: User) -> list[dict[str, Any]]:
                 row["document_type_name"] = obj.name
 
         if "tags" in values:
-            for name in (n.strip() for n in _text(values["tags"]).split(",")):
-                if not name:
-                    continue
-                obj = tags.get(name.lower())
-                if obj is None:
-                    errors.append(_("Unknown tag: %(name)s") % {"name": name})
-                elif obj.pk not in row["tags"]:
-                    row["tags"].append(obj.pk)
-                    row["tag_names"].append(obj.name)
+            found, unknown = resolve_names(_text(values["tags"]), tags)
+            errors.extend(_("Unknown tag: %(name)s") % {"name": n} for n in unknown)
+            row["tags"] = [obj.pk for obj in found]
+            row["tag_names"] = [obj.name for obj in found]
 
         if "created" in values:
             date = _parse_date(values["created"])
@@ -1032,24 +1169,18 @@ def parse_rows(data: bytes, user: User) -> list[dict[str, Any]]:
                 continue
             is_users = key.endswith("_users")
             allowed = allowed_users if is_users else allowed_groups
-            ids: list[int] = []
-            names: list[str] = []
-            for name in (n.strip() for n in _text(values[key]).split(",")):
-                if not name:
-                    continue
-                obj = allowed.get(name.lower())
-                if obj is None:
-                    errors.append(
-                        (
-                            _("Unknown or not allowed user: %(name)s")
-                            if is_users
-                            else _("Unknown or not allowed group: %(name)s")
-                        )
-                        % {"name": name},
-                    )
-                elif obj.pk not in ids:
-                    ids.append(obj.pk)
-                    names.append(obj.username if is_users else obj.name)
+            found, unknown = resolve_names(_text(values[key]), allowed)
+            errors.extend(
+                (
+                    _("Unknown or not allowed user: %(name)s")
+                    if is_users
+                    else _("Unknown or not allowed group: %(name)s")
+                )
+                % {"name": name}
+                for name in unknown
+            )
+            ids = [obj.pk for obj in found]
+            names = [obj.username if is_users else obj.name for obj in found]
             if ids:
                 row[key] = ids
                 label = {
