@@ -16,6 +16,7 @@ khác với `docker compose` production (code đã build cứng, không reload).
 | uv | `uv --version` | Quản lý deps Python của backend |
 | Node 20+ | `node --version` | Đã có sẵn |
 | pnpm | `pnpm --version` | Nếu thiếu: `corepack enable && corepack prepare pnpm@latest --activate` |
+| ImageMagick | `convert -version` | Tạo ảnh thumbnail cho tài liệu. Nếu thiếu: `sudo apt install imagemagick` |
 
 ---
 
@@ -149,6 +150,8 @@ cd src-ui
 pnpm playwright test
 ```
 
+> **Test backend (`uv run pytest`) không dùng `data/` và `media/` của bạn.** `[tool.pytest_env]` trong `pyproject.toml` chuyển chúng sang `/tmp/paperless-pytest`. Lý do: một số test upstream (ví dụ `TestTrashAPI`) không tự cô lập thư mục, nên trước đây chúng đã xóa file gốc và thumbnail thật của tài liệu có id 1 và 2. `src/conftest.py` sẽ dừng test ngay nếu đường dẫn còn trỏ vào repo.
+
 ---
 
 ## 8. Sự cố thường gặp
@@ -159,6 +162,7 @@ pnpm playwright test
 | Trang login không gọi được API / lỗi CORS | Thiếu `PAPERLESS_DEBUG=YES` trong `paperless.conf`, hoặc backend chưa chạy. |
 | `PAPERLESS_..._DIR ... doesn't exist` khi migrate | Chưa tạo thư mục: `mkdir -p data media consume static`. |
 | `Paperless can't find tesseract` | Chỉ ảnh hưởng OCR khi nạp tài liệu mới, không cản dev. Cần OCR tiếng Việt: `sudo apt install tesseract-ocr tesseract-ocr-vie ghostscript poppler-utils`. |
+| Thumbnail tài liệu chỉ hiện biểu tượng chung, không có ảnh trang đầu | Thiếu ImageMagick (log có `Unable to make thumbnail with convert`). Cài `sudo apt install imagemagick`, rồi tạo lại: `cd src && uv run python manage.py document_thumbnails`. |
 | `pnpm: command not found` | `corepack enable && corepack prepare pnpm@latest --activate` |
 
 ---

@@ -329,6 +329,12 @@ PAPERLESS_ENABLE_STORAGE_PATHS = "true"
 PAPERLESS_ENABLE_MAIL = "true"
 # Workflows are disabled by default in this fork; upstream tests expect them on
 PAPERLESS_ENABLE_WORKFLOWS = "true"
+# Never let tests touch the dev library in ./data and ./media: some upstream tests
+# (e.g. TestTrashAPI) don't isolate their directories and delete files by pk.
+PAPERLESS_DATA_DIR = "/tmp/paperless-pytest/data"
+PAPERLESS_MEDIA_ROOT = "/tmp/paperless-pytest/media"
+PAPERLESS_CONSUMPTION_DIR = "/tmp/paperless-pytest/consume"
+PAPERLESS_SCRATCH_DIR = "/tmp/paperless-pytest/scratch"
 # I don't think anything hits this, but just in case, basically infinite
 PAPERLESS_TOKEN_THROTTLE_RATE = "1000/min"
 
