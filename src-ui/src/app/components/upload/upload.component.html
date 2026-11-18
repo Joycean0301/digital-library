@@ -5,130 +5,137 @@
   i18n-subTitle
 ></pngx-page-header>
 
-<ul ngbNav #nav="ngbNav" [activeId]="activeTab()" (activeIdChange)="activeTab.set($event)" class="nav-tabs">
+<!--
+  The tab content is rendered from the activeTab signal instead of ngbNavOutlet:
+  the app is zoneless and ngbNavOutlet finishes its fade transition outside
+  change detection, so the new tab only appeared after the next click.
+-->
+<ul ngbNav [activeId]="activeTab()" (activeIdChange)="activeTab.set($event)" class="nav-tabs">
   <li [ngbNavItem]="UploadTab.Single">
-    <a ngbNavLink><i-bs name="file-earmark-arrow-up" class="me-1"></i-bs><ng-container i18n>Single document</ng-container></a>
-    <ng-template ngbNavContent>
-      <div class="col-lg-6 py-3">
-        <pngx-upload-file-widget></pngx-upload-file-widget>
-      </div>
-    </ng-template>
+    <a ngbNavLink class="tab-single"><i-bs name="file-earmark-arrow-up" class="me-1"></i-bs><ng-container i18n>Single document</ng-container></a>
   </li>
   <li [ngbNavItem]="UploadTab.Bulk">
-    <a ngbNavLink><i-bs name="files" class="me-1"></i-bs><ng-container i18n>Bulk upload</ng-container></a>
-    <ng-template ngbNavContent>
-      <div class="py-3 bulk-upload">
-        <ol class="list-unstyled d-flex flex-column gap-3 mb-3">
-          <li class="card">
-            <div class="card-body">
-              <h6 class="card-title"><span class="badge text-bg-primary me-2">1</span><ng-container i18n>Download and fill in the template</ng-container></h6>
-              <p class="text-muted small mb-2" i18n>One row per document. The "Hướng dẫn" sheet explains how to fill in every column; the "Danh mục" sheet lists the existing correspondents, document types and tags. The path column is the path of the file inside the folder you choose in step 2.</p>
-              <button type="button" class="btn btn-sm btn-outline-primary download-template" (click)="downloadTemplate()" [disabled]="downloadingTemplate()">
-                @if (downloadingTemplate()) {
-                  <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                } @else {
-                  <i-bs name="download" class="me-1"></i-bs>
-                }
-                <ng-container i18n>Download template (template.xlsx)</ng-container>
-              </button>
-            </div>
-          </li>
-          <li class="card">
-            <div class="card-body">
-              <h6 class="card-title"><span class="badge text-bg-primary me-2">2</span><ng-container i18n>Choose the folder with the documents</ng-container></h6>
-              <input type="file" class="form-control form-control-sm folder-input" webkitdirectory directory multiple (change)="onFolderSelected($event)">
-              @if (folderFiles().length) {
-                <div class="small text-muted mt-1 folder-summary" i18n>Folder "{{folderName()}}": {{folderFiles().length}} file(s)</div>
-              }
-            </div>
-          </li>
-          <li class="card">
-            <div class="card-body">
-              <h6 class="card-title"><span class="badge text-bg-primary me-2">3</span><ng-container i18n>Choose the filled Excel file</ng-container></h6>
-              <input type="file" class="form-control form-control-sm sheet-input" accept=".xlsx" (change)="onSheetSelected($event)">
-            </div>
-          </li>
-        </ol>
-
-        <button type="button" class="btn btn-primary check-rows" (click)="check()" [disabled]="checking() || !sheetFile() || !folderFiles().length">
-          @if (checking()) {
-            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-          } @else {
-            <i-bs name="check2-square" class="me-1"></i-bs>
-          }
-          <ng-container i18n>Check</ng-container>
-        </button>
-
-        @if (matchedRows(); as rows) {
-          <div class="mt-3">
-            <p class="mb-2 check-summary">
-              <span class="text-success me-3"><i-bs name="check-circle" class="me-1"></i-bs><ng-container i18n>{{validRows.length}} ready</ng-container></span>
-              @if (invalidCount) {
-                <span class="text-danger"><i-bs name="x-circle" class="me-1"></i-bs><ng-container i18n>{{invalidCount}} with errors (will be skipped)</ng-container></span>
-              }
-            </p>
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle bulk-rows">
-                <thead>
-                  <tr>
-                    <th i18n>Row</th>
-                    <th i18n>Path</th>
-                    <th i18n>Title</th>
-                    <th i18n>Correspondent</th>
-                    <th i18n>Document type</th>
-                    <th i18n>Tags</th>
-                    <th i18n>Created</th>
-                    <th i18n>Additional info</th>
-                    <th i18n>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (m of rows; track m.row.row) {
-                    <tr [class.table-danger]="!m.file">
-                      <td>{{m.row.row}}</td>
-                      <td class="text-break">{{m.row.path}}</td>
-                      <td>{{m.row.title}}</td>
-                      <td>{{m.row.correspondent_name}}</td>
-                      <td>{{m.row.document_type_name}}</td>
-                      <td>{{m.row.tag_names.join(', ')}}</td>
-                      <td>{{m.row.created}}</td>
-                      <td class="small extra-info">
-                        @if (m.row.parent) {
-                          <div><ng-container i18n>Parent:</ng-container> #{{m.row.parent}} {{m.row.parent_title}}</div>
-                        }
-                        @if (m.row.note) {
-                          <div i18n>Has a note</div>
-                        }
-                        @if (m.row.citation) {
-                          <div i18n>Has a citation</div>
-                        }
-                        @if (m.row.custom_field_names?.length) {
-                          <div><ng-container i18n>Custom fields:</ng-container> {{m.row.custom_field_names.join(', ')}}</div>
-                        }
-                      </td>
-                      <td>
-                        @if (m.file) {
-                          <span class="text-success"><i-bs name="check-circle" class="me-1"></i-bs><ng-container i18n>Ready</ng-container></span>
-                        } @else {
-                          @for (error of m.errors; track $index) {
-                            <div class="text-danger small">{{error}}</div>
-                          }
-                        }
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            <button type="button" class="btn btn-success upload-rows" (click)="upload()" [disabled]="!validRows.length || uploaded()">
-              <i-bs name="cloud-arrow-up" class="me-1"></i-bs><ng-container i18n>Upload {{validRows.length}} document(s)</ng-container>
-            </button>
-          </div>
-        }
-
-        <pngx-upload-file-widget [showUploadButton]="false"></pngx-upload-file-widget>
-      </div>
-    </ng-template>
+    <a ngbNavLink class="tab-bulk"><i-bs name="files" class="me-1"></i-bs><ng-container i18n>Bulk upload</ng-container></a>
   </li>
 </ul>
-<div [ngbNavOutlet]="nav"></div>
+
+@switch (activeTab()) {
+  @case (UploadTab.Single) {
+    <div class="col-lg-6 py-3 single-upload">
+      <pngx-upload-file-widget></pngx-upload-file-widget>
+    </div>
+  }
+  @case (UploadTab.Bulk) {
+    <div class="py-3 bulk-upload">
+      <ol class="list-unstyled d-flex flex-column gap-3 mb-3">
+        <li class="card">
+          <div class="card-body">
+            <h6 class="card-title"><span class="badge text-bg-primary me-2">1</span><ng-container i18n>Download and fill in the template</ng-container></h6>
+            <p class="text-muted small mb-2" i18n>One row per document. The "Hướng dẫn" sheet explains how to fill in every column; the "Danh mục" sheet lists the existing correspondents, document types and tags. The path column is the path of the file inside the folder you choose in step 2.</p>
+            <button type="button" class="btn btn-sm btn-outline-primary download-template" (click)="downloadTemplate()" [disabled]="downloadingTemplate()">
+              @if (downloadingTemplate()) {
+                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+              } @else {
+                <i-bs name="download" class="me-1"></i-bs>
+              }
+              <ng-container i18n>Download template (template.xlsx)</ng-container>
+            </button>
+          </div>
+        </li>
+        <li class="card">
+          <div class="card-body">
+            <h6 class="card-title"><span class="badge text-bg-primary me-2">2</span><ng-container i18n>Choose the folder with the documents</ng-container></h6>
+            <input type="file" class="form-control form-control-sm folder-input" webkitdirectory directory multiple (change)="onFolderSelected($event)">
+            @if (folderFiles().length) {
+              <div class="small text-muted mt-1 folder-summary" i18n>Folder "{{folderName()}}": {{folderFiles().length}} file(s)</div>
+            }
+          </div>
+        </li>
+        <li class="card">
+          <div class="card-body">
+            <h6 class="card-title"><span class="badge text-bg-primary me-2">3</span><ng-container i18n>Choose the filled Excel file</ng-container></h6>
+            <input type="file" class="form-control form-control-sm sheet-input" accept=".xlsx" (change)="onSheetSelected($event)">
+          </div>
+        </li>
+      </ol>
+
+      <button type="button" class="btn btn-primary check-rows" (click)="check()" [disabled]="checking() || !sheetFile() || !folderFiles().length">
+        @if (checking()) {
+          <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+        } @else {
+          <i-bs name="check2-square" class="me-1"></i-bs>
+        }
+        <ng-container i18n>Check</ng-container>
+      </button>
+
+      @if (matchedRows(); as rows) {
+        <div class="mt-3">
+          <p class="mb-2 check-summary">
+            <span class="text-success me-3"><i-bs name="check-circle" class="me-1"></i-bs><ng-container i18n>{{validRows.length}} ready</ng-container></span>
+            @if (invalidCount) {
+              <span class="text-danger"><i-bs name="x-circle" class="me-1"></i-bs><ng-container i18n>{{invalidCount}} with errors (will be skipped)</ng-container></span>
+            }
+          </p>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle bulk-rows">
+              <thead>
+                <tr>
+                  <th i18n>Row</th>
+                  <th i18n>Path</th>
+                  <th i18n>Title</th>
+                  <th i18n>Correspondent</th>
+                  <th i18n>Document type</th>
+                  <th i18n>Tags</th>
+                  <th i18n>Created</th>
+                  <th i18n>Additional info</th>
+                  <th i18n>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (m of rows; track m.row.row) {
+                  <tr [class.table-danger]="!m.file">
+                    <td>{{m.row.row}}</td>
+                    <td class="text-break">{{m.row.path}}</td>
+                    <td>{{m.row.title}}</td>
+                    <td>{{m.row.correspondent_name}}</td>
+                    <td>{{m.row.document_type_name}}</td>
+                    <td>{{m.row.tag_names.join(', ')}}</td>
+                    <td>{{m.row.created}}</td>
+                    <td class="small extra-info">
+                      @if (m.row.parent) {
+                        <div><ng-container i18n>Parent:</ng-container> #{{m.row.parent}} {{m.row.parent_title}}</div>
+                      }
+                      @if (m.row.note) {
+                        <div i18n>Has a note</div>
+                      }
+                      @if (m.row.citation) {
+                        <div i18n>Has a citation</div>
+                      }
+                      @if (m.row.custom_field_names?.length) {
+                        <div><ng-container i18n>Custom fields:</ng-container> {{m.row.custom_field_names.join(', ')}}</div>
+                      }
+                    </td>
+                    <td>
+                      @if (m.file) {
+                        <span class="text-success"><i-bs name="check-circle" class="me-1"></i-bs><ng-container i18n>Ready</ng-container></span>
+                      } @else {
+                        @for (error of m.errors; track $index) {
+                          <div class="text-danger small">{{error}}</div>
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn-success upload-rows" (click)="upload()" [disabled]="!validRows.length || uploaded()">
+            <i-bs name="cloud-arrow-up" class="me-1"></i-bs><ng-container i18n>Upload {{validRows.length}} document(s)</ng-container>
+          </button>
+        </div>
+      }
+
+      <pngx-upload-file-widget [showUploadButton]="false"></pngx-upload-file-widget>
+    </div>
+  }
+}

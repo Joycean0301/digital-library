@@ -147,9 +147,13 @@ describe('UploadComponent', () => {
     fixture.detectChanges()
   })
 
-  function openBulkTab() {
-    component.activeTab.set(UploadTab.Bulk)
+  function clickTab(selector: string) {
+    fixture.debugElement.query(By.css(selector)).nativeElement.click()
     fixture.detectChanges()
+  }
+
+  function openBulkTab() {
+    clickTab('a.tab-bulk')
   }
 
   function select(selector: string, selected: File[]) {
@@ -161,6 +165,18 @@ describe('UploadComponent', () => {
     input.dispatchEvent(new Event('change'))
     fixture.detectChanges()
   }
+
+  it('switches tabs on the first click', () => {
+    openBulkTab()
+    expect(component.activeTab()).toBe(UploadTab.Bulk)
+    expect(fixture.debugElement.query(By.css('.bulk-upload'))).not.toBeNull()
+    expect(fixture.debugElement.query(By.css('.single-upload'))).toBeNull()
+
+    clickTab('a.tab-single')
+    expect(component.activeTab()).toBe(UploadTab.Single)
+    expect(fixture.debugElement.query(By.css('.single-upload'))).not.toBeNull()
+    expect(fixture.debugElement.query(By.css('.bulk-upload'))).toBeNull()
+  })
 
   it('shows the single upload widget first', () => {
     expect(
