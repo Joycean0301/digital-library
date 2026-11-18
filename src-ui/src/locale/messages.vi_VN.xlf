@@ -13917,6 +13917,22 @@
         <source>New document</source>
         <target state="final">Tài liệu mới</target>
       </trans-unit>
+      <trans-unit id="2057723230393672275" datatype="html">
+        <source>Case #<x id="INTERPOLATION" equiv-text="{{ caseId() }}"/> has already been handled.</source>
+        <target state="final">Trường hợp #<x id="INTERPOLATION" equiv-text="{{ caseId() }}"/> đã được xử lý.</target>
+      </trans-unit>
+      <trans-unit id="4979261584760868925" datatype="html">
+        <source>Possible duplicate #<x id="INTERPOLATION" equiv-text="{{ pair.id }}"/> · <x id="INTERPOLATION_1" equiv-text="{{ pair.similarity }}"/>%</source>
+        <target state="final">Có thể trùng lặp #<x id="INTERPOLATION" equiv-text="{{ pair.id }}"/> · <x id="INTERPOLATION_1" equiv-text="{{ pair.similarity }}"/>%</target>
+      </trans-unit>
+      <trans-unit id="5088076933864697442" datatype="html">
+        <source>Similar to #<x id="INTERPOLATION" equiv-text="{{ pair.existing_document.id }}"/> “<x id="INTERPOLATION_1" equiv-text="{{ pair.existing_document.title }}"/>”</source>
+        <target state="final">Giống tài liệu #<x id="INTERPOLATION" equiv-text="{{ pair.existing_document.id }}"/> “<x id="INTERPOLATION_1" equiv-text="{{ pair.existing_document.title }}"/>”</target>
+      </trans-unit>
+      <trans-unit id="7968977660012904910" datatype="html">
+        <source>Showing case #<x id="INTERPOLATION" equiv-text="{{ caseId() }}"/>.</source>
+        <target state="final">Đang xem trường hợp #<x id="INTERPOLATION" equiv-text="{{ caseId() }}"/>.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

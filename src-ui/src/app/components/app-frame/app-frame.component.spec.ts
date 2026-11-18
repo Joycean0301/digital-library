@@ -24,10 +24,12 @@ import {
 } from 'src/app/services/django-messages.service'
 import { OpenDocumentsService } from 'src/app/services/open-documents.service'
 import {
+  PermissionAction,
   PermissionType,
   PermissionsService,
 } from 'src/app/services/permissions.service'
 import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
+import { DocumentService } from 'src/app/services/rest/document.service'
 import { RemoteVersionService } from 'src/app/services/rest/remote-version.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { SearchService } from 'src/app/services/rest/search.service'
@@ -226,6 +228,49 @@ describe('AppFrameComponent', () => {
     expect(refreshSpy).toHaveBeenCalledTimes(1)
     finished.next(new FileStatus())
     expect(refreshSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('should show the approval queue badge and refresh it after consumption', () => {
+    const documentService = TestBed.inject(DocumentService)
+    const websocketStatusService = TestBed.inject(WebsocketStatusService)
+    const refreshSpy = jest
+      .spyOn(documentService, 'refreshApprovalQueueCount')
+      .mockImplementation(() => {})
+
+    documentService.approvalQueueCount.set(0)
+    fixture.detectChanges()
+    expect(fixture.debugElement.query(By.css('.approvals-badge'))).toBeNull()
+    documentService.approvalQueueCount.set(4)
+    fixture.detectChanges()
+    expect(
+      fixture.debugElement.query(By.css('.approvals-badge')).nativeElement
+        .textContent
+    ).toContain('4')
+
+    const finished = new Subject<FileStatus>()
+    jest
+      .spyOn(websocketStatusService, 'onDocumentConsumptionFinished')
+      .mockReturnValue(finished)
+    fixture.destroy()
+    fixture = TestBed.createComponent(AppFrameComponent)
+    fixture.detectChanges()
+    expect(refreshSpy).toHaveBeenCalledTimes(1)
+    finished.next(new FileStatus())
+    expect(refreshSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('should not load the approval count without approve permission', () => {
+    const documentService = TestBed.inject(DocumentService)
+    const refreshSpy = jest
+      .spyOn(documentService, 'refreshApprovalQueueCount')
+      .mockImplementation(() => {})
+    jest
+      .spyOn(permissionsService, 'currentUserCan')
+      .mockImplementation((action) => action !== PermissionAction.Approve)
+    fixture.destroy()
+    fixture = TestBed.createComponent(AppFrameComponent)
+    fixture.detectChanges()
+    expect(refreshSpy).not.toHaveBeenCalled()
   })
 
   it('should initialize the saved view service', () => {

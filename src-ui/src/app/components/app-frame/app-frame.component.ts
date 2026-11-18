@@ -44,6 +44,7 @@ import {
   PermissionType,
 } from 'src/app/services/permissions.service'
 import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
+import { DocumentService } from 'src/app/services/rest/document.service'
 import {
   AppRemoteVersion,
   RemoteVersionService,
@@ -100,6 +101,7 @@ export class AppFrameComponent
   permissionsService = inject(PermissionsService)
   private djangoMessagesService = inject(DjangoMessagesService)
   duplicateService = inject(DocumentDuplicateService)
+  documentService = inject(DocumentService)
   private websocketStatusService = inject(WebsocketStatusService)
   private destroyRef = inject(DestroyRef)
 
@@ -153,6 +155,20 @@ export class AppFrameComponent
         .onDocumentConsumptionFinished()
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => this.duplicateService.refreshCount())
+    }
+
+    if (
+      this.permissionsService.currentUserCan(
+        PermissionAction.Approve,
+        PermissionType.Document
+      )
+    ) {
+      // badge of the "Hàng chờ duyệt" item: a new upload may be pending
+      this.documentService.refreshApprovalQueueCount()
+      this.websocketStatusService
+        .onDocumentConsumptionFinished()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.documentService.refreshApprovalQueueCount())
     }
 
     this.djangoMessagesService.get().forEach((message) => {

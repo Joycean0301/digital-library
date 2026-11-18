@@ -33,6 +33,13 @@ describe('DocumentDuplicateService', () => {
     req.flush({ count: 0, results: [] })
   })
 
+  it('lists with filters', () => {
+    service.list(1, 100, { id: 7, newDocumentIds: [3, 4] }).subscribe()
+    http
+      .expectOne(`${base}?page=1&page_size=100&id=7&new_document__id__in=3,4`)
+      .flush({ count: 0, results: [] })
+  })
+
   it('refreshes the count and resets it on error', () => {
     service.refreshCount()
     http.expectOne(`${base}count/`).flush({ count: 3 })

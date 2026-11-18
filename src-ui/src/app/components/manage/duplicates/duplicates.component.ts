@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common'
-import { Component, inject, signal } from '@angular/core'
-import { RouterModule } from '@angular/router'
+import { Component, DestroyRef, inject, signal } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { ActivatedRoute, Router, RouterModule } from '@angular/router'
 import {
   NgbDropdownModule,
   NgbModal,
@@ -39,6 +40,9 @@ export class DuplicatesComponent {
   private readonly permissionsService = inject(PermissionsService)
   private readonly toastService = inject(ToastService)
   private readonly modalService = inject(NgbModal)
+  private readonly route = inject(ActivatedRoute)
+  private readonly router = inject(Router)
+  private readonly destroyRef = inject(DestroyRef)
 
   readonly pageSize = 25
   readonly pairs = signal<DocumentDuplicate[]>([])
@@ -46,23 +50,42 @@ export class DuplicatesComponent {
   readonly page = signal(1)
   readonly loading = signal(false)
   readonly busyId = signal<number>(null)
+  /** set when the page was opened for a single case (?case=<id>) */
+  readonly caseId = signal<number>(null)
 
   constructor() {
-    this.reload()
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const value = Number(params.get('case'))
+        this.caseId.set(Number.isInteger(value) && value > 0 ? value : null)
+        this.page.set(1)
+        this.reload()
+      })
+  }
+
+  showAll() {
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} })
   }
 
   reload() {
     this.loading.set(true)
+    const caseId = this.caseId()
     this.duplicateService
-      .list(this.page(), this.pageSize)
+      .list(this.page(), this.pageSize, caseId ? { id: caseId } : {})
       .pipe(first())
       .subscribe({
         next: (result) => {
           this.pairs.set(result.results)
           this.total.set(result.count)
           this.loading.set(false)
-          // keep the sidebar badge in sync with what is shown here
-          this.duplicateService.count.set(result.count)
+          if (caseId) {
+            // the badge counts every case, not only the one shown here
+            this.duplicateService.refreshCount()
+          } else {
+            // keep the sidebar badge in sync with what is shown here
+            this.duplicateService.count.set(result.count)
+          }
           if (!result.results.length && this.page() > 1) {
             this.page.set(this.page() - 1)
             this.reload()

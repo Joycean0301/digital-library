@@ -1,10 +1,13 @@
 import { DatePipe } from '@angular/common'
 import { Component, OnInit, inject, signal } from '@angular/core'
 import { FormsModule } from '@angular/forms'
+import { RouterModule } from '@angular/router'
 import { NgbModal, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap'
 import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { first } from 'rxjs'
 import { Document } from 'src/app/data/document'
+import { DocumentDuplicate } from 'src/app/data/document-duplicate'
+import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { UserService } from 'src/app/services/rest/user.service'
 import { ToastService } from 'src/app/services/toast.service'
@@ -23,6 +26,7 @@ import { RejectDocumentDialogComponent } from '../../common/reject-document-dial
     NgbPaginationModule,
     NgxBootstrapIconsModule,
     DatePipe,
+    RouterModule,
   ],
 })
 export class ApprovalQueueComponent implements OnInit {
@@ -30,6 +34,7 @@ export class ApprovalQueueComponent implements OnInit {
   private userService = inject(UserService)
   private toastService = inject(ToastService)
   private modalService = inject(NgbModal)
+  private duplicateService = inject(DocumentDuplicateService)
 
   readonly documents = signal<Document[]>([])
   readonly selected = signal<Set<number>>(new Set())
@@ -37,6 +42,8 @@ export class ApprovalQueueComponent implements OnInit {
   readonly total = signal<number>(0)
   readonly loading = signal(false)
   private ownerNames = new Map<number, string>()
+  /** open duplicate cases keyed by their new (= pending) document */
+  readonly duplicates = signal<Map<number, DocumentDuplicate[]>>(new Map())
 
   ngOnInit(): void {
     this.userService.listAll().subscribe((r) => {
@@ -56,6 +63,9 @@ export class ApprovalQueueComponent implements OnInit {
           this.total.set(r.count)
           this.selected.set(new Set())
           this.loading.set(false)
+          // keep the sidebar badge in sync (also after approve / reject)
+          this.documentsService.approvalQueueCount.set(r.count)
+          this.loadDuplicates(r.results.map((d) => d.id))
         },
         error: (e) => {
           this.loading.set(false)
@@ -65,6 +75,30 @@ export class ApprovalQueueComponent implements OnInit {
           )
         },
       })
+  }
+
+  private loadDuplicates(documentIds: number[]): void {
+    this.duplicates.set(new Map())
+    if (!documentIds.length) return
+    this.duplicateService
+      .list(1, 100, { newDocumentIds: documentIds })
+      .pipe(first())
+      .subscribe({
+        next: (result) => {
+          const byDocument = new Map<number, DocumentDuplicate[]>()
+          for (const pair of result.results) {
+            const id = pair.new_document.id
+            byDocument.set(id, [...(byDocument.get(id) ?? []), pair])
+          }
+          this.duplicates.set(byDocument)
+        },
+        // warnings are a hint only: the queue keeps working without them
+        error: () => this.duplicates.set(new Map()),
+      })
+  }
+
+  duplicatesOf(document: Document): DocumentDuplicate[] {
+    return this.duplicates().get(document.id) ?? []
   }
 
   ownerName(document: Document): string {

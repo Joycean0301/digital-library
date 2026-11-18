@@ -233,3 +233,35 @@ class TestDuplicateApi(DirectoriesMixin, APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertTrue(Document.objects.filter(pk=self.new.pk).exists())
+
+    def test_filters(self) -> None:
+        third = _doc(CONTRACT, owner=self.user)
+        second = DocumentDuplicate.objects.create(
+            new_document=third,
+            existing_document=self.new,
+            similarity=85,
+        )
+        # only the new side matches: self.new is the existing side of `second`
+        response = self.client.get(
+            f"/api/duplicates/?new_document__id__in={self.new.pk}",
+        )
+        self.assertEqual(
+            [r["id"] for r in response.data["results"]],
+            [self.pair.pk],
+        )
+        response = self.client.get(
+            f"/api/duplicates/?new_document__id__in={self.new.pk},{third.pk}",
+        )
+        self.assertEqual(response.data["count"], 2)
+        response = self.client.get(f"/api/duplicates/?id={second.pk}")
+        self.assertEqual([r["id"] for r in response.data["results"]], [second.pk])
+        self.assertEqual(
+            self.client.get(
+                f"/api/duplicates/count/?new_document__id__in={third.pk}",
+            ).data,
+            {"count": 1},
+        )
+        # values that are not numbers are ignored
+        response = self.client.get("/api/duplicates/?id=abc&new_document__id__in=x")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["count"], 2)

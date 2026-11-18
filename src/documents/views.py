@@ -5851,9 +5851,31 @@ class BulkUploadParseView(_BulkUploadPermissionMixin, GenericAPIView[Any]):
             "Pending duplicate pairs (new document first) where the user can "
             "view both documents."
         ),
+        parameters=[
+            OpenApiParameter(
+                name="id",
+                type=OpenApiTypes.INT,
+                location=OpenApiParameter.QUERY,
+                description="Only this duplicate case.",
+            ),
+            OpenApiParameter(
+                name="new_document__id__in",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                description="Comma-separated ids of the new documents.",
+            ),
+        ],
     ),
     count=extend_schema(
         description="Number of pending duplicate pairs visible to the user.",
+        parameters=[
+            OpenApiParameter(
+                name="new_document__id__in",
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                description="Comma-separated ids of the new documents.",
+            ),
+        ],
         responses={
             200: inline_serializer(
                 name="DuplicateCount",
@@ -5908,15 +5930,29 @@ class DocumentDuplicateViewSet(GenericViewSet[DocumentDuplicate]):
             .order_by("-created", "-pk")
         )
 
+    @staticmethod
+    def _ids(raw: str | None) -> list[int]:
+        return [int(part) for part in (raw or "").split(",") if part.strip().isdigit()]
+
+    def _filter(self, queryset):
+        """Optional ``id`` and ``new_document__id__in`` filters; values that
+        are not numbers are ignored."""
+        params = self.request.query_params
+        if ids := self._ids(params.get("id")):
+            queryset = queryset.filter(pk__in=ids)
+        if ids := self._ids(params.get("new_document__id__in")):
+            queryset = queryset.filter(new_document_id__in=ids)
+        return queryset
+
     def list(self, request, *args, **kwargs):
-        queryset = self.get_queryset()
+        queryset = self._filter(self.get_queryset())
         page = self.paginate_queryset(queryset)
         serializer = self.get_serializer(page, many=True)
         return self.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=["get"], pagination_class=None)
     def count(self, request, *args, **kwargs):
-        return Response({"count": self.get_queryset().count()})
+        return Response({"count": self._filter(self.get_queryset()).count()})
 
     def _resolve(self, pair: DocumentDuplicate, status_value: str) -> None:
         pair.status = status_value

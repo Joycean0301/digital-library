@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core'
+import { Injectable, inject, signal } from '@angular/core'
 import { Observable } from 'rxjs'
 import { map } from 'rxjs/operators'
 import { AuditLogEntry } from 'src/app/data/auditlog-entry'
@@ -337,6 +337,16 @@ export class DocumentService extends AbstractPaperlessService<Document> {
   ): Observable<Results<Document>> {
     return this.list(page, pageSize, 'added', true, {
       approval_status: 'pending',
+    })
+  }
+
+  /** Documents waiting for approval (sidebar badge). */
+  readonly approvalQueueCount = signal(0)
+
+  refreshApprovalQueueCount(): void {
+    this.getApprovalQueue(1, 1).subscribe({
+      next: (result) => this.approvalQueueCount.set(result.count),
+      error: () => this.approvalQueueCount.set(0),
     })
   }
 
