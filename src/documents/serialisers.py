@@ -3768,3 +3768,51 @@ class StoragePathTestSerializer(SerializerWithPerms):
                 "documents.view_document",
                 Document,
             )
+
+
+class DuplicateDocumentInfoSerializer(serializers.ModelSerializer[Document]):
+    owner_username = serializers.CharField(
+        source="owner.username",
+        default=None,
+        read_only=True,
+    )
+    original_file_name = serializers.CharField(
+        source="original_filename",
+        default=None,
+        read_only=True,
+    )
+
+    class Meta:
+        model = Document
+        fields = [
+            "id",
+            "title",
+            "created",
+            "added",
+            "original_file_name",
+            "owner",
+            "owner_username",
+        ]
+
+
+class DocumentDuplicateSerializer(serializers.ModelSerializer):
+    new_document = DuplicateDocumentInfoSerializer(read_only=True)
+    existing_document = DuplicateDocumentInfoSerializer(read_only=True)
+
+    class Meta:
+        from documents.models import DocumentDuplicate
+
+        model = DocumentDuplicate
+        fields = [
+            "id",
+            "new_document",
+            "existing_document",
+            "similarity",
+            "status",
+            "created",
+        ]
+        read_only_fields = fields
+
+
+class DuplicateDeleteDocumentSerializer(serializers.Serializer[dict[str, Any]]):
+    document = serializers.IntegerField()

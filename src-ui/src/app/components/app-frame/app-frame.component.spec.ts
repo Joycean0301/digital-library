@@ -6,13 +6,13 @@ import {
 } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { BrowserModule } from '@angular/platform-browser'
+import { BrowserModule, By } from '@angular/platform-browser'
 import { ActivatedRoute, Router } from '@angular/router'
 import { RouterTestingModule } from '@angular/router/testing'
 import { NgbModal, NgbModalModule, NgbModule } from '@ng-bootstrap/ng-bootstrap'
 import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
 import { provideUiTour } from 'ngx-ui-tour-ng-bootstrap'
-import { of, throwError } from 'rxjs'
+import { Subject, of, throwError } from 'rxjs'
 import { routes } from 'src/app/app-routing.module'
 import { SavedView } from 'src/app/data/saved-view'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
@@ -27,12 +27,17 @@ import {
   PermissionType,
   PermissionsService,
 } from 'src/app/services/permissions.service'
+import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
 import { RemoteVersionService } from 'src/app/services/rest/remote-version.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { SearchService } from 'src/app/services/rest/search.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { TasksService } from 'src/app/services/tasks.service'
 import { ToastService } from 'src/app/services/toast.service'
+import {
+  FileStatus,
+  WebsocketStatusService,
+} from 'src/app/services/websocket-status.service'
 import { environment } from 'src/environments/environment'
 import { ProfileEditDialogComponent } from '../common/profile-edit-dialog/profile-edit-dialog.component'
 import { DocumentDetailComponent } from '../document-detail/document-detail.component'
@@ -187,6 +192,40 @@ describe('AppFrameComponent', () => {
     httpTestingController = TestBed.inject(HttpTestingController)
 
     fixture.detectChanges()
+  })
+
+  it('should show the duplicates badge and refresh it after consumption', () => {
+    const duplicateService = TestBed.inject(DocumentDuplicateService)
+    const websocketStatusService = TestBed.inject(WebsocketStatusService)
+    const refreshSpy = jest
+      .spyOn(duplicateService, 'refreshCount')
+      .mockImplementation(() => {})
+
+    duplicateService.count.set(0)
+    fixture.detectChanges()
+    expect(
+      fixture.debugElement.query(By.css('.duplicates-link'))
+    ).not.toBeNull()
+    expect(fixture.debugElement.query(By.css('.duplicates-badge'))).toBeNull()
+
+    duplicateService.count.set(3)
+    fixture.detectChanges()
+    expect(
+      fixture.debugElement.query(By.css('.duplicates-badge')).nativeElement
+        .textContent
+    ).toContain('3')
+
+    // a new component subscribes to consumption events and refreshes the count
+    const finished = new Subject<FileStatus>()
+    jest
+      .spyOn(websocketStatusService, 'onDocumentConsumptionFinished')
+      .mockReturnValue(finished)
+    fixture.destroy()
+    fixture = TestBed.createComponent(AppFrameComponent)
+    fixture.detectChanges()
+    expect(refreshSpy).toHaveBeenCalledTimes(1)
+    finished.next(new FileStatus())
+    expect(refreshSpy).toHaveBeenCalledTimes(2)
   })
 
   it('should initialize the saved view service', () => {
@@ -446,7 +485,9 @@ describe('AppFrameComponent', () => {
 
   it('should show analytics in the sidebar with document permission', () => {
     const analyticsLink = Array.from(
-      fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>
+      fixture.nativeElement.querySelectorAll(
+        'a'
+      ) as NodeListOf<HTMLAnchorElement>
     ).find((link) => link.textContent.trim() === 'Analytics')
 
     expect(analyticsLink).not.toBeNull()
@@ -462,7 +503,9 @@ describe('AppFrameComponent', () => {
     fixture.detectChanges()
 
     const analyticsLink = Array.from(
-      fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>
+      fixture.nativeElement.querySelectorAll(
+        'a'
+      ) as NodeListOf<HTMLAnchorElement>
     ).find((link) => link.textContent.trim() === 'Analytics')
     expect(analyticsLink).toBeUndefined()
   })

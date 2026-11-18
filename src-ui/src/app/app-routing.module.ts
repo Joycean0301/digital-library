@@ -16,6 +16,7 @@ import { DocumentAttributesComponent } from './components/manage/document-attrib
 import { SavedViewsComponent } from './components/manage/saved-views/saved-views.component'
 import { NotFoundComponent } from './components/not-found/not-found.component'
 import { UploadComponent } from './components/upload/upload.component'
+import { DuplicatesComponent } from './components/manage/duplicates/duplicates.component'
 import { DirtyDocGuard } from './guards/dirty-doc.guard'
 import { DirtyFormGuard } from './guards/dirty-form.guard'
 import { DirtySavedViewGuard } from './guards/dirty-saved-view.guard'
@@ -200,6 +201,18 @@ export const routes: Routes = [
         data: {
           requireAdmin: true,
           componentName: 'LogsComponent',
+        },
+      },
+      {
+        path: 'duplicates',
+        component: DuplicatesComponent,
+        canActivate: [PermissionsGuard],
+        data: {
+          requiredPermission: {
+            action: PermissionAction.View,
+            type: PermissionType.Document,
+          },
+          componentName: 'DuplicatesComponent',
         },
       },
       {

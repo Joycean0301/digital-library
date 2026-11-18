@@ -2548,3 +2548,47 @@ msgstr "Không tìm thấy hoặc không được chọn người dùng: %(name)
 #, python-format
 msgid "Unknown or not allowed group: %(name)s"
 msgstr "Không tìm thấy hoặc không được chọn nhóm: %(name)s"
+
+#: documents/views.py
+msgid "The document is not part of this pair."
+msgstr "Tài liệu này không thuộc cặp trùng lặp này."
+
+#: documents/views.py
+msgid "Insufficient permissions to delete this document."
+msgstr "Không đủ quyền xóa tài liệu này."
+
+#: documents/models.py
+msgid "Ignored"
+msgstr "Đã bỏ qua"
+
+#: documents/models.py
+msgid "Resolved"
+msgstr "Đã xử lý"
+
+#: documents/models.py
+msgid "new document"
+msgstr "tài liệu mới"
+
+#: documents/models.py
+msgid "existing document"
+msgstr "tài liệu đã có"
+
+#: documents/models.py
+msgid "similarity"
+msgstr "độ trùng lặp"
+
+#: documents/models.py
+msgid "resolved by"
+msgstr "người xử lý"
+
+#: documents/models.py
+msgid "resolved at"
+msgstr "thời điểm xử lý"
+
+#: documents/models.py
+msgid "document duplicate"
+msgstr "tài liệu trùng lặp"
+
+#: documents/models.py
+msgid "document duplicates"
+msgstr "tài liệu trùng lặp"
