@@ -85,3 +85,28 @@ textarea.rtl {
     object-position: top;
   }
 }
+
+// Full-screen preview (Fullscreen API on the preview column)
+.preview-pane:fullscreen {
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  margin: 0 !important;
+  background-color: var(--bs-body-bg);
+
+  .preview-sticky {
+    height: 100vh;
+    top: 0;
+  }
+
+  .thumb-preview {
+    height: 100vh;
+    left: 0;
+    width: 100%;
+  }
+}
+
+.fullscreen-toolbar {
+  z-index: 1100;
+}

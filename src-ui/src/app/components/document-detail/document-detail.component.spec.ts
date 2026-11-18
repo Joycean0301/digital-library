@@ -1995,6 +1995,93 @@ describe('DocumentDetailComponent', () => {
     expect(closeSpy).toHaveBeenCalled()
   })
 
+  describe('full screen preview', () => {
+    let fullscreenElement: Element = null
+
+    beforeEach(() => {
+      fullscreenElement = null
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        get: () => fullscreenElement,
+      })
+      document.exitFullscreen = jest.fn().mockImplementation(() => {
+        fullscreenElement = null
+        document.dispatchEvent(new Event('fullscreenchange'))
+        return Promise.resolve()
+      })
+    })
+
+    afterEach(() => {
+      delete (document as any).fullscreenElement
+      delete (document as any).exitFullscreen
+    })
+
+    it('should enter and exit full screen on the preview pane', () => {
+      initNormally()
+      fixture.detectChanges()
+      const pane = component.previewPane.nativeElement
+      pane.requestFullscreen = jest.fn().mockImplementation(() => {
+        fullscreenElement = pane
+        document.dispatchEvent(new Event('fullscreenchange'))
+        return Promise.resolve()
+      })
+
+      component.toggleFullscreen()
+      expect(pane.requestFullscreen).toHaveBeenCalled()
+      expect(component.isFullscreen()).toBe(true)
+      fixture.detectChanges()
+      expect(
+        fixture.debugElement.query(By.css('.fullscreen-toolbar'))
+      ).not.toBeNull()
+
+      fixture.debugElement
+        .query(By.css('.fullscreen-toolbar .exit-fullscreen'))
+        .nativeElement.click()
+      expect(document.exitFullscreen).toHaveBeenCalled()
+      expect(component.isFullscreen()).toBe(false)
+      fixture.detectChanges()
+      expect(fixture.debugElement.query(By.css('.fullscreen-toolbar'))).toBeNull()
+    })
+
+    it('should only leave full screen on escape, not close the document', () => {
+      initNormally()
+      fixture.detectChanges()
+      fullscreenElement = component.previewPane.nativeElement
+      const closeSpy = jest.spyOn(component, 'close')
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'escape' }))
+      expect(document.exitFullscreen).toHaveBeenCalled()
+      expect(closeSpy).not.toHaveBeenCalled()
+    })
+
+    it('should show an error if full screen is refused or unsupported', async () => {
+      initNormally()
+      fixture.detectChanges()
+      const toastSpy = jest.spyOn(toastService, 'showError')
+      const pane = component.previewPane.nativeElement
+
+      pane.requestFullscreen = undefined
+      component.toggleFullscreen()
+      expect(toastSpy).toHaveBeenCalledTimes(1)
+
+      pane.requestFullscreen = jest
+        .fn()
+        .mockReturnValue(Promise.reject(new Error('denied')))
+      component.toggleFullscreen()
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(toastSpy).toHaveBeenCalledTimes(2)
+      expect(component.isFullscreen()).toBe(false)
+    })
+
+    it('should exit full screen when destroyed', () => {
+      initNormally()
+      fixture.detectChanges()
+      fullscreenElement = component.previewPane.nativeElement
+      component.ngOnDestroy()
+      expect(document.exitFullscreen).toHaveBeenCalled()
+    })
+  })
+
   it('selectVersion should update preview and handle preview failures', () => {
     const previewSpy = jest.spyOn(documentService, 'getPreviewUrl')
     initNormally()

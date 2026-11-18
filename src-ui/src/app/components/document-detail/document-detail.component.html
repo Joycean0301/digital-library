@@ -20,6 +20,10 @@
     </div>
   }
 
+  <button type="button" class="btn btn-sm btn-outline-secondary me-md-4 d-none d-md-inline-block" (click)="toggleFullscreen()" title="Full screen" i18n-title>
+    <i-bs width="1.2em" height="1.2em" name="arrows-fullscreen"></i-bs><span class="d-none d-lg-inline ps-1" i18n>Full screen</span>
+  </button>
+
   <button type="button" class="btn btn-sm btn-outline-danger me-md-4" (click)="delete()" [disabled]="!userIsOwner" *pngxIfPermissions="{ action: PermissionAction.Delete, type: PermissionType.Document }">
     <i-bs width="1.2em" height="1.2em" name="trash"></i-bs><span class="d-none d-lg-inline ps-1" i18n>Delete</span>
   </button>
@@ -587,7 +591,23 @@
     </form>
   </div>
 
-  <div class="col-md-6 col-xl-7 mb-3 d-none d-md-block position-relative" #pdfPreview>
+  <div class="col-md-6 col-xl-7 mb-3 d-none d-md-block position-relative preview-pane" #pdfPreview #previewPane>
+    @if (isFullscreen()) {
+      <div class="fullscreen-toolbar position-absolute top-0 end-0 m-3 d-flex gap-2 align-items-center">
+        @if (archiveContentRenderType === ContentRenderType.PDF && !useNativePdfViewer) {
+          @if (previewNumPages()) {
+            <span class="badge text-bg-dark" i18n>Page {{previewCurrentPage()}} of {{previewNumPages()}}</span>
+          }
+          <div class="btn-group btn-group-sm">
+            <button type="button" class="btn btn-dark" (click)="decreaseZoom()" title="Zoom out" i18n-title>-</button>
+            <button type="button" class="btn btn-dark" (click)="increaseZoom()" title="Zoom in" i18n-title>+</button>
+          </div>
+        }
+        <button type="button" class="btn btn-sm btn-dark exit-fullscreen" (click)="toggleFullscreen()" title="Exit full screen" i18n-title>
+          <i-bs width="1.2em" height="1.2em" name="fullscreen-exit"></i-bs><span class="ps-1" i18n>Exit full screen</span>
+        </button>
+      </div>
+    }
     <ng-container *ngTemplateOutlet="previewContent"></ng-container>
   </div>
 
