@@ -14427,6 +14427,22 @@ Bấm &quot;Kiểm tra&quot; để xem từng dòng hợp lệ hay lỗi, vì sa
         <source> Nothing is created when checking. Only the valid rows will be created in the next step. </source>
         <target state="final"> Bước kiểm tra chưa tạo tài khoản nào. Chỉ các dòng hợp lệ mới được tạo ở bước tiếp theo. </target>
       </trans-unit>
+      <trans-unit id="2847202793379342337" datatype="html">
+        <source>Collapse document categories</source>
+        <target state="final">Thu gọn danh mục tài liệu</target>
+      </trans-unit>
+      <trans-unit id="7152428341950763539" datatype="html">
+        <source>Expand document categories</source>
+        <target state="final">Mở danh mục tài liệu</target>
+      </trans-unit>
+      <trans-unit id="79145817523703054" datatype="html">
+        <source>No document types</source>
+        <target state="final">Chưa có loại tài liệu nào</target>
+      </trans-unit>
+      <trans-unit id="8309466535842522159" datatype="html">
+        <source>Document categories</source>
+        <target state="final">Danh mục tài liệu</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -96,6 +96,42 @@
               <i-bs class="me-2" name="bar-chart-line"></i-bs><span><ng-container i18n>Analytics</ng-container></span>
             </a>
           </li>
+          @if (canViewDocumentTypes && !slimSidebarEnabled) {
+            <li class="nav-item app-link document-types-group">
+              <div class="d-flex align-items-center attributes-row">
+                <a class="nav-link flex-fill document-types-toggle" href="#" role="button"
+                  (click)="toggleDocumentTypes($event)" [attr.aria-expanded]="!documentTypesCollapsed">
+                  <i-bs class="me-2" name="folder"></i-bs><span><ng-container i18n>Document categories</ng-container></span>
+                </a>
+                @if (canSaveSettings) {
+                  <button
+                    type="button"
+                    class="btn btn-link btn-sm text-muted p-0 me-3 attributes-expand-btn document-types-expand-btn"
+                    (click)="toggleDocumentTypes($event)"
+                    [attr.aria-label]="documentTypesCollapsed ? expandDocumentTypesLabel : collapseDocumentTypesLabel"
+                  >
+                    <i-bs [name]="documentTypesCollapsed ? 'plus-circle' : 'dash-circle'"></i-bs>
+                  </button>
+                }
+              </div>
+              <div class="attributes-submenu ms-2 document-types-submenu" [ngbCollapse]="documentTypesCollapsed">
+                <ul class="nav flex-column">
+                  @for (type of documentTypes(); track type.id) {
+                    <li class="nav-item app-link">
+                      <a class="nav-link py-1 d-flex align-items-center document-type-link" [routerLink]="documentTypeUrl(type)"
+                        [class.active]="isDocumentTypeActive(type)" [title]="type.name" (click)="closeMenu()">
+                        <i-bs class="me-2 flex-shrink-0" name="hash"></i-bs>
+                        <span class="text-truncate document-type-name">{{ type.name }}</span>
+                        <span class="badge rounded-pill text-bg-secondary ms-auto document-type-count">{{ type.document_count ?? 0 }}</span>
+                      </a>
+                    </li>
+                  } @empty {
+                    <li class="nav-item small text-muted px-3 py-1 no-document-types" i18n>No document types</li>
+                  }
+                </ul>
+              </div>
+            </li>
+          }
         </ul>
 
         <div class="nav-group mt-3 mb-1" *pngxIfPermissions="{ action: PermissionAction.View, type: PermissionType.SavedView }">

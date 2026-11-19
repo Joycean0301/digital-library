@@ -15,7 +15,13 @@ import {
   signal,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { ActivatedRoute, Router, RouterModule } from '@angular/router'
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterModule,
+  UrlTree,
+} from '@angular/router'
 import {
   NgbCollapseModule,
   NgbDropdownModule,
@@ -26,8 +32,10 @@ import {
 import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { TourNgBootstrap } from 'ngx-ui-tour-ng-bootstrap'
 import { Observable } from 'rxjs'
-import { first } from 'rxjs/operators'
+import { filter, first } from 'rxjs/operators'
 import { Document } from 'src/app/data/document'
+import { DocumentType } from 'src/app/data/document-type'
+import { FILTER_HAS_DOCUMENT_TYPE_ANY } from 'src/app/data/filter-rule-type'
 import { SavedView } from 'src/app/data/saved-view'
 import { CollapsibleSection, SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
@@ -37,6 +45,7 @@ import {
   DjangoMessageLevel,
   DjangoMessagesService,
 } from 'src/app/services/django-messages.service'
+import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import { OpenDocumentsService } from 'src/app/services/open-documents.service'
 import {
   PermissionAction,
@@ -44,6 +53,7 @@ import {
   PermissionType,
 } from 'src/app/services/permissions.service'
 import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
+import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import {
   AppRemoteVersion,
@@ -102,6 +112,8 @@ export class AppFrameComponent
   private djangoMessagesService = inject(DjangoMessagesService)
   duplicateService = inject(DocumentDuplicateService)
   documentService = inject(DocumentService)
+  private documentTypeService = inject(DocumentTypeService)
+  private documentListViewService = inject(DocumentListViewService)
   private websocketStatusService = inject(WebsocketStatusService)
   private destroyRef = inject(DestroyRef)
 
@@ -109,6 +121,11 @@ export class AppFrameComponent
   readonly isMenuCollapsed = signal(true)
   readonly slimSidebarAnimating = signal(false)
   readonly mobileSearchHidden = signal(false)
+  /** Sub-items of the "Danh mục tài liệu" group, one per document type. */
+  readonly documentTypes = signal<DocumentType[]>([])
+  private documentTypeUrls = new Map<number, UrlTree>()
+  readonly expandDocumentTypesLabel = $localize`Expand document categories`
+  readonly collapseDocumentTypesLabel = $localize`Collapse document categories`
   private lastScrollY: number = 0
 
   constructor() {
@@ -171,6 +188,26 @@ export class AppFrameComponent
         .subscribe(() => this.documentService.refreshApprovalQueueCount())
     }
 
+    if (this.canViewDocumentTypes) {
+      this.loadDocumentTypes()
+      // types added or renamed under "Thuộc tính" show up after navigating
+      // (listAll is cached until the type service changes something)
+      this.router.events
+        .pipe(
+          filter((event) => event instanceof NavigationEnd),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe(() => this.loadDocumentTypes())
+      // counts change after an upload
+      this.websocketStatusService
+        .onDocumentConsumptionFinished()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.documentTypeService.clearCache()
+          this.loadDocumentTypes()
+        })
+    }
+
     this.djangoMessagesService.get().forEach((message) => {
       switch (message.level) {
         case DjangoMessageLevel.ERROR:
@@ -191,9 +228,10 @@ export class AppFrameComponent
     const slimSidebarEnabled = !this.slimSidebarEnabled
     this.settingsService.set(SETTINGS_KEYS.SLIM_SIDEBAR, slimSidebarEnabled)
     if (slimSidebarEnabled) {
-      this.settingsService.set(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED, [
-        CollapsibleSection.ATTRIBUTES,
-      ])
+      this.settingsService.set(
+        SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED,
+        this.collapsedSectionsWith(CollapsibleSection.ATTRIBUTES, true)
+      )
     }
     this.settingsService
       .storeSettings()
@@ -215,6 +253,62 @@ export class AppFrameComponent
     event?.preventDefault()
     event?.stopPropagation()
     this.attributesSectionsCollapsed = !this.attributesSectionsCollapsed
+  }
+
+  toggleDocumentTypes(event?: Event): void {
+    event?.preventDefault()
+    event?.stopPropagation()
+    this.documentTypesCollapsed = !this.documentTypesCollapsed
+  }
+
+  get canViewDocumentTypes(): boolean {
+    return (
+      this.permissionsService.currentUserCan(
+        PermissionAction.View,
+        PermissionType.Document
+      ) &&
+      this.permissionsService.currentUserCan(
+        PermissionAction.View,
+        PermissionType.DocumentType
+      )
+    )
+  }
+
+  loadDocumentTypes(): void {
+    this.documentTypeService
+      .listAll()
+      .pipe(first())
+      .subscribe({
+        next: (result) => {
+          this.documentTypeUrls.clear()
+          this.documentTypes.set(result.results)
+        },
+        error: (error) => console.warn(error),
+      })
+  }
+
+  /** `/documents` filtered by exactly this document type. */
+  documentTypeUrl(type: DocumentType): UrlTree {
+    let url = this.documentTypeUrls.get(type.id)
+    if (!url) {
+      url = this.documentListViewService.getQuickFilterUrl([
+        { rule_type: FILTER_HAS_DOCUMENT_TYPE_ANY, value: type.id.toString() },
+      ])
+      this.documentTypeUrls.set(type.id, url)
+    }
+    return url
+  }
+
+  isDocumentTypeActive(type: DocumentType): boolean {
+    if (!this.router.url.startsWith('/documents?')) {
+      return false
+    }
+    const rules = this.documentListViewService.filterRules ?? []
+    return (
+      rules.length === 1 &&
+      rules[0].rule_type === FILTER_HAS_DOCUMENT_TYPE_ANY &&
+      rules[0].value === type.id.toString()
+    )
   }
 
   toggleMenuCollapsed(): void {
@@ -294,17 +388,47 @@ export class AppFrameComponent
   }
 
   get attributesSectionsCollapsed(): boolean {
-    this.settingsService.trackChanges()
-    return this.settingsService
-      .get(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED)
-      ?.includes(CollapsibleSection.ATTRIBUTES)
+    return this.isSectionCollapsed(CollapsibleSection.ATTRIBUTES)
   }
 
   set attributesSectionsCollapsed(collapsed: boolean) {
-    // TODO: refactor to be able to toggle individual sections, if implemented
+    this.setSectionCollapsed(CollapsibleSection.ATTRIBUTES, collapsed)
+  }
+
+  get documentTypesCollapsed(): boolean {
+    return this.isSectionCollapsed(CollapsibleSection.DOCUMENT_TYPES)
+  }
+
+  set documentTypesCollapsed(collapsed: boolean) {
+    this.setSectionCollapsed(CollapsibleSection.DOCUMENT_TYPES, collapsed)
+  }
+
+  private isSectionCollapsed(section: CollapsibleSection): boolean {
+    this.settingsService.trackChanges()
+    return !!this.settingsService
+      .get(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED)
+      ?.includes(section)
+  }
+
+  /** The stored collapsed sections, with only `section` changed. */
+  private collapsedSectionsWith(
+    section: CollapsibleSection,
+    collapsed: boolean
+  ): CollapsibleSection[] {
+    const current: CollapsibleSection[] =
+      this.settingsService.get(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED) ??
+      []
+    const others = current.filter((s) => s !== section)
+    return collapsed ? [...others, section] : others
+  }
+
+  private setSectionCollapsed(
+    section: CollapsibleSection,
+    collapsed: boolean
+  ): void {
     this.settingsService.set(
       SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED,
-      collapsed ? [CollapsibleSection.ATTRIBUTES] : []
+      this.collapsedSectionsWith(section, collapsed)
     )
     this.settingsService
       .storeSettings()
