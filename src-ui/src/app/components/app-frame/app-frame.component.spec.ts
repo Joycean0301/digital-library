@@ -7,13 +7,15 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { BrowserModule, By } from '@angular/platform-browser'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router'
 import { RouterTestingModule } from '@angular/router/testing'
 import { NgbModal, NgbModalModule, NgbModule } from '@ng-bootstrap/ng-bootstrap'
 import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
 import { provideUiTour } from 'ngx-ui-tour-ng-bootstrap'
 import { Subject, of, throwError } from 'rxjs'
 import { routes } from 'src/app/app-routing.module'
+import { DocumentType } from 'src/app/data/document-type'
+import { FILTER_HAS_DOCUMENT_TYPE_ANY } from 'src/app/data/filter-rule-type'
 import { SavedView } from 'src/app/data/saved-view'
 import { SETTINGS_KEYS } from 'src/app/data/ui-settings'
 import { IfPermissionsDirective } from 'src/app/directives/if-permissions.directive'
@@ -22,6 +24,7 @@ import {
   DjangoMessageLevel,
   DjangoMessagesService,
 } from 'src/app/services/django-messages.service'
+import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import { OpenDocumentsService } from 'src/app/services/open-documents.service'
 import {
   PermissionAction,
@@ -29,6 +32,7 @@ import {
   PermissionsService,
 } from 'src/app/services/permissions.service'
 import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
+import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
 import { RemoteVersionService } from 'src/app/services/rest/remote-version.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
@@ -662,5 +666,180 @@ describe('AppFrameComponent', () => {
     component.toggleSlimSidebar()
 
     expect(component.attributesSectionsCollapsed).toBe(true)
+  })
+
+  describe('document categories', () => {
+    const types: DocumentType[] = [
+      { id: 1, name: 'Hợp đồng', document_count: 12 },
+      { id: 2, name: 'Báo cáo', document_count: 0 },
+    ]
+    let documentTypeService: DocumentTypeService
+    let listAllSpy: jest.SpyInstance
+
+    function recreate() {
+      fixture.destroy()
+      fixture = TestBed.createComponent(AppFrameComponent)
+      component = fixture.componentInstance
+      fixture.detectChanges()
+    }
+
+    beforeEach(() => {
+      documentTypeService = TestBed.inject(DocumentTypeService)
+      listAllSpy = jest
+        .spyOn(documentTypeService, 'listAll')
+        .mockReturnValue(
+          of({ count: types.length, all: [1, 2], results: types })
+        )
+      settingsService.set(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED, [])
+      settingsService.set(SETTINGS_KEYS.SLIM_SIDEBAR, false)
+    })
+
+    it('lists every document type with its count and a filtered link', () => {
+      recreate()
+      const links = fixture.debugElement.queryAll(By.css('.document-type-link'))
+      expect(links).toHaveLength(2)
+      expect(links[0].nativeElement.textContent).toContain('Hợp đồng')
+      expect(
+        links[0].query(By.css('.document-type-count')).nativeElement.textContent
+      ).toContain('12')
+      expect(links[0].nativeElement.getAttribute('href')).toContain(
+        'document_type__id__in=1'
+      )
+      expect(links[1].nativeElement.getAttribute('href')).toContain(
+        'document_type__id__in=2'
+      )
+    })
+
+    it('shows a note when there is no document type', () => {
+      listAllSpy.mockReturnValue(of({ count: 0, all: [], results: [] }))
+      recreate()
+      expect(
+        fixture.debugElement.query(By.css('.no-document-types'))
+      ).not.toBeNull()
+    })
+
+    it('is hidden without the document type permission', () => {
+      jest
+        .spyOn(permissionsService, 'currentUserCan')
+        .mockImplementation(
+          (action, type) => type !== PermissionType.DocumentType
+        )
+      recreate()
+      expect(
+        fixture.debugElement.query(By.css('.document-types-group'))
+      ).toBeNull()
+      expect(listAllSpy).not.toHaveBeenCalled()
+    })
+
+    it('is hidden in the slim sidebar', () => {
+      settingsService.set(SETTINGS_KEYS.SLIM_SIDEBAR, true)
+      recreate()
+      expect(
+        fixture.debugElement.query(By.css('.document-types-group'))
+      ).toBeNull()
+    })
+
+    it('collapses without touching the attributes section', () => {
+      jest.spyOn(settingsService, 'storeSettings').mockReturnValue(of(true))
+      settingsService.set(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED, [
+        'attributes',
+      ])
+      recreate()
+      const preventDefault = jest.fn()
+      component.toggleDocumentTypes({
+        preventDefault,
+        stopPropagation: jest.fn(),
+      } as any)
+      expect(preventDefault).toHaveBeenCalled()
+      expect(
+        settingsService.get(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED)
+      ).toEqual(['attributes', 'document_types'])
+      expect(component.documentTypesCollapsed).toBe(true)
+      expect(component.attributesSectionsCollapsed).toBe(true)
+
+      // and the other way round
+      component.attributesSectionsCollapsed = false
+      expect(
+        settingsService.get(SETTINGS_KEYS.ATTRIBUTES_SECTIONS_COLLAPSED)
+      ).toEqual(['document_types'])
+
+      // the expand button toggles too
+      fixture.detectChanges()
+      fixture.debugElement
+        .query(By.css('.document-types-expand-btn'))
+        .nativeElement.click()
+      expect(component.documentTypesCollapsed).toBe(false)
+    })
+
+    it('shows an error when saving the collapsed state fails', () => {
+      const toastSpy = jest.spyOn(toastService, 'showError')
+      jest.spyOn(console, 'warn').mockImplementation(() => {})
+      jest
+        .spyOn(settingsService, 'storeSettings')
+        .mockReturnValue(throwError(() => new Error('boom')))
+      component.documentTypesCollapsed = true
+      expect(toastSpy).toHaveBeenCalled()
+    })
+
+    it('marks the type whose filter is active', () => {
+      recreate()
+      const listViewService = TestBed.inject(DocumentListViewService)
+      jest
+        .spyOn(router, 'url', 'get')
+        .mockReturnValue('/documents?document_type__id__in=1')
+      const rulesSpy = jest
+        .spyOn(listViewService, 'filterRules', 'get')
+        .mockReturnValue([
+          { rule_type: FILTER_HAS_DOCUMENT_TYPE_ANY, value: '1' },
+        ])
+      expect(component.isDocumentTypeActive(types[0])).toBe(true)
+      expect(component.isDocumentTypeActive(types[1])).toBe(false)
+
+      // another filter as well: not only this type
+      rulesSpy.mockReturnValue([
+        { rule_type: FILTER_HAS_DOCUMENT_TYPE_ANY, value: '1' },
+        { rule_type: FILTER_HAS_DOCUMENT_TYPE_ANY, value: '2' },
+      ])
+      expect(component.isDocumentTypeActive(types[0])).toBe(false)
+
+      // another page
+      jest.spyOn(router, 'url', 'get').mockReturnValue('/analytics')
+      rulesSpy.mockReturnValue([
+        { rule_type: FILTER_HAS_DOCUMENT_TYPE_ANY, value: '1' },
+      ])
+      expect(component.isDocumentTypeActive(types[0])).toBe(false)
+    })
+
+    it('reloads after navigation and after an upload', () => {
+      const websocketStatusService = TestBed.inject(WebsocketStatusService)
+      const finished = new Subject<FileStatus>()
+      jest
+        .spyOn(websocketStatusService, 'onDocumentConsumptionFinished')
+        .mockReturnValue(finished)
+      const clearSpy = jest.spyOn(documentTypeService, 'clearCache')
+      recreate()
+      const calls = listAllSpy.mock.calls.length
+      finished.next(new FileStatus())
+      expect(clearSpy).toHaveBeenCalled()
+      expect(listAllSpy.mock.calls.length).toBe(calls + 1)
+
+      listAllSpy.mockReturnValue(
+        of({
+          count: 1,
+          all: [3],
+          results: [{ id: 3, name: 'Mới', document_count: 1 }],
+        })
+      )
+      ;(router.events as Subject<any>).next(new NavigationEnd(1, '/a', '/a'))
+      fixture.detectChanges()
+      expect(component.documentTypes().map((t) => t.name)).toEqual(['Mới'])
+    })
+
+    it('logs a failed load', () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      listAllSpy.mockReturnValue(throwError(() => new Error('x')))
+      component.loadDocumentTypes()
+      expect(warn).toHaveBeenCalled()
+    })
   })
 })

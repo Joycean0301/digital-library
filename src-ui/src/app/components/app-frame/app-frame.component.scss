@@ -379,3 +379,13 @@ main {
 ::ng-deep .navItemDrag .position-absolute i-bs {
   display: none;
 }
+
+.document-types-submenu {
+  .document-type-name {
+    min-width: 0;
+  }
+
+  .document-type-count {
+    font-size: 0.7rem;
+  }
+}

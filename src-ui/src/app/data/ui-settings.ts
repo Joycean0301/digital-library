@@ -21,6 +21,7 @@ export enum GlobalSearchType {
 
 export enum CollapsibleSection {
   ATTRIBUTES = 'attributes',
+  DOCUMENT_TYPES = 'document_types',
 }
 
 export const PAPERLESS_GREEN_HEX = '#17541f'
