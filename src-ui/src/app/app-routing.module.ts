@@ -1,22 +1,23 @@
 import { NgModule } from '@angular/core'
 import { RouterModule, Routes } from '@angular/router'
+import { ApprovalQueueComponent } from './components/admin/approval-queue/approval-queue.component'
 import { ConfigComponent } from './components/admin/config/config.component'
 import { LogsComponent } from './components/admin/logs/logs.component'
 import { SettingsComponent } from './components/admin/settings/settings.component'
 import { TasksComponent } from './components/admin/tasks/tasks.component'
-import { ApprovalQueueComponent } from './components/admin/approval-queue/approval-queue.component'
 import { TrashComponent } from './components/admin/trash/trash.component'
 import { UsersAndGroupsComponent } from './components/admin/users-groups/users-groups.component'
 import { AnalyticsComponent } from './components/analytics/analytics.component'
 import { AppFrameComponent } from './components/app-frame/app-frame.component'
+import { AssistantComponent } from './components/assistant/assistant.component'
 import { DocumentAsnComponent } from './components/document-asn/document-asn.component'
 import { DocumentDetailComponent } from './components/document-detail/document-detail.component'
 import { DocumentListComponent } from './components/document-list/document-list.component'
 import { DocumentAttributesComponent } from './components/manage/document-attributes/document-attributes.component'
+import { DuplicatesComponent } from './components/manage/duplicates/duplicates.component'
 import { SavedViewsComponent } from './components/manage/saved-views/saved-views.component'
 import { NotFoundComponent } from './components/not-found/not-found.component'
 import { UploadComponent } from './components/upload/upload.component'
-import { DuplicatesComponent } from './components/manage/duplicates/duplicates.component'
 import { DirtyDocGuard } from './guards/dirty-doc.guard'
 import { DirtyFormGuard } from './guards/dirty-form.guard'
 import { DirtySavedViewGuard } from './guards/dirty-saved-view.guard'
@@ -73,6 +74,18 @@ export const routes: Routes = [
             type: PermissionType.Document,
           },
           componentName: 'AnalyticsComponent',
+        },
+      },
+      {
+        path: 'assistant',
+        component: AssistantComponent,
+        canActivate: [PermissionsGuard],
+        data: {
+          requiredPermission: {
+            action: PermissionAction.View,
+            type: PermissionType.Document,
+          },
+          componentName: 'AssistantComponent',
         },
       },
       {

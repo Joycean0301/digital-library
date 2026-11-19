@@ -1,0 +1,160 @@
+<pngx-page-header title="AI assistant" i18n-title>
+  <span class="badge text-bg-warning align-self-center demo-badge" i18n
+    >Demo</span
+  >
+  @if (messages().length) {
+    <button
+      type="button"
+      class="btn btn-sm btn-outline-secondary new-chat"
+      (click)="newChat()"
+    >
+      <i-bs name="pencil-square" class="me-1"></i-bs
+      ><ng-container i18n>New chat</ng-container>
+    </button>
+  }
+</pngx-page-header>
+
+<ng-template #composerTpl>
+  <form
+    class="composer d-flex align-items-end gap-2"
+    (submit)="$event.preventDefault(); send()"
+  >
+    <textarea
+      #composer
+      class="form-control border-0 shadow-none composer-input"
+      rows="1"
+      placeholder="Ask anything about Thư viện số…"
+      i18n-placeholder
+      [ngModel]="input()"
+      (ngModelChange)="onInput($event)"
+      name="question"
+      (keydown)="onKeydown($event)"
+      aria-label="Question"
+      i18n-aria-label
+    ></textarea>
+    @if (streaming()) {
+      <button
+        type="button"
+        class="btn btn-dark rounded-circle composer-btn stop-btn"
+        (click)="stop()"
+        title="Stop"
+        i18n-title
+      >
+        <i-bs name="stop-fill"></i-bs>
+      </button>
+    } @else {
+      <button
+        type="submit"
+        class="btn btn-dark rounded-circle composer-btn send-btn"
+        [disabled]="!input().trim()"
+        title="Send"
+        i18n-title
+      >
+        <i-bs name="arrow-up"></i-bs>
+      </button>
+    }
+  </form>
+</ng-template>
+
+<div class="assistant-page">
+  @if (!messages().length) {
+    <div class="empty-state mx-auto text-center">
+      <div class="mb-3 text-primary">
+        <i-bs name="stars" width="2.5em" height="2.5em"></i-bs>
+      </div>
+      <h2 class="mb-4 fw-semibold" i18n>How can I help you?</h2>
+      <ng-container [ngTemplateOutlet]="composerTpl"></ng-container>
+      <div class="suggestions row g-2 mt-3">
+        @for (suggestion of suggestions; track suggestion) {
+          <div class="col-12 col-sm-6">
+            <button
+              type="button"
+              class="btn btn-outline-secondary w-100 text-start suggestion"
+              (click)="send(suggestion)"
+            >
+              {{ suggestion }}
+            </button>
+          </div>
+        }
+      </div>
+      <p class="small text-muted mt-4 mb-0 demo-note" i18n>
+        Demo: answers are prepared in advance, no AI model is used yet.
+      </p>
+    </div>
+  } @else {
+    <div class="conversation">
+      <div class="messages mx-auto">
+        @for (message of messages(); track message.id) {
+          @if (message.role === 'user') {
+            <div class="d-flex justify-content-end mb-4 message user-message">
+              <div class="user-bubble">{{ message.text }}</div>
+            </div>
+          } @else {
+            <div class="d-flex gap-3 mb-4 message assistant-message">
+              <div class="avatar flex-shrink-0"><i-bs name="robot"></i-bs></div>
+              <div class="flex-grow-1 assistant-body">
+                @if (message.streaming && !message.text) {
+                  <div class="thinking" aria-label="Thinking" i18n-aria-label>
+                    <span></span><span></span><span></span>
+                  </div>
+                } @else {
+                  @for (
+                    block of blocks(message);
+                    track $index;
+                    let last = $last
+                  ) {
+                    @if (block.kind === 'paragraph') {
+                      <p>
+                        {{ block.text }}
+                        @if (last && message.streaming) {
+                          <span class="cursor">▍</span>
+                        }
+                      </p>
+                    } @else {
+                      <ul>
+                        @for (
+                          item of block.items;
+                          track $index;
+                          let lastItem = $last
+                        ) {
+                          <li>
+                            {{ item }}
+                            @if (last && lastItem && message.streaming) {
+                              <span class="cursor">▍</span>
+                            }
+                          </li>
+                        }
+                      </ul>
+                    }
+                  }
+                  @if (message.links?.length) {
+                    <div class="d-flex flex-wrap gap-2 assistant-links">
+                      @for (link of message.links; track $index) {
+                        <a
+                          class="btn btn-sm btn-outline-primary"
+                          [routerLink]="link.url"
+                        >
+                          {{ link.label
+                          }}<i-bs name="arrow-up-right" class="ms-1"></i-bs>
+                        </a>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+          }
+        }
+        <div #scrollAnchor></div>
+      </div>
+    </div>
+    <div class="composer-dock">
+      <div class="mx-auto composer-wrap">
+        <ng-container [ngTemplateOutlet]="composerTpl"></ng-container>
+        <p class="small text-muted text-center mt-2 mb-0" i18n>
+          Demo: answers are prepared in advance, no AI model is used yet.
+        </p>
+      </div>
+    </div>
+  }
+</div>
