@@ -14443,6 +14443,42 @@ Bấm &quot;Kiểm tra&quot; để xem từng dòng hợp lệ hay lỗi, vì sa
         <source>Document categories</source>
         <target state="final">Danh mục tài liệu</target>
       </trans-unit>
+      <trans-unit id="1080625167689547614" datatype="html">
+        <source>How can I help you?</source>
+        <target state="final">Tôi có thể giúp gì cho bạn?</target>
+      </trans-unit>
+      <trans-unit id="3133539296286953705" datatype="html">
+        <source>Stop</source>
+        <target state="final">Dừng</target>
+      </trans-unit>
+      <trans-unit id="3392083100368747650" datatype="html">
+        <source>Ask anything about Thư viện số…</source>
+        <target state="final">Hỏi bất cứ điều gì về Thư viện số…</target>
+      </trans-unit>
+      <trans-unit id="4426738042466538780" datatype="html">
+        <source>Thinking</source>
+        <target state="final">Đang suy nghĩ</target>
+      </trans-unit>
+      <trans-unit id="5320870651003627043" datatype="html">
+        <source>Question</source>
+        <target state="final">Câu hỏi</target>
+      </trans-unit>
+      <trans-unit id="5886792202999625261" datatype="html">
+        <source>Demo</source>
+        <target state="final">Demo</target>
+      </trans-unit>
+      <trans-unit id="656885545886670751" datatype="html">
+        <source>Demo: answers are prepared in advance, no AI model is used yet.</source>
+        <target state="final">Bản demo: câu trả lời được soạn sẵn, chưa dùng mô hình AI.</target>
+      </trans-unit>
+      <trans-unit id="7151632936989469818" datatype="html">
+        <source>New chat</source>
+        <target state="final">Cuộc trò chuyện mới</target>
+      </trans-unit>
+      <trans-unit id="8426796922329733141" datatype="html">
+        <source>AI assistant</source>
+        <target state="final">Trợ lý AI</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

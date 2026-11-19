@@ -842,4 +842,10 @@ describe('AppFrameComponent', () => {
       expect(warn).toHaveBeenCalled()
     })
   })
+
+  it('links to the AI assistant demo', () => {
+    const link = fixture.debugElement.query(By.css('.assistant-link'))
+    expect(link.attributes['routerLink']).toBe('assistant')
+    expect(link.nativeElement.textContent).toContain('Demo')
+  })
 })
