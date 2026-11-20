@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn sử dụng · Thư viện số</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header class="top">
+  <button id="menu-toggle" type="button" aria-label="Mục lục">☰</button>
+  <img src="logo.png" alt="Viện 69">
+  <span class="title">Hướng dẫn sử dụng Thư viện số</span>
+  <a class="back" href="../">← Về ứng dụng</a>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Mục lục">
+  <input id="search" type="search" placeholder="Tìm trong hướng dẫn… (gõ không dấu cũng được)" aria-label="Tìm trong hướng dẫn">
+  <ol>
+    <li class="group">Bắt đầu</li>
+    <li><a href="#gioi-thieu">Giới thiệu</a></li>
+    <li><a href="#dang-nhap">Đăng nhập, đăng xuất</a></li>
+    <li><a href="#giao-dien">Giao diện chung</a></li>
+    <li><a href="#thong-bao">Thông báo</a></li>
+    <li class="group">Làm việc với tài liệu</li>
+    <li><a href="#tai-lieu">Danh sách tài liệu</a></li>
+    <li><a href="#chi-tiet-tai-lieu">Chi tiết tài liệu</a></li>
+    <li><a href="#tai-len">Tải tài liệu lên</a></li>
+    <li><a href="#danh-muc-tai-lieu">Danh mục tài liệu</a></li>
+    <li><a href="#phan-tich">Phân tích</a></li>
+    <li><a href="#tro-ly-ai">Trợ lý AI (demo)</a></li>
+    <li><a href="#bo-loc-da-luu">Bộ lọc đã lưu</a></li>
+    <li class="group">Quản lý</li>
+    <li><a href="#phe-duyet">Phê duyệt tài liệu</a></li>
+    <li><a href="#trung-lap">Tài liệu trùng lặp</a></li>
+    <li><a href="#thuoc-tinh">Thuộc tính</a>
+      <ol><li><a href="#truong-tuy-chinh">Trường tùy chỉnh</a></li></ol></li>
+    <li><a href="#thung-rac">Thùng rác</a></li>
+    <li class="group">Quản trị</li>
+    <li><a href="#nguoi-dung-nhom">Người dùng &amp; Nhóm</a></li>
+    <li><a href="#cai-dat">Cài đặt cá nhân</a></li>
+    <li><a href="#cau-hinh">Cấu hình hệ thống</a></li>
+    <li><a href="#tac-vu">Tác vụ</a></li>
+    <li><a href="#nhat-ky">Nhật ký</a></li>
+    <li class="group">Hỗ trợ</li>
+    <li><a href="#hoi-dap">Câu hỏi thường gặp</a></li>
+    <li><a href="#su-co">Xử lý sự cố</a></li>
+    <li><a href="#quan-tri-he-thong">Dành cho quản trị hệ thống</a></li>
+  </ol>
+</nav>
+
+<main>
+<h1>Hướng dẫn sử dụng Thư viện số</h1>
+<p class="lead">Thư viện số là hệ thống lưu trữ, phân loại, phê duyệt và tra cứu tài liệu điện tử của Viện 69. Tài liệu này hướng dẫn từng chức năng, kèm ảnh minh họa: <strong>ô đỏ có đánh số là nơi cần bấm</strong>, số trong ô trùng với số của bước tương ứng.</p>
+<p id="no-results">Không tìm thấy mục nào phù hợp. Hãy thử từ khóa khác.</p>
+
+<section id="gioi-thieu">
+<h2>Giới thiệu</h2>
+<p>Mỗi người dùng chỉ thấy những chức năng và tài liệu mình được phân quyền. Các mục có ghi <span class="badge admin">Quản trị</span> chỉ dành cho tài khoản có quyền tương ứng.</p>
+<ul>
+  <li><strong>Người dùng thông thường</strong>: xem, tìm kiếm, tải tài liệu lên, sửa thông tin tài liệu của mình. Tài liệu tải lên phải được phê duyệt.</li>
+  <li><strong>Người phê duyệt</strong>: thêm quyền duyệt/từ chối tài liệu, xử lý trùng lặp, tải xuống tài liệu.</li>
+  <li><strong>Quản trị tối cao</strong>: toàn quyền, kể cả người dùng, nhóm và cấu hình hệ thống.</li>
+</ul>
+<div class="tip"><strong>Mẹo</strong>Bấm vào ảnh bất kỳ để phóng to. Ô tìm kiếm ở cột trái lọc ngay các mục của hướng dẫn, gõ không dấu cũng được.</div>
+</section>
+
+<section id="dang-nhap">
+<h2>Đăng nhập, đăng xuất</h2>
+<figure><img src="img/dang-nhap-1.png" width="1440" height="900" alt="Trang đăng nhập" loading="lazy"><figcaption>Trang đăng nhập</figcaption></figure>
+<ol class="steps">
+  <li>Nhập <span class="ui">Tên tài khoản</span> do quản trị viên cấp.</li>
+  <li>Nhập <span class="ui">Mật khẩu</span>.</li>
+  <li>Bấm <span class="ui">Đăng nhập</span>. Nếu tài khoản bật xác thực hai yếu tố, nhập thêm mã 6 số từ ứng dụng xác thực.</li>
+</ol>
+<div class="note"><strong>Tự động đăng xuất</strong>Phiên đăng nhập kết thúc khi bạn đóng trình duyệt. Trên máy dùng chung, hãy chủ động bấm <span class="ui">Đăng xuất</span> trong menu tài khoản (góc trên bên phải).</div>
+<p>Quên mật khẩu: liên hệ quản trị viên để đặt lại, hoặc dùng liên kết đặt lại mật khẩu nếu hệ thống đã cấu hình gửi email.</p>
+</section>
+
+<section id="giao-dien">
+<h2>Giao diện chung</h2>
+<figure><img src="img/giao-dien-1.png" width="1440" height="900" alt="Bố cục chính" loading="lazy"><figcaption>Bố cục màn hình chính</figcaption></figure>
+<ol class="steps">
+  <li><strong>Thanh bên</strong>: chuyển giữa các trang (Tài liệu, Phân tích, Danh mục tài liệu, Trợ lý AI, các mục Quản lý và Quản trị). Nút <kbd>«</kbd> ở mép thanh bên thu gọn thanh bên thành dạng chỉ có biểu tượng.</li>
+  <li><strong>Tìm kiếm nhanh</strong>: gõ từ khóa để tìm tài liệu, nhãn, đối tác, loại tài liệu… ngay từ bất kỳ trang nào.</li>
+  <li><strong>Chuông thông báo</strong>: số đỏ là số thông báo chưa đọc (xem <a href="#thong-bao">Thông báo</a>).</li>
+  <li><strong>Menu tài khoản</strong>: hồ sơ cá nhân, hướng dẫn sử dụng, đăng xuất.</li>
+</ol>
+<figure><img src="img/giao-dien-3.png" width="1440" height="900" alt="Tìm kiếm nhanh" loading="lazy"><figcaption>Kết quả tìm kiếm nhanh hiện ngay dưới ô tìm kiếm</figcaption></figure>
+<h3>Menu tài khoản</h3>
+<figure><img src="img/giao-dien-2.png" width="1440" height="900" alt="Menu tài khoản" loading="lazy"><figcaption>Menu tài khoản</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Hồ sơ cá nhân</span>: đổi tên hiển thị, email, mật khẩu; bật/tắt <strong>xác thực hai yếu tố</strong> (quét mã QR bằng ứng dụng xác thực, lưu lại mã khôi phục).</li>
+  <li><span class="ui">Hướng dẫn sử dụng</span>: mở trang này.</li>
+  <li><span class="ui">Đăng xuất</span>.</li>
+</ol>
+</section>
+
+<section id="thong-bao">
+<h2>Thông báo</h2>
+<p>Hệ thống gửi thông báo khi:</p>
+<ul>
+  <li>có tài liệu mới <strong>cần phê duyệt</strong>: gửi tới mọi người có quyền phê duyệt (trừ người tải lên);</li>
+  <li>tài liệu của bạn <strong>được phê duyệt</strong> hoặc <strong>bị từ chối</strong> (kèm lý do): gửi tới người tải lên.</li>
+</ul>
+<p>Thông báo được lưu lại, nên tải lại trang hay đăng nhập lại vẫn còn. Nếu bạn đang mở hệ thống, thông báo mới còn bật lên ở góc màn hình.</p>
+<figure><img src="img/thong-bao-1.png" width="1440" height="900" alt="Danh sách thông báo" loading="lazy"><figcaption>Danh sách thông báo của người phê duyệt</figcaption></figure>
+<ol class="steps">
+  <li>Số đỏ trên chuông: số thông báo chưa đọc. Bấm chuông để mở danh sách.</li>
+  <li>Bấm một thông báo để đánh dấu đã đọc và mở trang liên quan: <em>cần phê duyệt</em> → Hàng chờ duyệt; <em>đã phê duyệt</em> → tài liệu; <em>bị từ chối</em> → Thùng rác. Thông báo chưa đọc in đậm và có chấm đỏ.</li>
+  <li><span class="ui">Đánh dấu tất cả đã đọc</span>.</li>
+</ol>
+<figure><img src="img/thong-bao-2.png" width="1440" height="900" alt="Thông báo bị từ chối" loading="lazy"><figcaption>Người tải lên nhận thông báo tài liệu bị từ chối, kèm lý do</figcaption></figure>
+<p>Phần <span class="ui">Trong phiên này</span> phía dưới danh sách là các thông báo tạm thời (tiến trình tải lên, lỗi…) của lần mở trình duyệt hiện tại.</p>
+</section>
+
+<section id="tai-lieu">
+<h2>Danh sách tài liệu</h2>
+<p>Trang <span class="ui">Tài liệu</span> là trang mặc định sau khi đăng nhập.</p>
+<figure><img src="img/tai-lieu-1.png" width="1440" height="900" alt="Trang tài liệu" loading="lazy"><figcaption>Trang Tài liệu</figcaption></figure>
+<ol class="steps">
+  <li><strong>Bộ lọc</strong>: ô tìm theo <em>Tiêu đề &amp; nội dung</em> (bấm vào nhãn ô để đổi sang tìm theo tiêu đề, ASN, loại tệp hoặc tìm kiếm nâng cao) và các nút lọc theo Nhãn, Đối tác, Loại tài liệu, Trường tùy chỉnh, Ngày tháng, Phân quyền. <span class="ui">Đặt lại bộ lọc</span> xóa mọi bộ lọc.</li>
+  <li><strong>Kiểu hiển thị</strong>: dạng bảng, thẻ nhỏ hoặc thẻ lớn. Nút <span class="ui">Hiển thị</span> bên cạnh chọn các cột/thông tin muốn xem.</li>
+  <li><strong>Sắp xếp</strong> theo ngày tạo, ngày thêm, tiêu đề, đối tác… tăng hoặc giảm dần.</li>
+  <li><span class="ui">Tải tài liệu lên</span>: mở trang tải lên (xem <a href="#tai-len">Tải tài liệu lên</a>).</li>
+</ol>
+<h3>Lọc nhanh</h3>
+<figure><img src="img/tai-lieu-2.png" width="1440" height="900" alt="Lọc theo loại tài liệu" loading="lazy"><figcaption>Lọc theo loại tài liệu</figcaption></figure>
+<ol class="steps">
+  <li>Bấm nút bộ lọc, ví dụ <span class="ui">Loại tài liệu</span>.</li>
+  <li>Chọn một hoặc nhiều giá trị. Con số bên phải là số tài liệu khớp. Bấm lại để bỏ chọn; giữ nhiều giá trị để lọc “bất kỳ” hoặc đổi sang “tất cả”/“không có” trong menu.</li>
+</ol>
+<div class="tip"><strong>Mẹo</strong>Bấm vào một nhãn, đối tác hay loại tài liệu ngay trên thẻ tài liệu cũng lọc nhanh theo giá trị đó.</div>
+<h3>Chọn nhiều tài liệu và sửa hàng loạt</h3>
+<figure><img src="img/tai-lieu-3.png" width="1440" height="900" alt="Chọn nhiều tài liệu" loading="lazy"><figcaption>Chọn tài liệu để thao tác hàng loạt</figcaption></figure>
+<ol class="steps">
+  <li>Di chuột lên thẻ và bấm ô chọn ở góc trên bên trái (hoặc bấm vào thẻ khi đang chọn). Giữ <kbd>Shift</kbd> để chọn cả một dãy.</li>
+  <li>Thanh thao tác hàng loạt xuất hiện: gán/bỏ <strong>nhãn, đối tác, loại tài liệu, trường tùy chỉnh</strong>, đổi <strong>phân quyền</strong>, <strong>tải xuống</strong> (file gốc, nén ZIP) hoặc <strong>xóa</strong> (chuyển vào thùng rác).</li>
+</ol>
+<div class="note"><strong>Lưu ý về quyền</strong>Các nút tải xuống, in và chia sẻ chỉ hiện khi tài khoản có quyền <span class="ui">Tải xuống tài liệu</span>. Nút xóa chỉ hiện khi có quyền xóa.</div>
+<p>Nút <span class="ui">xem trước</span> (biểu tượng con mắt) trên thẻ mở nhanh bản xem trước; nút <span class="ui">mở</span> vào trang chi tiết.</p>
+</section>
+
+<section id="chi-tiet-tai-lieu">
+<h2>Chi tiết tài liệu</h2>
+<p>Bấm vào tiêu đề hoặc nút mở trên thẻ để vào trang chi tiết. Bên trái là thông tin, bên phải là bản xem trước.</p>
+<figure><img src="img/chi-tiet-1.png" width="1440" height="900" alt="Trang chi tiết tài liệu" loading="lazy"><figcaption>Trang chi tiết tài liệu</figcaption></figure>
+<ol class="steps">
+  <li><strong>Các tab</strong>: Chi tiết, Nội dung (văn bản nhận dạng được), Siêu dữ liệu (thông tin file), Trích dẫn, Ghi chú, Lịch sử, Phân quyền, Liên quan.</li>
+  <li><span class="ui">Toàn màn hình</span>: xem bản xem trước trên toàn màn hình; nhấn <kbd>Esc</kbd> để thoát.</li>
+  <li><span class="ui">Tải về máy</span>: tải file gốc (cần quyền tải xuống). Nút <span class="ui">Xóa bỏ</span> bên cạnh chuyển tài liệu vào thùng rác.</li>
+  <li><span class="ui">Lưu thay đổi</span> sau khi sửa tiêu đề, ngày tạo, đối tác, loại tài liệu, nhãn, số lưu trữ (ASN) hay trường tùy chỉnh. <span class="ui">Lưu và đóng</span> lưu rồi quay lại danh sách; <span class="ui">Hủy bỏ</span> bỏ các thay đổi.</li>
+</ol>
+<p>Nút <span class="ui">+ Trường tùy chỉnh</span> ở cuối form thêm một trường tùy chỉnh (ví dụ “Số hiệu văn bản”) vào tài liệu. Các ô Đối tác/Loại/Nhãn có nút <kbd>+</kbd> để tạo giá trị mới và nút lọc để xem các tài liệu cùng giá trị.</p>
+<h3>Ghi chú</h3>
+<figure><img src="img/chi-tiet-2.png" width="1440" height="900" alt="Tab ghi chú" loading="lazy"><figcaption>Tab Ghi chú</figcaption></figure>
+<ol class="steps"><li>Mở tab <span class="ui">Ghi chú</span> để đọc và thêm ghi chú cho tài liệu. Ghi chú ghi rõ người viết và thời điểm; số trên tab là số ghi chú.</li></ol>
+<h3>Tài liệu liên quan (cha/con)</h3>
+<figure><img src="img/chi-tiet-3.png" width="1440" height="900" alt="Tab liên quan" loading="lazy"><figcaption>Tab Liên quan</figcaption></figure>
+<ol class="steps"><li>Tab <span class="ui">Liên quan</span> gồm ba phần: <strong>Tài liệu cha</strong> (mỗi tài liệu có tối đa một tài liệu cha, ví dụ hợp đồng chính), <strong>Tài liệu con</strong> (ví dụ các phụ lục) và <strong>Tài liệu liên quan</strong> (các tài liệu có cùng tài liệu cha). Gõ tên vào ô tìm để chọn, bấm <kbd>×</kbd> để bỏ, rồi <span class="ui">Lưu thay đổi</span>. Hệ thống không cho tạo vòng lặp (A là cha của B và B lại là cha của A).</li></ol>
+<h3>Trích dẫn APA</h3>
+<figure><img src="img/chi-tiet-4.png" width="1440" height="900" alt="Tab trích dẫn" loading="lazy"><figcaption>Tab Trích dẫn</figcaption></figure>
+<ol class="steps">
+  <li>Mở tab <span class="ui">Trích dẫn</span>. Nếu tài liệu chưa có, bấm <span class="ui">Thêm trích dẫn</span> và nhập loại (sách hoặc bài báo), tác giả, năm, tên tạp chí, tập, số, trang, nhà xuất bản, DOI, URL.</li>
+  <li>Trích dẫn được trình bày theo chuẩn <strong>APA 7</strong>; dùng nút sao chép để dán vào báo cáo, luận văn.</li>
+</ol>
+<h3>Phân quyền và lịch sử</h3>
+<figure><img src="img/chi-tiet-5.png" width="1440" height="900" alt="Tab phân quyền" loading="lazy"><figcaption>Tab Phân quyền</figcaption></figure>
+<ol class="steps"><li>Tab <span class="ui">Phân quyền</span>: đổi chủ sở hữu và chọn người dùng/nhóm được <strong>xem</strong> hoặc <strong>sửa</strong> tài liệu. Chỉ chủ sở hữu và quản trị tối cao đổi được phân quyền.</li></ol>
+<figure><img src="img/chi-tiet-6.png" width="1440" height="900" alt="Tab lịch sử" loading="lazy"><figcaption>Tab Lịch sử</figcaption></figure>
+<ol class="steps"><li>Tab <span class="ui">Lịch sử</span> ghi lại ai đã thay đổi gì và khi nào.</li></ol>
+</section>
+
+<section id="tai-len">
+<h2>Tải tài liệu lên</h2>
+<p>Bấm <span class="ui">Tải tài liệu lên</span> ở trang Tài liệu để mở trang tải lên. Trang có hai tab.</p>
+<h3>Tải tài liệu đơn</h3>
+<figure><img src="img/tai-len-1.png" width="1440" height="900" alt="Tải tài liệu đơn" loading="lazy"><figcaption>Tab Tải tài liệu đơn</figcaption></figure>
+<ol class="steps">
+  <li>Chọn tab <span class="ui">Tải tài liệu đơn</span>.</li>
+  <li>Kéo thả file vào khung hoặc bấm để chọn file (PDF, ảnh, văn bản Office…). Có thể chọn nhiều file cùng lúc. Bạn cũng có thể kéo thả file vào bất kỳ trang nào của hệ thống.</li>
+</ol>
+<p>Hệ thống tự đọc nội dung (OCR), gợi ý đối tác, loại tài liệu, nhãn và <a href="#trung-lap">kiểm tra trùng lặp</a>. Tiến trình hiện ngay dưới khung tải lên.</p>
+<div class="note"><strong>Ai xem được tài liệu vừa tải?</strong>Bạn (chủ sở hữu) và các <strong>nhóm bạn đang thuộc</strong> được quyền xem. Muốn chia sẻ thêm, mở tab <a href="#chi-tiet-tai-lieu">Phân quyền</a> của tài liệu.</div>
+<div class="note"><strong>Phê duyệt</strong>Nếu tài khoản không có quyền phê duyệt hay bỏ qua phê duyệt, tài liệu ở trạng thái <em>Chờ duyệt</em>: chỉ bạn và người phê duyệt thấy, chưa xuất hiện khi tìm kiếm. Bạn sẽ nhận <a href="#thong-bao">thông báo</a> khi tài liệu được duyệt hoặc bị từ chối.</div>
+<h3>Tải tài liệu hàng loạt</h3>
+<p>Dùng khi cần đưa nhiều tài liệu vào cùng lúc, mỗi tài liệu kèm sẵn thông tin.</p>
+<figure><img src="img/tai-len-2.png" width="1440" height="900" alt="Tải tài liệu hàng loạt" loading="lazy"><figcaption>Tab Tải tài liệu hàng loạt</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Tải file mẫu (template.xlsx)</span> rồi điền <strong>mỗi dòng một tài liệu</strong> trong sheet <em>Tài liệu</em>. Sheet <em>Hướng dẫn</em> giải thích từng cột; sheet <em>Danh mục</em> liệt kê đối tác, loại tài liệu, nhãn, tài liệu cha, người dùng, nhóm đang có. Cột <em>Đường dẫn</em> là tên file (hoặc đường dẫn) <strong>bên trong thư mục</strong> bạn sẽ chọn ở bước 2, ví dụ <code>vb001.pdf</code>.</li>
+  <li>Chọn <strong>thư mục</strong> chứa các file tài liệu.</li>
+  <li>Chọn <strong>file Excel</strong> đã điền.</li>
+  <li>Bấm <span class="ui">Kiểm tra</span>: hệ thống đối chiếu từng dòng (tên đối tác, nhãn… phải có sẵn; file phải tìm thấy trong thư mục) và hiện bảng kết quả. Dòng lỗi được tô đỏ kèm lý do và sẽ bị bỏ qua. Sau đó bấm nút tải lên để đưa các dòng hợp lệ vào hệ thống.</li>
+</ol>
+<div class="tip"><strong>Quy tắc điền file Excel</strong>
+Cột có <code>*</code> là bắt buộc. Cột <em>Số giá trị</em> trong sheet Hướng dẫn cho biết ô nhận <strong>một</strong> hay <strong>nhiều</strong> giá trị. Danh sách thả xuống của Excel chỉ chọn được một giá trị mỗi lần; muốn nhiều giá trị thì gõ, <strong>cách nhau bởi dấu phẩy</strong>, ví dụ <code>Quan trọng, 2024</code>. Riêng cột <em>Tác giả</em> dùng dấu chấm phẩy vì mỗi tác giả viết dạng “Họ, Tên”: <code>Nguyễn, Văn A; Trần, Thị B</code>. Để trống cả bốn cột phân quyền (Người xem, Nhóm xem, Người sửa, Nhóm sửa) thì chỉ người tải lên xem được.</div>
+</section>
+
+<section id="danh-muc-tai-lieu">
+<h2>Danh mục tài liệu</h2>
+<p>Nhóm <span class="ui">Danh mục tài liệu</span> trên thanh bên liệt kê mọi loại tài liệu kèm số tài liệu, giúp mở nhanh tài liệu theo loại.</p>
+<figure><img src="img/danh-muc-tai-lieu-1.png" width="264" height="900" alt="Danh mục tài liệu trên thanh bên" loading="lazy"><figcaption>Danh mục tài liệu trên thanh bên</figcaption></figure>
+<ol class="steps">
+  <li>Bấm tiêu đề <span class="ui">Danh mục tài liệu</span> (hoặc nút <kbd>+</kbd>/<kbd>−</kbd>) để mở hoặc thu gọn; trạng thái được ghi nhớ.</li>
+  <li>Bấm một loại tài liệu để mở danh sách đã lọc theo loại đó.</li>
+</ol>
+<figure><img src="img/danh-muc-tai-lieu-2.png" width="1440" height="900" alt="Danh sách lọc theo loại" loading="lazy"><figcaption>Danh sách đã lọc theo loại tài liệu</figcaption></figure>
+<ol class="steps">
+  <li>Loại đang xem được tô đậm trên thanh bên.</li>
+  <li>Bộ lọc <span class="ui">Loại tài liệu</span> đã được bật sẵn; có thể thêm các bộ lọc khác.</li>
+</ol>
+</section>
+
+<section id="phan-tich">
+<h2>Phân tích</h2>
+<p>Trang <span class="ui">Phân tích</span> thống kê tài liệu: tổng số, số tài liệu mới theo thời gian, phân bố theo loại tài liệu, nhãn, đối tác và định dạng file. Chọn khoảng thời gian và lọc theo loại/đối tác/nhãn ở đầu trang; bấm vào một phần biểu đồ để mở danh sách tài liệu tương ứng. Số liệu chỉ tính các tài liệu bạn được phép xem.</p>
+<figure><img src="img/phan-tich-1.png" width="1440" height="900" alt="Trang phân tích" loading="lazy"><figcaption>Trang Phân tích</figcaption></figure>
+</section>
+
+<section id="tro-ly-ai">
+<h2>Trợ lý AI (demo)</h2>
+<div class="note"><strong>Bản demo</strong>Trợ lý hiện trả lời bằng nội dung soạn sẵn theo từ khóa, <strong>chưa dùng mô hình AI</strong>. Một số câu trả lời có số liệu thật của hệ thống (số tài liệu, loại tài liệu, số tài liệu chờ duyệt, số trường hợp trùng lặp).</div>
+<figure><img src="img/tro-ly-ai-1.png" width="1440" height="900" alt="Trợ lý AI" loading="lazy"><figcaption>Màn hình bắt đầu của Trợ lý AI</figcaption></figure>
+<ol class="steps">
+  <li>Gõ câu hỏi rồi nhấn <kbd>Enter</kbd> (<kbd>Shift</kbd>+<kbd>Enter</kbd> để xuống dòng).</li>
+  <li>Hoặc bấm một câu hỏi gợi ý.</li>
+</ol>
+<figure><img src="img/tro-ly-ai-2.png" width="1440" height="900" alt="Câu trả lời của trợ lý" loading="lazy"><figcaption>Câu trả lời kèm liên kết</figcaption></figure>
+<ol class="steps">
+  <li>Câu trả lời hiện dần từng chữ; bấm các nút liên kết bên dưới để mở trang liên quan. Trong khi đang trả lời, nút gửi đổi thành nút <span class="ui">Dừng</span>.</li>
+  <li><span class="ui">Cuộc trò chuyện mới</span> xóa cuộc trò chuyện hiện tại.</li>
+</ol>
+<p>Các chủ đề trợ lý trả lời được: chào hỏi, số lượng tài liệu, các loại tài liệu, tải lên, tải hàng loạt, tìm kiếm, phê duyệt, trùng lặp, tải xuống/in, phân quyền và chia sẻ.</p>
+</section>
+
+<section id="bo-loc-da-luu">
+<h2>Bộ lọc đã lưu</h2>
+<p>Lưu một tổ hợp bộ lọc và cách sắp xếp hay dùng để mở lại bằng một cú bấm.</p>
+<figure><img src="img/bo-loc-da-luu-2.png" width="1440" height="900" alt="Lưu bộ lọc" loading="lazy"><figcaption>Lưu bộ lọc từ trang Tài liệu</figcaption></figure>
+<ol class="steps">
+  <li>Ở trang Tài liệu, đặt các bộ lọc mong muốn rồi bấm <span class="ui">Bộ lọc</span>.</li>
+  <li>Chọn <span class="ui">Lưu dưới dạng...</span>, đặt tên và chọn có hiện trên thanh bên hay không. Các bộ lọc đã lưu cũng hiện trong menu này để mở nhanh.</li>
+</ol>
+<figure><img src="img/bo-loc-da-luu-1.png" width="1440" height="900" alt="Quản lý bộ lọc đã lưu" loading="lazy"><figcaption>Trang Bộ lọc đã lưu</figcaption></figure>
+<ol class="steps">
+  <li>Trang <span class="ui">Bộ lọc đã lưu</span> (mục Quản lý) cho phép đổi tên, bật <em>Hiển thị trên thanh bên</em>, chọn số tài liệu mỗi trang, kiểu hiển thị và các cột, phân quyền chia sẻ bộ lọc, hoặc xóa. Bấm <span class="ui">Lưu thay đổi</span> để áp dụng.</li>
+</ol>
+</section>
+
+<section id="phe-duyet">
+<h2>Phê duyệt tài liệu <span class="badge admin">Người phê duyệt</span></h2>
+<p>Tài liệu do người dùng thông thường tải lên phải được duyệt trước khi chia sẻ. Người có quyền <em>Phê duyệt</em> (nhóm “Người phê duyệt” hoặc quản trị tối cao) nhận <a href="#thong-bao">thông báo</a> mỗi khi có tài liệu mới.</p>
+<figure><img src="img/phe-duyet-1.png" width="1440" height="900" alt="Hàng chờ duyệt" loading="lazy"><figcaption>Hàng chờ duyệt</figcaption></figure>
+<ol class="steps">
+  <li>Mở <span class="ui">Hàng chờ duyệt</span>; số đỏ là số tài liệu đang chờ.</li>
+  <li>Bấm tên tài liệu để xem trước. Nhãn vàng <em>Có thể trùng lặp #… · %</em> cảnh báo tài liệu gần giống một tài liệu đã có; bấm vào để mở trường hợp trùng lặp đó.</li>
+  <li><span class="ui">Duyệt</span>: tài liệu được chia sẻ, xuất hiện khi tìm kiếm; người tải lên nhận thông báo.</li>
+  <li><span class="ui">Từ chối</span>: nhập lý do (bắt buộc).</li>
+</ol>
+<p>Đánh dấu ô ở đầu mỗi dòng để <span class="ui">Duyệt đã chọn</span> hoặc <span class="ui">Từ chối đã chọn</span> nhiều tài liệu cùng lúc.</p>
+<figure><img src="img/phe-duyet-2.png" width="1440" height="900" alt="Từ chối tài liệu" loading="lazy"><figcaption>Hộp thoại từ chối</figcaption></figure>
+<ol class="steps">
+  <li>Nhập lý do từ chối để người tải lên biết cần sửa gì.</li>
+  <li>Bấm <span class="ui">Xác nhận từ chối</span>. Tài liệu bị từ chối được <strong>chuyển vào thùng rác</strong>, người tải lên nhận thông báo kèm lý do.</li>
+</ol>
+</section>
+
+<section id="trung-lap">
+<h2>Tài liệu trùng lặp</h2>
+<p>Mỗi tài liệu mới được so sánh với toàn bộ thư viện theo nội dung chữ. File giống hệt được tính 100%; các cặp giống nhau từ <strong>80%</strong> trở lên được liệt kê ở trang <span class="ui">Trùng lặp</span> (tài liệu mới trước, tài liệu cũ sau). Chỉ hiện các cặp mà bạn xem được cả hai tài liệu.</p>
+<figure><img src="img/trung-lap-1.png" width="1440" height="900" alt="Trang trùng lặp" loading="lazy"><figcaption>Trang Tài liệu trùng lặp</figcaption></figure>
+<ol class="steps">
+  <li>Mở <span class="ui">Trùng lặp</span> (mục Quản lý); số đỏ là số trường hợp chưa xử lý.</li>
+  <li>Mức độ giống nhau. Bấm tên từng tài liệu để mở và so sánh.</li>
+  <li><span class="ui">Bỏ qua</span>: hai tài liệu khác nhau thật sự; cặp này không bị báo lại.</li>
+  <li><span class="ui">Xóa bỏ</span>: chọn tài liệu mới hoặc tài liệu cũ để chuyển vào thùng rác (cần quyền xóa tài liệu đó).</li>
+</ol>
+<p>Mỗi trường hợp có mã <code>#id</code>; liên kết dạng <code>/duplicates?case=12</code> mở riêng trường hợp đó. Chỉ tài liệu tải lên sau khi có tính năng này mới được kiểm tra.</p>
+</section>
+
+<section id="thuoc-tinh">
+<h2>Thuộc tính</h2>
+<p>Thuộc tính dùng để phân loại tài liệu: <strong>Nhãn</strong> (gắn nhiều nhãn cho một tài liệu, có màu), <strong>Đối tác</strong> (người/đơn vị gửi hoặc nhận), <strong>Loại tài liệu</strong> (hợp đồng, công văn, báo cáo…) và <strong>Trường tùy chỉnh</strong>.</p>
+<figure><img src="img/thuoc-tinh-1.png" width="1440" height="900" alt="Quản lý nhãn" loading="lazy"><figcaption>Trang Thuộc tính, tab Nhãn</figcaption></figure>
+<ol class="steps">
+  <li>Chọn tab Nhãn, Đối tác, Các loại tài liệu hoặc Trường tùy chỉnh.</li>
+  <li><span class="ui">Tạo</span> một giá trị mới: đặt tên, màu (với nhãn) và <em>thuật toán khớp</em> để hệ thống tự gán cho tài liệu mới (theo từ khóa, biểu thức hoặc tự học).</li>
+  <li><span class="ui">Chỉnh sửa</span> hoặc xóa. Nút <span class="ui">Tài liệu</span> trên mỗi dòng mở danh sách tài liệu đang dùng giá trị đó.</li>
+</ol>
+<div class="note"><strong>Xóa thuộc tính</strong>Xóa một nhãn/đối tác/loại tài liệu chỉ gỡ nó khỏi các tài liệu, không xóa tài liệu.</div>
+<h3 id="truong-tuy-chinh">Trường tùy chỉnh</h3>
+<figure><img src="img/truong-tuy-chinh-1.png" width="1440" height="900" alt="Trường tùy chỉnh" loading="lazy"><figcaption>Tab Trường tùy chỉnh</figcaption></figure>
+<ol class="steps">
+  <li>Mở tab <span class="ui">Trường tùy chỉnh</span>.</li>
+  <li><span class="ui">Thêm trường</span>: đặt tên và kiểu dữ liệu: văn bản, văn bản dài, số nguyên, số thực, tiền tệ, ngày, đúng/sai, URL, lựa chọn (danh sách giá trị) hoặc liên kết tài liệu.</li>
+</ol>
+<p>Sau đó thêm trường vào tài liệu bằng nút <span class="ui">+ Trường tùy chỉnh</span> ở trang chi tiết, và lọc theo trường ở trang Tài liệu.</p>
+</section>
+
+<section id="thung-rac">
+<h2>Thùng rác</h2>
+<p>Tài liệu bị xóa (hoặc bị từ chối khi phê duyệt) được chuyển vào thùng rác và <strong>tự xóa vĩnh viễn sau 30 ngày</strong> (mặc định).</p>
+<figure><img src="img/thung-rac-1.png" width="1440" height="900" alt="Thùng rác" loading="lazy"><figcaption>Trang Thùng rác</figcaption></figure>
+<ol class="steps">
+  <li>Mở <span class="ui">Thùng rác</span> (mục Quản lý).</li>
+  <li><span class="ui">Khôi phục</span>: đưa tài liệu trở lại thư viện.</li>
+  <li><span class="ui">Xóa bỏ</span>: xóa vĩnh viễn, không thể hoàn tác.</li>
+  <li><span class="ui">Dọn thùng rác</span>: xóa vĩnh viễn mọi tài liệu trong thùng rác.</li>
+</ol>
+<div class="note"><strong>Ai mở được thùng rác?</strong>Trang này cần quyền <em>xóa tài liệu</em>, và mỗi người chỉ thấy tài liệu mình sở hữu (quản trị tối cao thấy tất cả). Người dùng thông thường không có quyền xóa: nếu tài liệu của bạn bị từ chối nhầm, hãy nhờ người phê duyệt hoặc quản trị viên khôi phục.</div>
+</section>
+
+<section id="nguoi-dung-nhom">
+<h2>Người dùng &amp; Nhóm <span class="badge admin">Quản trị</span></h2>
+<figure><img src="img/nguoi-dung-nhom-1.png" width="1440" height="900" alt="Người dùng và nhóm" loading="lazy"><figcaption>Trang Người dùng và Nhóm</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Thêm Người dùng</span>: tạo một tài khoản.</li>
+  <li><span class="ui">Nhập người dùng</span>: tạo nhiều tài khoản từ file Excel (xem bên dưới).</li>
+  <li><span class="ui">Thêm Nhóm</span>: tạo nhóm và phân quyền cho cả nhóm.</li>
+  <li><span class="ui">Chỉnh sửa</span> người dùng hoặc nhóm.</li>
+</ol>
+<h3>Thông tin và quyền của người dùng</h3>
+<figure><img src="img/nguoi-dung-nhom-2.png" width="1440" height="900" alt="Sửa người dùng" loading="lazy"><figcaption>Hộp thoại sửa người dùng</figcaption></figure>
+<ol class="steps">
+  <li>Mỗi trường có biểu tượng <strong>?</strong>: bấm vào để đọc giải thích chi tiết ngay trong hộp thoại.</li>
+  <li>Bảng <strong>Phân quyền</strong> ở bên phải.</li>
+</ol>
+<ul>
+  <li><strong>Hoạt động</strong>: tắt để khóa đăng nhập nhưng vẫn giữ tài liệu và lịch sử (an toàn hơn xóa tài khoản).</li>
+  <li><strong>Quản trị viên</strong>: vào được Trạng thái hệ thống, Nhật ký, trang quản trị Django; <em>không</em> tự xem được tài liệu của người khác.</li>
+  <li><strong>Quản trị tối cao</strong>: mọi quyền, xem mọi tài liệu, bỏ qua bảng phân quyền. Chỉ cấp cho rất ít người.</li>
+  <li><strong>Các nhóm</strong>: người dùng được hưởng mọi quyền của nhóm. Khi tải từng file lên, tài liệu được chia sẻ quyền xem cho các nhóm của người tải.</li>
+</ul>
+<figure><img src="img/nguoi-dung-nhom-3.png" width="1440" height="900" alt="Bảng phân quyền" loading="lazy"><figcaption>Bảng phân quyền</figcaption></figure>
+<ol class="steps">
+  <li>Mỗi dòng là một loại đối tượng; bấm <strong>?</strong> để biết quyền đó ảnh hưởng gì.</li>
+  <li>Tick các cột <em>Thêm mới, Thay đổi, Xóa bỏ, Xem</em>; công tắc <em>Tất cả</em> bật mọi quyền của dòng. Ô mờ kèm chú thích “Kế thừa từ nhóm” là quyền đã có từ nhóm.</li>
+</ol>
+<div class="note"><strong>Quyền toàn cục và quyền trên từng tài liệu</strong>Quyền trong bảng cho phép <em>vào khu vực</em> (ví dụ xem danh sách tài liệu). Một tài liệu cụ thể chỉ hiện với chủ sở hữu, người/nhóm được chia sẻ trên tài liệu đó, và quản trị tối cao. Các quyền đặc biệt: <em>Phê duyệt</em> (Hàng chờ duyệt), <em>Bỏ qua phê duyệt</em> (tải lên không cần duyệt), <em>Tải xuống tài liệu</em> (tải, in, gửi email, tạo liên kết chia sẻ; thiếu quyền này chỉ xem được trên màn hình).</div>
+<h3>Nhập người dùng từ Excel</h3>
+<figure><img src="img/nguoi-dung-nhom-4.png" width="1440" height="900" alt="Nhập người dùng" loading="lazy"><figcaption>Hộp thoại Nhập người dùng</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Tải file mẫu</span> (template_nguoi_dung.xlsx) và điền mỗi dòng một tài khoản: Tên tài khoản (bắt buộc), Email, Tên, Họ, Nhóm (nhiều nhóm cách nhau bởi dấu phẩy), Mật khẩu (để trống thì hệ thống tự tạo), Quản trị viên, Quản trị tối cao (Có/Không).</li>
+  <li>Chọn file đã điền.</li>
+  <li>Bấm <span class="ui">Kiểm tra</span>: bảng kết quả cho biết từng dòng hợp lệ hay lỗi và vì sao (tên trùng, email sai, nhóm không tồn tại…). Lúc này <strong>chưa tạo</strong> tài khoản nào.</li>
+  <li><span class="ui">Tạo N tài khoản</span>: chỉ tạo các dòng hợp lệ. Mật khẩu tự tạo chỉ hiện <strong>một lần</strong>; hãy sao chép và gửi cho từng người.</li>
+</ol>
+<div class="note">Chỉ Quản trị tối cao mới tạo được tài khoản Quản trị viên hoặc Quản trị tối cao.</div>
+</section>
+
+<section id="cai-dat">
+<h2>Cài đặt cá nhân</h2>
+<p>Trang <span class="ui">Cài đặt</span> chỉ áp dụng cho <strong>tài khoản của bạn</strong>: ngôn ngữ giao diện, định dạng ngày, giao diện sáng/tối, màu chủ đạo, số tài liệu mỗi trang, cách hiển thị bản xem trước, các bộ lọc đã lưu trên thanh bên, thông báo khi tải lên… Bấm <span class="ui">Lưu</span> để áp dụng. Nút <span class="ui">Bắt đầu hướng dẫn</span> chạy lại phần giới thiệu nhanh.</p>
+<figure><img src="img/cai-dat-1.png" width="1440" height="900" alt="Cài đặt" loading="lazy"><figcaption>Trang Cài đặt; biểu tượng <strong>?</strong> cạnh tiêu đề (ô 1) mở phần giải thích kèm liên kết tới hướng dẫn này</figcaption></figure>
+</section>
+
+<section id="cau-hinh">
+<h2>Cấu hình hệ thống <span class="badge admin">Quản trị</span></h2>
+<p>Trang <span class="ui">Cấu hình</span> đặt các tùy chọn áp dụng cho <strong>mọi người dùng</strong>. Mỗi tùy chọn cũng có thể đặt bằng biến môi trường trong file cấu hình máy chủ; giá trị đặt ở trang này luôn được ưu tiên. Nút liên kết cạnh mỗi tùy chọn mở đúng dòng tương ứng trong bảng dưới đây.</p>
+<figure><img src="img/cau-hinh-1.png" width="1440" height="900" alt="Cấu hình" loading="lazy"><figcaption>Trang Cấu hình</figcaption></figure>
+<table>
+  <thead><tr><th>Nhóm</th><th>Biến môi trường</th><th>Ý nghĩa</th></tr></thead>
+  <tbody>
+          <tr id="cau-hinh-PAPERLESS_OCR_OUTPUT_TYPE"><td>OCR</td><td><code>PAPERLESS_OCR_OUTPUT_TYPE</code></td><td>Định dạng file lưu trữ (archive) sau khi nhận dạng chữ: PDF hoặc PDF/A (nên dùng PDF/A để lưu trữ lâu dài).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_LANGUAGE"><td>OCR</td><td><code>PAPERLESS_OCR_LANGUAGE</code></td><td>Ngôn ngữ dùng để nhận dạng chữ, ví dụ <code>vie+eng</code> cho tiếng Việt và tiếng Anh. Ngôn ngữ phải được cài trong Tesseract.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_PAGES"><td>OCR</td><td><code>PAPERLESS_OCR_PAGES</code></td><td>Chỉ nhận dạng N trang đầu của mỗi tài liệu (0 = tất cả). Giảm thời gian xử lý với tài liệu dài.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_MODE"><td>OCR</td><td><code>PAPERLESS_OCR_MODE</code></td><td>Cách xử lý tài liệu đã có chữ: <em>skip</em> bỏ qua trang đã có chữ, <em>redo</em> nhận dạng lại, <em>force</em> luôn nhận dạng (kể cả biến PDF có chữ thành ảnh).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_ARCHIVE_FILE_GENERATION"><td>OCR</td><td><code>PAPERLESS_ARCHIVE_FILE_GENERATION</code></td><td>Khi nào tạo bản lưu trữ (archive) bên cạnh file gốc: tự động, luôn luôn hoặc không bao giờ.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_IMAGE_DPI"><td>OCR</td><td><code>PAPERLESS_OCR_IMAGE_DPI</code></td><td>Độ phân giải (DPI) giả định cho ảnh không ghi DPI. Ảnh chụp/scan thiếu thông tin DPI sẽ được nhận dạng chính xác hơn khi đặt đúng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_CLEAN"><td>OCR</td><td><code>PAPERLESS_OCR_CLEAN</code></td><td>Làm sạch ảnh scan (xóa vết bẩn, nền) bằng unpaper trước khi nhận dạng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_DESKEW"><td>OCR</td><td><code>PAPERLESS_OCR_DESKEW</code></td><td>Tự động chỉnh trang bị nghiêng trước khi nhận dạng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_ROTATE_PAGES"><td>OCR</td><td><code>PAPERLESS_OCR_ROTATE_PAGES</code></td><td>Tự động xoay trang bị ngược hoặc nằm ngang.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_ROTATE_PAGES_THRESHOLD"><td>OCR</td><td><code>PAPERLESS_OCR_ROTATE_PAGES_THRESHOLD</code></td><td>Ngưỡng tin cậy để xoay trang; số càng cao càng ít xoay nhầm.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_MAX_IMAGE_PIXELS"><td>OCR</td><td><code>PAPERLESS_OCR_MAX_IMAGE_PIXELS</code></td><td>Kích thước ảnh tối đa (số điểm ảnh) được xử lý, để tránh ảnh quá lớn làm treo máy chủ.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_COLOR_CONVERSION_STRATEGY"><td>OCR</td><td><code>PAPERLESS_OCR_COLOR_CONVERSION_STRATEGY</code></td><td>Cách Ghostscript chuyển màu khi tạo PDF/A. Chỉ đổi khi bản lưu trữ bị sai màu.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_USER_ARGS"><td>OCR</td><td><code>PAPERLESS_OCR_USER_ARGS</code></td><td>Tham số bổ sung (JSON) truyền thẳng cho OCRmyPDF. Dành cho quản trị viên có kinh nghiệm.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_APP_LOGO"><td>Giao diện</td><td><code>PAPERLESS_APP_LOGO</code></td><td>Logo hiển thị trên thanh trên cùng và trang đăng nhập.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_APP_TITLE"><td>Giao diện</td><td><code>PAPERLESS_APP_TITLE</code></td><td>Tên ứng dụng hiển thị trên thanh trên cùng và tiêu đề tab trình duyệt (mặc định "Thư viện số").</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ENABLE_BARCODES"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ENABLE_BARCODES</code></td><td>Bật đọc mã vạch trên trang để tách một file scan thành nhiều tài liệu.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT</code></td><td>Cho phép đọc mã vạch trong file TIFF.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_STRING"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_STRING</code></td><td>Nội dung mã vạch dùng làm trang phân cách tài liệu (mặc định PATCHT).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_RETAIN_SPLIT_PAGES"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_RETAIN_SPLIT_PAGES</code></td><td>Giữ lại trang chứa mã vạch phân cách trong tài liệu sau khi tách.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ENABLE_ASN_BARCODE"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ENABLE_ASN_BARCODE</code></td><td>Đọc số lưu trữ (ASN) từ mã vạch và gán vào tài liệu.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ASN_BARCODE_PREFIX"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ASN_BARCODE_PREFIX</code></td><td>Tiền tố nhận diện mã vạch ASN (mặc định ASN).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_UPSCALE"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_UPSCALE</code></td><td>Phóng to ảnh trước khi đọc mã vạch, giúp đọc mã vạch nhỏ.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_DPI"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_DPI</code></td><td>Độ phân giải dùng khi chuyển trang PDF thành ảnh để đọc mã vạch.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_MAX_PAGES"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_MAX_PAGES</code></td><td>Chỉ tìm mã vạch trong N trang đầu (0 = tất cả).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ENABLE_TAG_BARCODE"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ENABLE_TAG_BARCODE</code></td><td>Gắn nhãn cho tài liệu dựa trên mã vạch đọc được.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_TAG_BARCODE_MAPPING"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_TAG_BARCODE_MAPPING</code></td><td>Quy tắc (JSON) chuyển nội dung mã vạch thành tên nhãn.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_TAG_BARCODE_SPLIT"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_TAG_BARCODE_SPLIT</code></td><td>Tách tài liệu tại trang có mã vạch nhãn.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_ENABLED"><td>AI</td><td><code>PAPERLESS_AI_ENABLED</code></td><td>Bật các tính năng AI dùng mô hình ngôn ngữ (gợi ý thông tin, trò chuyện với tài liệu). Trang "Trợ lý AI" hiện tại là bản demo và không phụ thuộc tùy chọn này.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_BACKEND"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_BACKEND</code></td><td>Dịch vụ tạo vector (embedding) để tìm tài liệu liên quan: OpenAI hoặc chạy cục bộ (Hugging Face).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_MODEL"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_MODEL</code></td><td>Tên mô hình embedding.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT</code></td><td>Địa chỉ máy chủ embedding (nếu tự triển khai).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE</code></td><td>Độ dài mỗi đoạn văn bản khi cắt tài liệu để tạo embedding.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_CONTEXT_SIZE"><td>AI</td><td><code>PAPERLESS_AI_LLM_CONTEXT_SIZE</code></td><td>Số đoạn văn bản tối đa gửi kèm câu hỏi cho mô hình.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_BACKEND"><td>AI</td><td><code>PAPERLESS_AI_LLM_BACKEND</code></td><td>Dịch vụ mô hình ngôn ngữ: OpenAI hoặc Ollama (chạy nội bộ).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_MODEL"><td>AI</td><td><code>PAPERLESS_AI_LLM_MODEL</code></td><td>Tên mô hình ngôn ngữ sử dụng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_API_KEY"><td>AI</td><td><code>PAPERLESS_AI_LLM_API_KEY</code></td><td>Khóa API của dịch vụ mô hình (nếu cần). Giữ bí mật.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_ENDPOINT"><td>AI</td><td><code>PAPERLESS_AI_LLM_ENDPOINT</code></td><td>Địa chỉ máy chủ mô hình (ví dụ Ollama nội bộ).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_OUTPUT_LANGUAGE"><td>AI</td><td><code>PAPERLESS_AI_LLM_OUTPUT_LANGUAGE</code></td><td>Ngôn ngữ trả lời của mô hình.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_REQUEST_TIMEOUT"><td>AI</td><td><code>PAPERLESS_AI_LLM_REQUEST_TIMEOUT</code></td><td>Thời gian chờ tối đa (giây) cho mỗi yêu cầu tới mô hình.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section id="tac-vu">
+<h2>Tác vụ</h2>
+<p>Trang <span class="ui">Tác vụ</span> cho biết các tài liệu đang xử lý, đã xử lý xong hoặc bị lỗi (kèm thông báo lỗi), cùng các tác vụ hệ thống. Bấm vào một tác vụ để xem chi tiết; <span class="ui">Bỏ qua</span> để ẩn tác vụ đã xem. Người dùng thông thường chỉ thấy tác vụ của tài liệu mình tải lên.</p>
+<figure><img src="img/tac-vu-1.png" width="1440" height="900" alt="Tác vụ" loading="lazy"><figcaption>Trang Tác vụ</figcaption></figure>
+</section>
+
+<section id="nhat-ky">
+<h2>Nhật ký <span class="badge admin">Quản trị</span></h2>
+<p>Trang <span class="ui">Nhật ký</span> hiển thị file nhật ký của hệ thống (xử lý tài liệu, lỗi, cảnh báo), dùng khi cần tìm nguyên nhân sự cố. Chọn file nhật ký ở đầu trang; bật tự cuộn để theo dõi trực tiếp.</p>
+<figure><img src="img/nhat-ky-1.png" width="1440" height="900" alt="Nhật ký" loading="lazy"><figcaption>Trang Nhật ký</figcaption></figure>
+</section>
+
+<section id="hoi-dap">
+<h2>Câu hỏi thường gặp</h2>
+<h3>Tôi tải tài liệu lên nhưng đồng nghiệp không thấy?</h3>
+<p>Có ba khả năng: tài liệu <strong>đang chờ duyệt</strong> (xem <a href="#phe-duyet">Phê duyệt</a>); đồng nghiệp <strong>không ở cùng nhóm</strong> với bạn (tài liệu chỉ được chia sẻ cho các nhóm của người tải); hoặc tài liệu được tải hàng loạt với các cột phân quyền để trống. Mở tab <span class="ui">Phân quyền</span> của tài liệu để chia sẻ thêm.</p>
+<h3>Tôi là Quản trị viên mà vẫn không thấy tài liệu của người khác?</h3>
+<p>Đúng như thiết kế: <em>Quản trị viên</em> chỉ quản trị hệ thống. Muốn thấy mọi tài liệu cần <em>Quản trị tối cao</em>, hoặc được chia sẻ trên từng tài liệu/nhóm.</p>
+<h3>Không thấy nút tải xuống, in hay chia sẻ?</h3>
+<p>Tài khoản thiếu quyền <em>Tải xuống tài liệu</em>. Nhờ quản trị viên cấp quyền này (trực tiếp hoặc qua nhóm) trong <a href="#nguoi-dung-nhom">Người dùng &amp; Nhóm</a>.</p>
+<h3>Tài liệu của tôi bị từ chối, làm sao lấy lại?</h3>
+<p>Đọc lý do trong <a href="#thong-bao">thông báo</a>, sửa file rồi tải lên lại. Nếu bị từ chối nhầm, nhờ người phê duyệt hoặc quản trị viên khôi phục từ <a href="#thung-rac">Thùng rác</a> (trong vòng 30 ngày).</p>
+<h3>Ô tìm kiếm không ra tài liệu vừa tải?</h3>
+<p>Tài liệu cần vài giây để xử lý (xem <a href="#tac-vu">Tác vụ</a>). Tài liệu chưa được duyệt không xuất hiện khi tìm kiếm.</p>
+</section>
+
+<section id="su-co">
+<h2>Xử lý sự cố</h2>
+<ul>
+  <li><strong>Trang tải mãi không xong</strong>: tải lại trang (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>), xóa bộ nhớ đệm trình duyệt, hoặc thử trình duyệt khác. Nếu vẫn lỗi, báo quản trị viên kiểm tra máy chủ (dịch vụ web, Redis, tiến trình xử lý nền).</li>
+  <li><strong>Tài liệu kẹt ở trạng thái đang xử lý</strong>: xem lỗi ở trang <a href="#tac-vu">Tác vụ</a>; quản trị viên kiểm tra <a href="#nhat-ky">Nhật ký</a>.</li>
+  <li><strong>Bị đăng xuất bất ngờ</strong>: phiên kết thúc khi đóng trình duyệt; đăng nhập lại.</li>
+  <li><strong>Chữ tiếng Việt nhận dạng sai</strong>: quản trị viên đặt ngôn ngữ OCR có <code>vie</code> (xem <a href="#cau-hinh-PAPERLESS_OCR_LANGUAGE">PAPERLESS_OCR_LANGUAGE</a>) và xử lý lại tài liệu.</li>
+</ul>
+</section>
+
+<section id="quan-tri-he-thong">
+<h2>Dành cho quản trị hệ thống <span class="badge admin">Quản trị</span></h2>
+<p>Hướng dẫn triển khai và vận hành chi tiết nằm trong thư mục <code>vien69-setup/</code> của mã nguồn. Thư viện số dựa trên mã nguồn mở paperless-ngx (phiên bản 3), nên phần lớn tài liệu kỹ thuật của paperless-ngx vẫn áp dụng.</p>
+<h3 id="api">REST API</h3>
+<p>Mọi chức năng đều có API tại <code>/api/</code>. Xác thực bằng phiên đăng nhập, Basic Auth hoặc token (tạo trong Hồ sơ cá nhân, gửi kèm header <code>Authorization: Token &lt;token&gt;</code>). Lược đồ OpenAPI và giao diện thử API: <code>/api/schema/view/</code>.</p>
+<h4 id="api-tai-file">Tải file lên qua API</h4>
+<p><code>POST /api/documents/post_document/</code> dạng multipart với trường <code>document</code> (file) và tùy chọn <code>title</code>, <code>correspondent</code>, <code>document_type</code>, <code>tags</code>, <code>created</code>, <code>archive_serial_number</code>, <code>custom_fields</code>, <code>note</code>, <code>parent</code>, <code>citation</code>, <code>view_users</code>, <code>view_groups</code>, <code>change_users</code>, <code>change_groups</code>. Kết quả là mã tác vụ; theo dõi tại <code>/api/tasks/?task_id=…</code>. Quy tắc phê duyệt áp dụng như khi tải từ giao diện.</p>
+<h4 id="api-sua-hang-loat">Sửa hàng loạt tài liệu</h4>
+<p><code>POST /api/documents/bulk_edit/</code> với <code>documents</code> (danh sách id), <code>method</code> (ví dụ <code>add_tag</code>, <code>remove_tag</code>, <code>modify_tags</code>, <code>set_correspondent</code>, <code>set_document_type</code>, <code>modify_custom_fields</code>, <code>set_permissions</code>, <code>delete</code>) và <code>parameters</code> tương ứng.</p>
+<h4 id="api-doi-tuong">Thao tác hàng loạt trên đối tượng</h4>
+<p><code>POST /api/bulk_edit_objects/</code> với <code>objects</code> (id), <code>object_type</code> (<code>tags</code>, <code>correspondents</code>, <code>document_types</code>…) và <code>operation</code> (<code>set_permissions</code> hoặc <code>delete</code>).</p>
+<h3 id="nang-cap">Nâng cấp</h3>
+<p>Sao lưu cơ sở dữ liệu và thư mục <code>data/</code>, <code>media/</code> trước khi nâng cấp. Dựng image mới theo <code>vien69-setup/</code>, khởi động lại; các migration chạy tự động khi khởi động. Kiểm tra trang Nhật ký sau khi nâng cấp.</p>
+<h3 id="nang-cap-v3">Lên phiên bản 3</h3>
+<p>Chỉ nâng cấp lên v3 từ bản 2.20.15: nâng lên 2.20.15, chạy migration, rồi mới lên v3. Một số biến cấu hình cơ sở dữ liệu cũ (ví dụ <code>PAPERLESS_DBSSLMODE</code>) được thay bằng <code>PAPERLESS_DB_OPTIONS</code> dạng JSON, ví dụ <code>PAPERLESS_DB_OPTIONS='{"sslmode": "require"}'</code>; cảnh báo khi khởi động sẽ chỉ rõ biến nào cần đổi.</p>
+<h3 id="su-co-uuid">Lỗi “Data too long for column” khi xóa tài liệu (MariaDB/MySQL)</h3>
+<p>Một số cơ sở dữ liệu MariaDB cũ lưu cột UUID sai kiểu, gây lỗi khi xóa. Sao lưu rồi chạy lệnh chuyển đổi: <code>python manage.py convert_mariadb_uuid</code>.</p>
+</section>
+
+<p style="margin-top:3em;color:var(--muted);font-size:.9rem">Thư viện số · Viện 69. Ảnh minh họa được chụp tự động từ dữ liệu mẫu (<code>scripts/guide/run.sh</code>).</p>
+</main>
+</div>
+
+<div id="lightbox" role="dialog" aria-label="Ảnh phóng to"><img alt=""></div>
+<a id="to-top" href="#">↑ Lên đầu trang</a>
+<script src="guide.js"></script>
+</body>
+</html>

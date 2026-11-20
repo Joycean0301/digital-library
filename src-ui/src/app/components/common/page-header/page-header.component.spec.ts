@@ -54,4 +54,14 @@ describe('PageHeaderComponent', () => {
     jest.advanceTimersByTime(3000)
     expect(component.copied()).toBe(false)
   })
+
+  it('links "Read more" to the section of the user guide', () => {
+    fixture.componentRef.setInput('info', 'Some help')
+    fixture.componentRef.setInput('infoLink', 'thung-rac')
+    fixture.detectChanges()
+    fixture.nativeElement.querySelector('button[title]').click()
+    fixture.detectChanges()
+    const link = document.querySelector('a.guide-link') as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('huong-dan/#thung-rac')
+  })
 })

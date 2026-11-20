@@ -8748,7 +8748,7 @@
           <context context-type="sourcefile">src/app/components/document-detail/document-detail.component.html</context>
           <context context-type="linenumber">372,375</context>
         </context-group>
-        <target state="needs-translation">Notes <x id="START_BLOCK_IF" equiv-text="@if (document()?.notes.length) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="length}}"/><x id="CLOSE_TAG_SPAN" ctype="x-span"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></target>
+        <target state="final">Ghi chú <x id="START_BLOCK_IF" equiv-text="@if (document()?.notes.length) {"/><x id="START_TAG_SPAN" ctype="x-span" equiv-text="&lt;span class=&quot;badge text-bg-secondary ms-1&quot;&gt;"/><x id="INTERPOLATION" equiv-text="length}}"/><x id="CLOSE_TAG_SPAN" ctype="x-span"/><x id="CLOSE_BLOCK_IF" equiv-text="}"/></target>
       </trans-unit>
       <trans-unit id="186236568870281953" datatype="html" approved="yes">
         <source>History</source>
@@ -14526,6 +14526,10 @@ Bấm &quot;Kiểm tra&quot; để xem từng dòng hợp lệ hay lỗi, vì sa
       <trans-unit id="8972718079927909657" datatype="html">
         <source> Tài liệu bị từ chối sẽ được chuyển vào thùng rác, và người tải lên sẽ nhận được thông báo kèm lý do. </source>
         <target state="final"> Tài liệu bị từ chối sẽ được chuyển vào thùng rác, và người tải lên sẽ nhận được thông báo kèm lý do. </target>
+      </trans-unit>
+      <trans-unit id="8766986604725685506" datatype="html">
+        <source>User guide</source>
+        <target state="final">Hướng dẫn sử dụng</target>
       </trans-unit>
     </body>
   </file>

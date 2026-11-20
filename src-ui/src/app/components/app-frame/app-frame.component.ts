@@ -64,6 +64,7 @@ import { SettingsService } from 'src/app/services/settings.service'
 import { TasksService } from 'src/app/services/tasks.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { WebsocketStatusService } from 'src/app/services/websocket-status.service'
+import { GUIDE_URL } from 'src/app/utils/guide'
 import { environment } from 'src/environments/environment'
 import { ChatComponent } from '../chat/chat/chat.component'
 import { ProfileEditDialogComponent } from '../common/profile-edit-dialog/profile-edit-dialog.component'
@@ -121,6 +122,7 @@ export class AppFrameComponent
   readonly isMenuCollapsed = signal(true)
   readonly slimSidebarAnimating = signal(false)
   readonly mobileSearchHidden = signal(false)
+  readonly guideUrl = GUIDE_URL
   /** Sub-items of the "Danh mục tài liệu" group, one per document type. */
   readonly documentTypes = signal<DocumentType[]>([])
   private documentTypeUrls = new Map<number, UrlTree>()

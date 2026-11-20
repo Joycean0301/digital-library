@@ -57,6 +57,7 @@ from documents.views import WorkflowTriggerViewSet
 from documents.views import WorkflowViewSet
 from documents.views import serve_logo
 from paperless.consumers import StatusConsumer
+from paperless.guide import GuideView
 from paperless.views import ApplicationConfigurationViewSet
 from paperless.views import DisconnectSocialAccountView
 from paperless.views import FaviconView
@@ -360,6 +361,8 @@ urlpatterns = [
     ),
     # App logo
     re_path(r"^logo(?:/(?P<filename>.+))?/?$", serve_logo, name="app_logo"),
+    # Vietnamese user guide (public, static)
+    re_path(r"^huong-dan/(?P<path>.*)$", GuideView.as_view(), name="user_guide"),
     # allauth
     path(
         "accounts/",

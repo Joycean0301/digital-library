@@ -158,4 +158,10 @@ describe('ConfigComponent', () => {
     component.resetOption('barcodes_enabled')
     expect(component.configForm.get('barcodes_enabled').value).toBeNull()
   })
+
+  it('links every option to its row in the user guide', () => {
+    expect(component.getDocsUrl('PAPERLESS_OCR_LANGUAGE')).toBe(
+      'huong-dan/#cau-hinh-PAPERLESS_OCR_LANGUAGE'
+    )
+  })
 })
