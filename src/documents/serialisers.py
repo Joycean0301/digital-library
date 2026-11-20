@@ -1070,6 +1070,13 @@ class DocumentSerializer(
     created_date = serializers.DateField(required=False)
     page_count = SerializerMethodField()
     duplicate_documents = SerializerMethodField()
+    # Thư viện số: shown in the approval queue, whose approvers usually
+    # cannot list users (auth.view_user) to resolve the owner id themselves.
+    owner_username = serializers.CharField(
+        source="owner.username",
+        read_only=True,
+        default=None,
+    )
 
     notes = NotesSerializer(many=True, required=False, read_only=True)
     root_document: RelatedField[Document, Document, Any] | ManyRelatedField = (
@@ -1420,6 +1427,7 @@ class DocumentSerializer(
             "approval_status",
             "rejection_reason",
             "approval_at",
+            "owner_username",
         )
         read_only_fields = (
             "citation_text",

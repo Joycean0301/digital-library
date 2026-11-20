@@ -5753,10 +5753,17 @@ class TrashView(ListModelMixin, PassUserMixin):
             if doc_ids is not None
             else self.filter_queryset(self.get_queryset()).all()
         )
+        action = serializer.validated_data.get("action")
+        # Thư viện số: owners may list and restore their own trashed documents
+        # (e.g. one rejected in the approval queue) without the global delete
+        # permission; deleting permanently still needs documents.delete_document.
+        if action == "empty" and not request.user.has_perm(
+            "documents.delete_document",
+        ):
+            return HttpResponseForbidden("Insufficient permissions")
         for doc in docs:
             if not has_perms_owner_aware(request.user, "delete_document", doc):
                 return HttpResponseForbidden("Insufficient permissions")
-        action = serializer.validated_data.get("action")
         if action == "restore":
             for doc in Document.deleted_objects.filter(id__in=doc_ids).all():
                 doc.restore(strict=False)

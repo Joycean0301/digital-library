@@ -10,11 +10,10 @@ import { Document } from 'src/app/data/document'
 import { DocumentDuplicateStatus } from 'src/app/data/document-duplicate'
 import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
-import { UserService } from 'src/app/services/rest/user.service'
 import { ApprovalQueueComponent } from './approval-queue.component'
 
 const docs: Document[] = [
-  { id: 1, title: 'Doc 1', owner: 5 },
+  { id: 1, title: 'Doc 1', owner: 5, owner_username: 'nguyenvana' },
   { id: 2, title: 'Doc 2', owner: 6 },
 ]
 
@@ -22,7 +21,6 @@ describe('ApprovalQueueComponent', () => {
   let component: ApprovalQueueComponent
   let fixture: ComponentFixture<ApprovalQueueComponent>
   let documentService: DocumentService
-  let userService: UserService
   let modalService: NgbModal
 
   beforeEach(async () => {
@@ -36,15 +34,7 @@ describe('ApprovalQueueComponent', () => {
     }).compileComponents()
 
     documentService = TestBed.inject(DocumentService)
-    userService = TestBed.inject(UserService)
     modalService = TestBed.inject(NgbModal)
-    jest.spyOn(userService, 'listAll').mockReturnValue(
-      of({
-        count: 1,
-        all: [5],
-        results: [{ id: 5, username: 'nguyenvana' }],
-      })
-    )
     jest
       .spyOn(documentService, 'getApprovalQueue')
       .mockReturnValue(of({ count: 2, results: docs }))
@@ -122,6 +112,9 @@ describe('ApprovalQueueComponent', () => {
   it('should resolve owner names, falling back to id', () => {
     expect(component.ownerName(docs[0])).toEqual('nguyenvana')
     expect(component.ownerName(docs[1])).toEqual('#6')
+    expect(component.ownerName({ id: 3, title: 'Doc 3' })).toEqual(
+      '(no owner)'
+    )
   })
 
   it('should toggle selection', () => {

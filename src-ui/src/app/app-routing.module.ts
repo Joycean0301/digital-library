@@ -233,8 +233,10 @@ export const routes: Routes = [
         component: TrashComponent,
         canActivate: [PermissionsGuard],
         data: {
+          // owners restore their own trashed documents (e.g. ones rejected in
+          // the approval queue); deleting permanently needs Delete
           requiredPermission: {
-            action: PermissionAction.Delete,
+            action: PermissionAction.View,
             type: PermissionType.Document,
           },
           componentName: 'TrashComponent',
