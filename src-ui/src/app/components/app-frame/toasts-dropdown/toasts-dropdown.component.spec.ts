@@ -1,8 +1,13 @@
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
-import { Subject } from 'rxjs'
+import { By } from '@angular/platform-browser'
+import { provideRouter, Router } from '@angular/router'
+import { allIcons, NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
+import { of, Subject } from 'rxjs'
+import { AppNotification, NotificationKind } from 'src/app/data/notification'
+import { DocumentService } from 'src/app/services/rest/document.service'
+import { NotificationService } from 'src/app/services/rest/notification.service'
 import { Toast, ToastService } from 'src/app/services/toast.service'
 import { ToastsDropdownComponent } from './toasts-dropdown.component'
 
@@ -48,6 +53,7 @@ describe('ToastsDropdownComponent', () => {
       providers: [
         provideHttpClient(withInterceptorsFromDi()),
         provideHttpClientTesting(),
+        provideRouter([]),
       ],
     }).compileComponents()
 
@@ -89,5 +95,108 @@ describe('ToastsDropdownComponent', () => {
     const spy = jest.spyOn(toastService, 'suppressPopupToasts', 'set')
     component.onOpenChange(true)
     expect(spy).toHaveBeenCalledWith(true)
+  })
+
+  describe('notifications', () => {
+    const items: AppNotification[] = [
+      {
+        id: 1,
+        kind: NotificationKind.ApprovalRequested,
+        document_id: 5,
+        document_title: 'Hợp đồng',
+        document_in_trash: false,
+        actor_name: 'An',
+        reason: '',
+        created: '2026-11-20T10:00:00Z',
+        read_at: null,
+      },
+      {
+        id: 2,
+        kind: NotificationKind.DocumentRejected,
+        document_id: 6,
+        document_title: 'Báo cáo',
+        document_in_trash: true,
+        actor_name: 'Bình',
+        reason: 'Thiếu chữ ký',
+        created: '2026-11-19T10:00:00Z',
+        read_at: '2026-11-19T11:00:00Z',
+      },
+    ]
+    let notificationService: NotificationService
+
+    beforeEach(() => {
+      notificationService = TestBed.inject(NotificationService)
+      notificationService.notifications.set(items)
+      notificationService.unreadCount.set(1)
+      fixture.detectChanges()
+    })
+
+    it('shows the unread badge and the list', () => {
+      expect(
+        fixture.debugElement.query(By.css('.unread-badge')).nativeElement
+          .textContent
+      ).toContain('1')
+      const rows = fixture.debugElement.queryAll(By.css('.notification-item'))
+      expect(rows).toHaveLength(2)
+      expect(rows[0].nativeElement.classList).toContain('unread')
+      expect(rows[0].nativeElement.textContent).toContain('Hợp đồng')
+      expect(rows[1].nativeElement.textContent).toContain('Thiếu chữ ký')
+    })
+
+    it('opens a notification and marks it as read', () => {
+      const markRead = jest
+        .spyOn(notificationService, 'markRead')
+        .mockReturnValue(of(items[0]))
+      const navigate = jest
+        .spyOn(TestBed.inject(Router), 'navigateByUrl')
+        .mockResolvedValue(true)
+      fixture.debugElement
+        .queryAll(By.css('.notification-item'))[0]
+        .nativeElement.click()
+      expect(markRead).toHaveBeenCalledWith(items[0])
+      expect(navigate).toHaveBeenCalledWith('/approvals')
+
+      // already read: only navigates
+      markRead.mockClear()
+      component.open(items[1])
+      expect(markRead).not.toHaveBeenCalled()
+      expect(navigate).toHaveBeenLastCalledWith('/trash')
+    })
+
+    it('marks all as read', () => {
+      const spy = jest
+        .spyOn(notificationService, 'markAllRead')
+        .mockReturnValue(of({ updated: 1 }))
+      fixture.debugElement.query(By.css('.mark-all-read')).nativeElement.click()
+      expect(spy).toHaveBeenCalled()
+    })
+
+    it('shows an empty state', () => {
+      notificationService.notifications.set([])
+      notificationService.unreadCount.set(0)
+      fixture.detectChanges()
+      expect(
+        fixture.debugElement.query(By.css('.no-notifications'))
+      ).not.toBeNull()
+      expect(fixture.debugElement.query(By.css('.unread-badge'))).toBeNull()
+    })
+
+    it('refreshes the approval queue badge on a new request', () => {
+      const pushed = new Subject<AppNotification>()
+      Object.defineProperty(notificationService, 'received', {
+        value: pushed.asObservable(),
+      })
+      jest.spyOn(notificationService, 'reload').mockImplementation(() => {})
+      const refresh = jest
+        .spyOn(TestBed.inject(DocumentService), 'refreshApprovalQueueCount')
+        .mockImplementation(() => {})
+      fixture.destroy()
+      fixture = TestBed.createComponent(ToastsDropdownComponent)
+      fixture.detectChanges()
+      pushed.next(items[1])
+      expect(refresh).not.toHaveBeenCalled()
+      pushed.next(items[0])
+      expect(refresh).toHaveBeenCalledTimes(1)
+    })
   })
 })

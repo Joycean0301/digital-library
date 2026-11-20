@@ -3816,3 +3816,36 @@ class DocumentDuplicateSerializer(serializers.ModelSerializer):
 
 class DuplicateDeleteDocumentSerializer(serializers.Serializer[dict[str, Any]]):
     document = serializers.IntegerField()
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    actor_name = serializers.SerializerMethodField()
+    document_in_trash = serializers.SerializerMethodField()
+
+    class Meta:
+        from documents.models import Notification
+
+        model = Notification
+        fields = [
+            "id",
+            "kind",
+            "document_id",
+            "document_title",
+            "document_in_trash",
+            "actor_name",
+            "reason",
+            "created",
+            "read_at",
+        ]
+        read_only_fields = fields
+
+    def get_actor_name(self, obj) -> str | None:
+        actor = obj.actor
+        if actor is None:
+            return None
+        return actor.get_full_name().strip() or actor.username
+
+    def get_document_in_trash(self, obj) -> bool:
+        if obj.document_id is None:
+            return False
+        return Document.deleted_objects.filter(pk=obj.document_id).exists()

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
     from documents.plugins.helpers import DocumentsDeletedPayload
     from documents.plugins.helpers import DocumentUpdatedPayload
+    from documents.plugins.helpers import NotificationCreatedPayload
     from documents.plugins.helpers import PermissionsData
     from documents.plugins.helpers import StatusUpdatePayload
 
@@ -59,4 +60,13 @@ class StatusConsumer(AsyncWebsocketConsumer):
         if not self._authenticated():
             await self.close()
         elif await self._can_view(event["data"]):
+            await self.send(json.dumps(event))
+
+    async def notification_created(self, event: NotificationCreatedPayload) -> None:
+        """Only the recipient gets their notification."""
+        if not self._authenticated():
+            await self.close()
+            return
+        user = self.scope.get("user")
+        if user is not None and user.id == event["data"]["recipient_id"]:
             await self.send(json.dumps(event))

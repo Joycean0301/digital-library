@@ -217,6 +217,10 @@ class TestApprovalActionsApi(DirectoriesMixin, APITestCase):
         doc.refresh_from_db()
         self.assertEqual(doc.approval_status, Document.ApprovalStatus.REJECTED)
         self.assertEqual(doc.rejection_reason, "Not allowed")
+        # rejected documents go to the trash
+        self.assertEqual(resp.data["trashed"], [doc.id])
+        self.assertFalse(Document.objects.filter(pk=doc.pk).exists())
+        self.assertTrue(Document.deleted_objects.filter(pk=doc.pk).exists())
 
     def test_non_reviewer_cannot_approve(self):
         doc = self._pending()

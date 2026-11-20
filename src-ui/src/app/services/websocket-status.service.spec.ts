@@ -189,9 +189,7 @@ describe('ConsumerStatusService', () => {
 
     expect(status.phase).toEqual(FileStatusPhase.SUCCESS)
     expect(status.getPhaseProgress()).toEqual(1)
-    expect(status.message).toEqual(
-      'Uploaded successfully. Awaiting approval.'
-    )
+    expect(status.message).toEqual('Uploaded successfully. Awaiting approval.')
 
     websocketStatusService.handleProgressUpdate({
       task_id: '1234',
@@ -203,9 +201,7 @@ describe('ConsumerStatusService', () => {
     })
 
     expect(status.phase).toEqual(FileStatusPhase.SUCCESS)
-    expect(status.message).toEqual(
-      'Uploaded successfully. Awaiting approval.'
-    )
+    expect(status.message).toEqual('Uploaded successfully. Awaiting approval.')
   })
 
   it('should update status on upload progress', () => {
@@ -463,6 +459,22 @@ describe('ConsumerStatusService', () => {
 
     websocketStatusService.disconnect()
     expect(deleted).toBeTruthy()
+  })
+
+  it('should pass on notifications', () => {
+    const received = []
+    websocketStatusService.onNotification().subscribe((n) => received.push(n))
+
+    websocketStatusService.connect()
+    server.send({
+      type: WebsocketStatusType.NOTIFICATION_CREATED,
+      data: {
+        recipient_id: 1,
+        notification: { id: 5, kind: 'document_approved' },
+      },
+    })
+    websocketStatusService.disconnect()
+    expect(received).toEqual([{ id: 5, kind: 'document_approved' }])
   })
 
   it('should trigger updated subject on document updated', () => {

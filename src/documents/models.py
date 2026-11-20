@@ -979,6 +979,59 @@ class DocumentDuplicate(models.Model):
         )
 
 
+class Notification(models.Model):
+    """
+    An in-app notification shown under the bell of ``recipient``.
+
+    ``document_id`` is a plain id, not a foreign key: a rejected document is
+    soft-deleted right after its notification is created, and django-softdelete
+    would otherwise cascade into this table. ``document_title`` keeps the text
+    readable once the document is gone for good.
+    """
+
+    class Kind(models.TextChoices):
+        APPROVAL_REQUESTED = ("approval_requested", _("Approval requested"))
+        DOCUMENT_APPROVED = ("document_approved", _("Document approved"))
+        DOCUMENT_REJECTED = ("document_rejected", _("Document rejected"))
+
+    recipient = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+        verbose_name=_("recipient"),
+    )
+
+    kind = models.CharField(_("kind"), max_length=32, choices=Kind.choices)
+
+    document_id = models.PositiveIntegerField(_("document"), blank=True, null=True)
+
+    document_title = models.CharField(_("document title"), max_length=255)
+
+    actor = models.ForeignKey(
+        User,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name=_("actor"),
+    )
+
+    reason = models.TextField(_("reason"), blank=True)
+
+    created = models.DateTimeField(_("created"), default=timezone.now, db_index=True)
+
+    read_at = models.DateTimeField(_("read at"), blank=True, null=True)
+
+    class Meta:
+        ordering = ("-created", "-pk")
+        verbose_name = _("notification")
+        verbose_name_plural = _("notifications")
+        indexes = [models.Index(fields=["recipient", "read_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.kind} #{self.document_id} -> {self.recipient_id}"
+
+
 class Note(SoftDeleteModel):
     note = models.TextField(
         _("content"),

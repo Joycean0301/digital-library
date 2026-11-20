@@ -20,3 +20,23 @@
     right: -3rem;
   }
 }
+
+.notification-item {
+  border-radius: var(--bs-border-radius);
+
+  &.unread .notification-text {
+    font-weight: 600;
+  }
+}
+
+.notification-time {
+  font-size: 0.75rem;
+}
+
+.unread-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.4rem;
+  border-radius: 50%;
+  background-color: var(--bs-danger);
+}

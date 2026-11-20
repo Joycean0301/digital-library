@@ -67,8 +67,21 @@ class DocumentUpdatedPayload(TypedDict):
     data: DocumentUpdatedData
 
 
+class NotificationCreatedData(TypedDict):
+    recipient_id: int
+    notification: dict
+
+
+class NotificationCreatedPayload(TypedDict):
+    type: Literal["notification_created"]
+    data: NotificationCreatedData
+
+
 WebsocketPayload: TypeAlias = (
-    StatusUpdatePayload | DocumentsDeletedPayload | DocumentUpdatedPayload
+    StatusUpdatePayload
+    | DocumentsDeletedPayload
+    | DocumentUpdatedPayload
+    | NotificationCreatedPayload
 )
 
 
@@ -178,5 +191,12 @@ class DocumentsStatusManager(BaseStatusManager):
                 "users_can_view": users_can_view or [],
                 "groups_can_view": groups_can_view or [],
             },
+        }
+        self.send(payload)
+
+    def send_notification(self, *, recipient_id: int, notification: dict) -> None:
+        payload: NotificationCreatedPayload = {
+            "type": "notification_created",
+            "data": {"recipient_id": recipient_id, "notification": notification},
         }
         self.send(payload)

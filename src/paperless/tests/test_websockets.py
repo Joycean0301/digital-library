@@ -236,3 +236,36 @@ class TestWebSockets:
                 "documents": [1, 2, 3],
             },
         }
+
+    @pytest.mark.anyio
+    async def test_notification_only_reaches_its_recipient(
+        self,
+        mocker: MockerFixture,
+    ) -> None:
+        user = mocker.MagicMock()
+        user.is_authenticated = True
+        user.id = 7
+
+        communicator = WebsocketCommunicator(application, "/ws/status/")
+        communicator.scope["user"] = user  # type: ignore[typeddict-unknown-key]
+        connected, _ = await communicator.connect()
+        assert connected
+
+        channel_layer = get_channel_layer()
+        assert channel_layer is not None
+
+        mine = {
+            "type": "notification_created",
+            "data": {"recipient_id": 7, "notification": {"id": 1}},
+        }
+        await channel_layer.group_send("status_updates", mine)
+        assert await communicator.receive_json_from() == mine
+
+        other = {
+            "type": "notification_created",
+            "data": {"recipient_id": 8, "notification": {"id": 2}},
+        }
+        await channel_layer.group_send("status_updates", other)
+        assert await communicator.receive_nothing()
+
+        await communicator.disconnect()

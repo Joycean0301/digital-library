@@ -1,28 +1,62 @@
-
-<li ngbDropdown class="nav-item mx-1" (openChange)="onOpenChange($event)">
-  @if (toasts().length) {
+<li ngbDropdown #dropdown="ngbDropdown" class="nav-item mx-1" (openChange)="onOpenChange($event)">
+  @if (notificationService.unreadCount() > 0) {
+    <span class="badge rounded-pill z-3 pe-none bg-danger me-2 position-absolute top-0 left-0 unread-badge">{{ notificationService.unreadCount() }}</span>
+  } @else if (toasts().length) {
     <span class="badge rounded-pill z-3 pe-none bg-secondary me-2 position-absolute top-0 left-0">{{ toasts().length }}</span>
   }
   <button class="btn border-0" id="notificationsDropdown" ngbDropdownToggle>
     <i-bs width="1.3em" height="1.3em" name="bell"></i-bs>
   </button>
   <div ngbDropdownMenu class="dropdown-menu-end shadow p-3" aria-labelledby="notificationsDropdown">
-    <div class="btn-toolbar align-items-center" role="toolbar">
-      <h6 i18n>Notifications</h6>
-      <div class="btn-group ms-auto">
-        <button class="btn btn-sm btn-outline-secondary mb-2 ms-auto"
-          (click)="toastService.clearToasts()"
-          [disabled]="toasts().length === 0"
-          i18n>Clear All</button>
-      </div>
+    <div class="btn-toolbar align-items-center mb-2" role="toolbar">
+      <h6 class="mb-0" i18n>Notifications</h6>
+      <button class="btn btn-sm btn-link ms-auto p-0 mark-all-read"
+        (click)="markAllRead()"
+        [disabled]="notificationService.unreadCount() === 0"
+        i18n>Mark all as read</button>
     </div>
-    @if (toasts().length === 0) {
-      <p class="text-center mb-0 small text-muted"><em i18n>No notifications</em></p>
-    }
     <div class="scroll-list">
-      @for (toast of toasts(); track toast.id) {
-        <pngx-toast [autohide]="false" [toast]="toast" (hidden)="onHidden(toast)" (closed)="toastService.closeToast(toast)"></pngx-toast>
+      @if (notificationService.notifications().length === 0) {
+        <p class="text-center mb-2 small text-muted no-notifications"><em i18n>No notifications</em></p>
+      } @else {
+        <div class="list-group list-group-flush mb-2">
+          @for (n of notificationService.notifications(); track n.id) {
+            <button type="button" class="list-group-item list-group-item-action d-flex gap-2 px-1 notification-item"
+              [class.unread]="!n.read_at" (click)="open(n, dropdown)">
+              @switch (n.kind) {
+                @case (NotificationKind.ApprovalRequested) {
+                  <i-bs name="hourglass-split" class="text-warning flex-shrink-0"></i-bs>
+                }
+                @case (NotificationKind.DocumentApproved) {
+                  <i-bs name="check-circle" class="text-success flex-shrink-0"></i-bs>
+                }
+                @default {
+                  <i-bs name="x-circle" class="text-danger flex-shrink-0"></i-bs>
+                }
+              }
+              <span class="flex-grow-1 text-start">
+                <span class="d-block small notification-text">{{ text(n) }}</span>
+                <span class="d-block text-muted notification-time">{{ n.created | date: 'short' }}</span>
+              </span>
+              @if (!n.read_at) {
+                <span class="unread-dot flex-shrink-0" aria-label="Unread" i18n-aria-label></span>
+              }
+            </button>
+          }
+        </div>
       }
-      </div>
+
+      @if (toasts().length) {
+        <div class="btn-toolbar align-items-center mt-2 mb-1" role="toolbar">
+          <h6 class="mb-0 small text-muted text-uppercase" i18n>This session</h6>
+          <button class="btn btn-sm btn-outline-secondary ms-auto"
+            (click)="toastService.clearToasts()"
+            i18n>Clear All</button>
+        </div>
+        @for (toast of toasts(); track toast.id) {
+          <pngx-toast [autohide]="false" [toast]="toast" (hidden)="onHidden(toast)" (closed)="toastService.closeToast(toast)"></pngx-toast>
+        }
+      }
+    </div>
   </div>
 </li>
