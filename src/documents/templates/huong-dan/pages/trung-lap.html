@@ -1,0 +1,15 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="trung-lap">
+<h1>Tài liệu trùng lặp</h1>
+<p>Mỗi tài liệu mới được so sánh với toàn bộ thư viện theo nội dung chữ. File giống hệt được tính 100%; các cặp giống nhau từ <strong>80%</strong> trở lên được liệt kê ở trang <span class="ui">Trùng lặp</span> (tài liệu mới trước, tài liệu cũ sau). Chỉ hiện các cặp mà bạn xem được cả hai tài liệu.</p>
+<figure><img src="{{ root }}img/trung-lap-1.png" width="1440" height="900" alt="Trang trùng lặp" loading="lazy"><figcaption>Trang Tài liệu trùng lặp</figcaption></figure>
+<ol class="steps">
+  <li>Mở <span class="ui">Trùng lặp</span> (mục Quản lý); số đỏ là số trường hợp chưa xử lý.</li>
+  <li>Mức độ giống nhau. Bấm tên từng tài liệu để mở và so sánh.</li>
+  <li><span class="ui">Bỏ qua</span>: hai tài liệu khác nhau thật sự; cặp này không bị báo lại.</li>
+  <li><span class="ui">Xóa bỏ</span>: chọn tài liệu mới hoặc tài liệu cũ để chuyển vào thùng rác (cần quyền xóa tài liệu đó).</li>
+</ol>
+<p>Mỗi trường hợp có mã <code>#id</code>; liên kết dạng <code>/duplicates?case=12</code> mở riêng trường hợp đó. Chỉ tài liệu tải lên sau khi có tính năng này mới được kiểm tra.</p>
+</section>
+{% endblock %}

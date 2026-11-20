@@ -1,0 +1,21 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="giao-dien">
+<h1>Giao diện chung</h1>
+<figure><img src="{{ root }}img/giao-dien-1.png" width="1440" height="900" alt="Bố cục chính" loading="lazy"><figcaption>Bố cục màn hình chính</figcaption></figure>
+<ol class="steps">
+  <li><strong>Thanh bên</strong>: chuyển giữa các trang (Tài liệu, Phân tích, Danh mục tài liệu, Trợ lý AI, các mục Quản lý và Quản trị). Nút <kbd>«</kbd> ở mép thanh bên thu gọn thanh bên thành dạng chỉ có biểu tượng.</li>
+  <li><strong>Tìm kiếm nhanh</strong>: gõ từ khóa để tìm tài liệu, nhãn, đối tác, loại tài liệu… ngay từ bất kỳ trang nào.</li>
+  <li><strong>Chuông thông báo</strong>: số đỏ là số thông báo chưa đọc (xem <a href="{{ root }}thong-bao/">Thông báo</a>).</li>
+  <li><strong>Menu tài khoản</strong>: hồ sơ cá nhân, hướng dẫn sử dụng, đăng xuất.</li>
+</ol>
+<figure><img src="{{ root }}img/giao-dien-3.png" width="1440" height="900" alt="Tìm kiếm nhanh" loading="lazy"><figcaption>Kết quả tìm kiếm nhanh hiện ngay dưới ô tìm kiếm</figcaption></figure>
+<h3>Menu tài khoản</h3>
+<figure><img src="{{ root }}img/giao-dien-2.png" width="1440" height="900" alt="Menu tài khoản" loading="lazy"><figcaption>Menu tài khoản</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Hồ sơ cá nhân</span>: đổi tên hiển thị, email, mật khẩu; bật/tắt <strong>xác thực hai yếu tố</strong> (quét mã QR bằng ứng dụng xác thực, lưu lại mã khôi phục).</li>
+  <li><span class="ui">Hướng dẫn sử dụng</span>: mở trang này.</li>
+  <li><span class="ui">Đăng xuất</span>.</li>
+</ol>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section class="forbidden">
+<svg class="icon big" aria-hidden="true"><use href="{{ root }}icons.svg#shield-lock"></use></svg>
+<h1>{{ current.title }}</h1>
+<p class="lead">Mục này chỉ dành cho quản trị viên.</p>
+{% if login_url %}
+<p>Hãy đăng nhập bằng tài khoản quản trị để xem.</p>
+<p><a class="button" href="{{ login_url }}">Đăng nhập</a></p>
+{% else %}
+<p>Tài khoản của bạn không có quyền quản trị. Nếu cần, hãy liên hệ quản trị viên.</p>
+<p><a class="button" href="{{ root }}">Về trang hướng dẫn</a></p>
+{% endif %}
+</section>
+{% endblock %}

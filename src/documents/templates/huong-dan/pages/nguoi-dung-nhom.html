@@ -1,0 +1,40 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="nguoi-dung-nhom">
+<h1>Người dùng &amp; Nhóm <span class="badge admin">Quản trị</span></h1>
+<figure><img src="{{ root }}img/nguoi-dung-nhom-1.png" width="1440" height="900" alt="Người dùng và nhóm" loading="lazy"><figcaption>Trang Người dùng và Nhóm</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Thêm Người dùng</span>: tạo một tài khoản.</li>
+  <li><span class="ui">Nhập người dùng</span>: tạo nhiều tài khoản từ file Excel (xem bên dưới).</li>
+  <li><span class="ui">Thêm Nhóm</span>: tạo nhóm và phân quyền cho cả nhóm.</li>
+  <li><span class="ui">Chỉnh sửa</span> người dùng hoặc nhóm.</li>
+</ol>
+<h3>Thông tin và quyền của người dùng</h3>
+<figure><img src="{{ root }}img/nguoi-dung-nhom-2.png" width="1440" height="900" alt="Sửa người dùng" loading="lazy"><figcaption>Hộp thoại sửa người dùng</figcaption></figure>
+<ol class="steps">
+  <li>Mỗi trường có biểu tượng <strong>?</strong>: bấm vào để đọc giải thích chi tiết ngay trong hộp thoại.</li>
+  <li>Bảng <strong>Phân quyền</strong> ở bên phải.</li>
+</ol>
+<ul>
+  <li><strong>Hoạt động</strong>: tắt để khóa đăng nhập nhưng vẫn giữ tài liệu và lịch sử (an toàn hơn xóa tài khoản).</li>
+  <li><strong>Quản trị viên</strong>: vào được Trạng thái hệ thống, Nhật ký, trang quản trị Django; <em>không</em> tự xem được tài liệu của người khác.</li>
+  <li><strong>Quản trị tối cao</strong>: mọi quyền, xem mọi tài liệu, bỏ qua bảng phân quyền. Chỉ cấp cho rất ít người.</li>
+  <li><strong>Các nhóm</strong>: người dùng được hưởng mọi quyền của nhóm. Khi tải từng file lên, tài liệu được chia sẻ quyền xem cho các nhóm của người tải.</li>
+</ul>
+<figure><img src="{{ root }}img/nguoi-dung-nhom-3.png" width="1440" height="900" alt="Bảng phân quyền" loading="lazy"><figcaption>Bảng phân quyền</figcaption></figure>
+<ol class="steps">
+  <li>Mỗi dòng là một loại đối tượng; bấm <strong>?</strong> để biết quyền đó ảnh hưởng gì.</li>
+  <li>Tick các cột <em>Thêm mới, Thay đổi, Xóa bỏ, Xem</em>; công tắc <em>Tất cả</em> bật mọi quyền của dòng. Ô mờ kèm chú thích “Kế thừa từ nhóm” là quyền đã có từ nhóm.</li>
+</ol>
+<div class="note"><strong>Quyền toàn cục và quyền trên từng tài liệu</strong>Quyền trong bảng cho phép <em>vào khu vực</em> (ví dụ xem danh sách tài liệu). Một tài liệu cụ thể chỉ hiện với chủ sở hữu, người/nhóm được chia sẻ trên tài liệu đó, và quản trị tối cao. Các quyền đặc biệt: <em>Phê duyệt</em> (Hàng chờ duyệt), <em>Bỏ qua phê duyệt</em> (tải lên không cần duyệt), <em>Tải xuống tài liệu</em> (tải, in, gửi email, tạo liên kết chia sẻ; thiếu quyền này chỉ xem được trên màn hình).</div>
+<h3>Nhập người dùng từ Excel</h3>
+<figure><img src="{{ root }}img/nguoi-dung-nhom-4.png" width="1440" height="900" alt="Nhập người dùng" loading="lazy"><figcaption>Hộp thoại Nhập người dùng</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Tải file mẫu</span> (template_nguoi_dung.xlsx) và điền mỗi dòng một tài khoản: Tên tài khoản (bắt buộc), Email, Tên, Họ, Nhóm (nhiều nhóm cách nhau bởi dấu phẩy), Mật khẩu (để trống thì hệ thống tự tạo), Quản trị viên, Quản trị tối cao (Có/Không).</li>
+  <li>Chọn file đã điền.</li>
+  <li>Bấm <span class="ui">Kiểm tra</span>: bảng kết quả cho biết từng dòng hợp lệ hay lỗi và vì sao (tên trùng, email sai, nhóm không tồn tại…). Lúc này <strong>chưa tạo</strong> tài khoản nào.</li>
+  <li><span class="ui">Tạo N tài khoản</span>: chỉ tạo các dòng hợp lệ. Mật khẩu tự tạo chỉ hiện <strong>một lần</strong>; hãy sao chép và gửi cho từng người.</li>
+</ol>
+<div class="note">Chỉ Quản trị tối cao mới tạo được tài khoản Quản trị viên hoặc Quản trị tối cao.</div>
+</section>
+{% endblock %}

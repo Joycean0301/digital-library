@@ -1,0 +1,18 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="tro-ly-ai">
+<h1>Trợ lý AI (demo)</h1>
+<div class="note"><strong>Bản demo</strong>Trợ lý hiện trả lời bằng nội dung soạn sẵn theo từ khóa, <strong>chưa dùng mô hình AI</strong>. Một số câu trả lời có số liệu thật của hệ thống (số tài liệu, loại tài liệu, số tài liệu chờ duyệt, số trường hợp trùng lặp).</div>
+<figure><img src="{{ root }}img/tro-ly-ai-1.png" width="1440" height="900" alt="Trợ lý AI" loading="lazy"><figcaption>Màn hình bắt đầu của Trợ lý AI</figcaption></figure>
+<ol class="steps">
+  <li>Gõ câu hỏi rồi nhấn <kbd>Enter</kbd> (<kbd>Shift</kbd>+<kbd>Enter</kbd> để xuống dòng).</li>
+  <li>Hoặc bấm một câu hỏi gợi ý.</li>
+</ol>
+<figure><img src="{{ root }}img/tro-ly-ai-2.png" width="1440" height="900" alt="Câu trả lời của trợ lý" loading="lazy"><figcaption>Câu trả lời kèm liên kết</figcaption></figure>
+<ol class="steps">
+  <li>Câu trả lời hiện dần từng chữ; bấm các nút liên kết bên dưới để mở trang liên quan. Trong khi đang trả lời, nút gửi đổi thành nút <span class="ui">Dừng</span>.</li>
+  <li><span class="ui">Cuộc trò chuyện mới</span> xóa cuộc trò chuyện hiện tại.</li>
+</ol>
+<p>Các chủ đề trợ lý trả lời được: chào hỏi, số lượng tài liệu, các loại tài liệu, tải lên, tải hàng loạt, tìm kiếm, phê duyệt, trùng lặp, tải xuống/in, phân quyền và chia sẻ.</p>
+</section>
+{% endblock %}

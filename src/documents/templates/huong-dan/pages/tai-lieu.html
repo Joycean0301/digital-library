@@ -1,0 +1,29 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="tai-lieu">
+<h1>Danh sách tài liệu</h1>
+<p>Trang <span class="ui">Tài liệu</span> là trang mặc định sau khi đăng nhập.</p>
+<figure><img src="{{ root }}img/tai-lieu-1.png" width="1440" height="900" alt="Trang tài liệu" loading="lazy"><figcaption>Trang Tài liệu</figcaption></figure>
+<ol class="steps">
+  <li><strong>Bộ lọc</strong>: ô tìm theo <em>Tiêu đề &amp; nội dung</em> (bấm vào nhãn ô để đổi sang tìm theo tiêu đề, ASN, loại tệp hoặc tìm kiếm nâng cao) và các nút lọc theo Nhãn, Đối tác, Loại tài liệu, Trường tùy chỉnh, Ngày tháng, Phân quyền. <span class="ui">Đặt lại bộ lọc</span> xóa mọi bộ lọc.</li>
+  <li><strong>Kiểu hiển thị</strong>: dạng bảng, thẻ nhỏ hoặc thẻ lớn. Nút <span class="ui">Hiển thị</span> bên cạnh chọn các cột/thông tin muốn xem.</li>
+  <li><strong>Sắp xếp</strong> theo ngày tạo, ngày thêm, tiêu đề, đối tác… tăng hoặc giảm dần.</li>
+  <li><span class="ui">Tải tài liệu lên</span>: mở trang tải lên (xem <a href="{{ root }}tai-len/">Tải tài liệu lên</a>).</li>
+</ol>
+<h3>Lọc nhanh</h3>
+<figure><img src="{{ root }}img/tai-lieu-2.png" width="1440" height="900" alt="Lọc theo loại tài liệu" loading="lazy"><figcaption>Lọc theo loại tài liệu</figcaption></figure>
+<ol class="steps">
+  <li>Bấm nút bộ lọc, ví dụ <span class="ui">Loại tài liệu</span>.</li>
+  <li>Chọn một hoặc nhiều giá trị. Con số bên phải là số tài liệu khớp. Bấm lại để bỏ chọn; giữ nhiều giá trị để lọc “bất kỳ” hoặc đổi sang “tất cả”/“không có” trong menu.</li>
+</ol>
+<div class="tip"><strong>Mẹo</strong>Bấm vào một nhãn, đối tác hay loại tài liệu ngay trên thẻ tài liệu cũng lọc nhanh theo giá trị đó.</div>
+<h3>Chọn nhiều tài liệu và sửa hàng loạt</h3>
+<figure><img src="{{ root }}img/tai-lieu-3.png" width="1440" height="900" alt="Chọn nhiều tài liệu" loading="lazy"><figcaption>Chọn tài liệu để thao tác hàng loạt</figcaption></figure>
+<ol class="steps">
+  <li>Di chuột lên thẻ và bấm ô chọn ở góc trên bên trái (hoặc bấm vào thẻ khi đang chọn). Giữ <kbd>Shift</kbd> để chọn cả một dãy.</li>
+  <li>Thanh thao tác hàng loạt xuất hiện: gán/bỏ <strong>nhãn, đối tác, loại tài liệu, trường tùy chỉnh</strong>, đổi <strong>phân quyền</strong>, <strong>tải xuống</strong> (file gốc, nén ZIP) hoặc <strong>xóa</strong> (chuyển vào thùng rác).</li>
+</ol>
+<div class="note"><strong>Lưu ý về quyền</strong>Các nút tải xuống, in và chia sẻ chỉ hiện khi tài khoản có quyền <span class="ui">Tải xuống tài liệu</span>. Nút xóa chỉ hiện khi có quyền xóa.</div>
+<p>Nút <span class="ui">xem trước</span> (biểu tượng con mắt) trên thẻ mở nhanh bản xem trước; nút <span class="ui">mở</span> vào trang chi tiết.</p>
+</section>
+{% endblock %}

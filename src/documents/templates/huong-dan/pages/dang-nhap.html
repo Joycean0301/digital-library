@@ -1,0 +1,14 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="dang-nhap">
+<h1>Đăng nhập, đăng xuất</h1>
+<figure><img src="{{ root }}img/dang-nhap-1.png" width="1440" height="900" alt="Trang đăng nhập" loading="lazy"><figcaption>Trang đăng nhập</figcaption></figure>
+<ol class="steps">
+  <li>Nhập <span class="ui">Tên tài khoản</span> do quản trị viên cấp.</li>
+  <li>Nhập <span class="ui">Mật khẩu</span>.</li>
+  <li>Bấm <span class="ui">Đăng nhập</span>. Nếu tài khoản bật xác thực hai yếu tố, nhập thêm mã 6 số từ ứng dụng xác thực.</li>
+</ol>
+<div class="note"><strong>Tự động đăng xuất</strong>Phiên đăng nhập kết thúc khi bạn đóng trình duyệt. Trên máy dùng chung, hãy chủ động bấm <span class="ui">Đăng xuất</span> trong menu tài khoản (góc trên bên phải).</div>
+<p>Quên mật khẩu: liên hệ quản trị viên để đặt lại, hoặc dùng liên kết đặt lại mật khẩu nếu hệ thống đã cấu hình gửi email.</p>
+</section>
+{% endblock %}

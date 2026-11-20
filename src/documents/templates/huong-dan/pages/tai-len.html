@@ -1,0 +1,27 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="tai-len">
+<h1>Tải tài liệu lên</h1>
+<p>Bấm <span class="ui">Tải tài liệu lên</span> ở trang Tài liệu để mở trang tải lên. Trang có hai tab.</p>
+<h3>Tải tài liệu đơn</h3>
+<figure><img src="{{ root }}img/tai-len-1.png" width="1440" height="900" alt="Tải tài liệu đơn" loading="lazy"><figcaption>Tab Tải tài liệu đơn</figcaption></figure>
+<ol class="steps">
+  <li>Chọn tab <span class="ui">Tải tài liệu đơn</span>.</li>
+  <li>Kéo thả file vào khung hoặc bấm để chọn file (PDF, ảnh, văn bản Office…). Có thể chọn nhiều file cùng lúc. Bạn cũng có thể kéo thả file vào bất kỳ trang nào của hệ thống.</li>
+</ol>
+<p>Hệ thống tự đọc nội dung (OCR), gợi ý đối tác, loại tài liệu, nhãn và <a href="{{ root }}trung-lap/">kiểm tra trùng lặp</a>. Tiến trình hiện ngay dưới khung tải lên.</p>
+<div class="note"><strong>Ai xem được tài liệu vừa tải?</strong>Bạn (chủ sở hữu) và các <strong>nhóm bạn đang thuộc</strong> được quyền xem. Muốn chia sẻ thêm, mở tab <a href="{{ root }}chi-tiet-tai-lieu/">Phân quyền</a> của tài liệu.</div>
+<div class="note"><strong>Phê duyệt</strong>Nếu tài khoản không có quyền phê duyệt hay bỏ qua phê duyệt, tài liệu ở trạng thái <em>Chờ duyệt</em>: chỉ bạn và người phê duyệt thấy, chưa xuất hiện khi tìm kiếm. Bạn sẽ nhận <a href="{{ root }}thong-bao/">thông báo</a> khi tài liệu được duyệt hoặc bị từ chối.</div>
+<h3>Tải tài liệu hàng loạt</h3>
+<p>Dùng khi cần đưa nhiều tài liệu vào cùng lúc, mỗi tài liệu kèm sẵn thông tin.</p>
+<figure><img src="{{ root }}img/tai-len-2.png" width="1440" height="900" alt="Tải tài liệu hàng loạt" loading="lazy"><figcaption>Tab Tải tài liệu hàng loạt</figcaption></figure>
+<ol class="steps">
+  <li><span class="ui">Tải file mẫu (template.xlsx)</span> rồi điền <strong>mỗi dòng một tài liệu</strong> trong sheet <em>Tài liệu</em>. Sheet <em>Hướng dẫn</em> giải thích từng cột; sheet <em>Danh mục</em> liệt kê đối tác, loại tài liệu, nhãn, tài liệu cha, người dùng, nhóm đang có. Cột <em>Đường dẫn</em> là tên file (hoặc đường dẫn) <strong>bên trong thư mục</strong> bạn sẽ chọn ở bước 2, ví dụ <code>vb001.pdf</code>.</li>
+  <li>Chọn <strong>thư mục</strong> chứa các file tài liệu.</li>
+  <li>Chọn <strong>file Excel</strong> đã điền.</li>
+  <li>Bấm <span class="ui">Kiểm tra</span>: hệ thống đối chiếu từng dòng (tên đối tác, nhãn… phải có sẵn; file phải tìm thấy trong thư mục) và hiện bảng kết quả. Dòng lỗi được tô đỏ kèm lý do và sẽ bị bỏ qua. Sau đó bấm nút tải lên để đưa các dòng hợp lệ vào hệ thống.</li>
+</ol>
+<div class="tip"><strong>Quy tắc điền file Excel</strong>
+Cột có <code>*</code> là bắt buộc. Cột <em>Số giá trị</em> trong sheet Hướng dẫn cho biết ô nhận <strong>một</strong> hay <strong>nhiều</strong> giá trị. Danh sách thả xuống của Excel chỉ chọn được một giá trị mỗi lần; muốn nhiều giá trị thì gõ, <strong>cách nhau bởi dấu phẩy</strong>, ví dụ <code>Quan trọng, 2024</code>. Riêng cột <em>Tác giả</em> dùng dấu chấm phẩy vì mỗi tác giả viết dạng “Họ, Tên”: <code>Nguyễn, Văn A; Trần, Thị B</code>. Để trống cả bốn cột phân quyền (Người xem, Nhóm xem, Người sửa, Nhóm sửa) thì chỉ người tải lên xem được.</div>
+</section>
+{% endblock %}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if current and current.slug != "gioi-thieu" %}{{ current.title }} · {% endif %}Hướng dẫn sử dụng · {{ app_title }}</title>
+<link rel="icon" href="{{ root }}logo.png">
+<link rel="stylesheet" href="{{ root }}guide.css">
+</head>
+<body data-root="{{ root }}">
+<header class="top">
+  <button id="menu-toggle" type="button" aria-label="Mục lục">
+    <svg class="icon" aria-hidden="true"><use href="{{ root }}icons.svg#list"></use></svg>
+  </button>
+  <a class="brand" href="{{ app_url }}" title="Về ứng dụng">
+    <img src="{{ root }}logo.png" alt="Logo">
+    <span class="app-title">{{ app_title }}</span>
+  </a>
+  <a class="guide-title" href="{{ root }}">Hướng dẫn sử dụng</a>
+  <div class="search">
+    <svg class="icon" aria-hidden="true"><use href="{{ root }}icons.svg#search"></use></svg>
+    <input id="search" type="search" placeholder="Tìm trong hướng dẫn…" aria-label="Tìm trong hướng dẫn" autocomplete="off">
+    <ol id="search-results" hidden></ol>
+  </div>
+  <div class="account">
+    {% if user.is_authenticated %}
+      <a href="{{ app_url }}" title="Về ứng dụng">
+        <svg class="icon user-icon" aria-hidden="true"><use href="{{ root }}icons.svg#person-circle"></use></svg>
+        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+      </a>
+    {% else %}
+      <a href="{{ app_url }}">
+        <svg class="icon user-icon" aria-hidden="true"><use href="{{ root }}icons.svg#box-arrow-in-right"></use></svg>
+        <span class="user-name">Đăng nhập</span>
+      </a>
+    {% endif %}
+  </div>
+</header>
+
+<div class="layout">
+<nav class="sidebar" aria-label="Mục lục">
+  {% for group in groups %}
+  <div class="nav-group{% if group.admin %} nav-group-admin{% endif %}">
+    <h6 class="nav-heading">{{ group.name }}{% if group.admin %} <span class="badge admin">Admin</span>{% endif %}</h6>
+    <ul>
+      {% for item in group.pages %}
+      <li data-slug="{{ item.page.slug }}">
+        <a href="{{ item.url }}"{% if item.page.slug == current.slug %} class="active" aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="{{ root }}icons.svg#{{ item.page.icon }}"></use></svg>
+          <span>{{ item.page.title }}</span>
+        </a>
+        {% if item.page.children %}
+        <ul class="children">
+          {% for anchor, title in item.page.children %}
+          <li><a href="{{ item.url }}#{{ anchor }}">{{ title }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</nav>
+
+<main>
+<!--content-->
+{% block content %}{% endblock %}
+<!--content-->
+{% if prev_page or next_page %}
+<nav class="pager" aria-label="Chuyển trang">
+  {% if prev_page %}<a class="prev" href="{{ prev_page.url }}"><small>← Trước</small><span>{{ prev_page.title }}</span></a>{% else %}<span></span>{% endif %}
+  {% if next_page %}<a class="next" href="{{ next_page.url }}"><small>Tiếp →</small><span>{{ next_page.title }}</span></a>{% endif %}
+</nav>
+{% endif %}
+<p class="footer">{{ app_title }} · Viện 69. Ảnh minh họa được chụp tự động từ dữ liệu mẫu (<code>scripts/guide/run.sh</code>).</p>
+</main>
+</div>
+
+<div id="lightbox" role="dialog" aria-label="Ảnh phóng to"><img alt=""></div>
+<a id="to-top" href="#">↑ Lên đầu trang</a>
+{{ anchors|json_script:"guide-anchors" }}
+<script src="{{ root }}guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="hoi-dap">
+<h1>Câu hỏi thường gặp</h1>
+<h3>Tôi tải tài liệu lên nhưng đồng nghiệp không thấy?</h3>
+<p>Có ba khả năng: tài liệu <strong>đang chờ duyệt</strong> (xem <a href="{{ root }}phe-duyet/">Phê duyệt</a>); đồng nghiệp <strong>không ở cùng nhóm</strong> với bạn (tài liệu chỉ được chia sẻ cho các nhóm của người tải); hoặc tài liệu được tải hàng loạt với các cột phân quyền để trống. Mở tab <span class="ui">Phân quyền</span> của tài liệu để chia sẻ thêm.</p>
+<h3>Tôi là Quản trị viên mà vẫn không thấy tài liệu của người khác?</h3>
+<p>Đúng như thiết kế: <em>Quản trị viên</em> chỉ quản trị hệ thống. Muốn thấy mọi tài liệu cần <em>Quản trị tối cao</em>, hoặc được chia sẻ trên từng tài liệu/nhóm.</p>
+<h3>Không thấy nút tải xuống, in hay chia sẻ?</h3>
+<p>Tài khoản thiếu quyền <em>Tải xuống tài liệu</em>. Nhờ quản trị viên cấp quyền này (trực tiếp hoặc qua nhóm) trong <a href="{{ root }}nguoi-dung-nhom/">Người dùng &amp; Nhóm</a>.</p>
+<h3>Tài liệu của tôi bị từ chối, làm sao lấy lại?</h3>
+<p>Đọc lý do trong <a href="{{ root }}thong-bao/">thông báo</a>, sửa file rồi tải lên lại. Nếu bị từ chối nhầm, nhờ người phê duyệt hoặc quản trị viên khôi phục từ <a href="{{ root }}thung-rac/">Thùng rác</a> (trong vòng 30 ngày).</p>
+<h3>Ô tìm kiếm không ra tài liệu vừa tải?</h3>
+<p>Tài liệu cần vài giây để xử lý (xem <a href="{{ root }}tac-vu/">Tác vụ</a>). Tài liệu chưa được duyệt không xuất hiện khi tìm kiếm.</p>
+</section>
+{% endblock %}

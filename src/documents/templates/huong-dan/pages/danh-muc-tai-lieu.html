@@ -1,0 +1,17 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="danh-muc-tai-lieu">
+<h1>Danh mục tài liệu</h1>
+<p>Nhóm <span class="ui">Danh mục tài liệu</span> trên thanh bên liệt kê mọi loại tài liệu kèm số tài liệu, giúp mở nhanh tài liệu theo loại.</p>
+<figure><img src="{{ root }}img/danh-muc-tai-lieu-1.png" width="264" height="900" alt="Danh mục tài liệu trên thanh bên" loading="lazy"><figcaption>Danh mục tài liệu trên thanh bên</figcaption></figure>
+<ol class="steps">
+  <li>Bấm tiêu đề <span class="ui">Danh mục tài liệu</span> (hoặc nút <kbd>+</kbd>/<kbd>−</kbd>) để mở hoặc thu gọn; trạng thái được ghi nhớ.</li>
+  <li>Bấm một loại tài liệu để mở danh sách đã lọc theo loại đó.</li>
+</ol>
+<figure><img src="{{ root }}img/danh-muc-tai-lieu-2.png" width="1440" height="900" alt="Danh sách lọc theo loại" loading="lazy"><figcaption>Danh sách đã lọc theo loại tài liệu</figcaption></figure>
+<ol class="steps">
+  <li>Loại đang xem được tô đậm trên thanh bên.</li>
+  <li>Bộ lọc <span class="ui">Loại tài liệu</span> đã được bật sẵn; có thể thêm các bộ lọc khác.</li>
+</ol>
+</section>
+{% endblock %}

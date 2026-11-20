@@ -5,7 +5,7 @@ import { join } from 'node:path'
 /*
  * Takes the screenshots of the user guide. Every element the reader has to
  * click is outlined with a red rounded rectangle and a numbered badge, which
- * matches the numbered steps in src/documents/static/huong-dan/index.html.
+ * matches the numbered steps in src/documents/templates/huong-dan/pages/*.html.
  */
 
 const OUT = join(__dirname, '../../../src/documents/static/huong-dan/img')

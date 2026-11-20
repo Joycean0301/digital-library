@@ -1,0 +1,15 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="thung-rac">
+<h1>Thùng rác</h1>
+<p>Tài liệu bị xóa (hoặc bị từ chối khi phê duyệt) được chuyển vào thùng rác và <strong>tự xóa vĩnh viễn sau 30 ngày</strong> (mặc định).</p>
+<figure><img src="{{ root }}img/thung-rac-1.png" width="1440" height="900" alt="Thùng rác" loading="lazy"><figcaption>Trang Thùng rác</figcaption></figure>
+<ol class="steps">
+  <li>Mở <span class="ui">Thùng rác</span> (mục Quản lý).</li>
+  <li><span class="ui">Khôi phục</span>: đưa tài liệu trở lại thư viện.</li>
+  <li><span class="ui">Xóa bỏ</span>: xóa vĩnh viễn, không thể hoàn tác.</li>
+  <li><span class="ui">Dọn thùng rác</span>: xóa vĩnh viễn mọi tài liệu trong thùng rác.</li>
+</ol>
+<div class="note"><strong>Ai mở được thùng rác?</strong>Trang này cần quyền <em>xóa tài liệu</em>, và mỗi người chỉ thấy tài liệu mình sở hữu (quản trị tối cao thấy tất cả). Người dùng thông thường không có quyền xóa: nếu tài liệu của bạn bị từ chối nhầm, hãy nhờ người phê duyệt hoặc quản trị viên khôi phục.</div>
+</section>
+{% endblock %}
