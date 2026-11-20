@@ -1,0 +1,32 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="chi-tiet-tai-lieu">
+<h1>Chi tiết tài liệu</h1>
+<p>Bấm vào tiêu đề hoặc nút mở trên thẻ để vào trang chi tiết. Bên trái là thông tin, bên phải là bản xem trước.</p>
+<figure><img src="{{ root }}img/chi-tiet-1.png" width="1440" height="900" alt="Trang chi tiết tài liệu" loading="lazy"><figcaption>Trang chi tiết tài liệu</figcaption></figure>
+<ol class="steps">
+  <li><strong>Các tab</strong>: Chi tiết, Nội dung (văn bản nhận dạng được), Siêu dữ liệu (thông tin file), Trích dẫn, Ghi chú, Lịch sử, Phân quyền, Liên quan.</li>
+  <li><span class="ui">Toàn màn hình</span>: xem bản xem trước trên toàn màn hình; nhấn <kbd>Esc</kbd> để thoát.</li>
+  <li><span class="ui">Tải về máy</span>: tải file gốc (cần quyền tải xuống). Nút <span class="ui">Xóa bỏ</span> bên cạnh chuyển tài liệu vào thùng rác.</li>
+  <li><span class="ui">Lưu thay đổi</span> sau khi sửa tiêu đề, ngày tạo, đối tác, loại tài liệu, nhãn, số lưu trữ (ASN) hay trường tùy chỉnh. <span class="ui">Lưu và đóng</span> lưu rồi quay lại danh sách; <span class="ui">Hủy bỏ</span> bỏ các thay đổi.</li>
+</ol>
+<p>Nút <span class="ui">+ Trường tùy chỉnh</span> ở cuối form thêm một trường tùy chỉnh (ví dụ “Số hiệu văn bản”) vào tài liệu. Các ô Đối tác/Loại/Nhãn có nút <kbd>+</kbd> để tạo giá trị mới và nút lọc để xem các tài liệu cùng giá trị.</p>
+<h3>Ghi chú</h3>
+<figure><img src="{{ root }}img/chi-tiet-2.png" width="1440" height="900" alt="Tab ghi chú" loading="lazy"><figcaption>Tab Ghi chú</figcaption></figure>
+<ol class="steps"><li>Mở tab <span class="ui">Ghi chú</span> để đọc và thêm ghi chú cho tài liệu. Ghi chú ghi rõ người viết và thời điểm; số trên tab là số ghi chú.</li></ol>
+<h3>Tài liệu liên quan (cha/con)</h3>
+<figure><img src="{{ root }}img/chi-tiet-3.png" width="1440" height="900" alt="Tab liên quan" loading="lazy"><figcaption>Tab Liên quan</figcaption></figure>
+<ol class="steps"><li>Tab <span class="ui">Liên quan</span> gồm ba phần: <strong>Tài liệu cha</strong> (mỗi tài liệu có tối đa một tài liệu cha, ví dụ hợp đồng chính), <strong>Tài liệu con</strong> (ví dụ các phụ lục) và <strong>Tài liệu liên quan</strong> (các tài liệu có cùng tài liệu cha). Gõ tên vào ô tìm để chọn, bấm <kbd>×</kbd> để bỏ, rồi <span class="ui">Lưu thay đổi</span>. Hệ thống không cho tạo vòng lặp (A là cha của B và B lại là cha của A).</li></ol>
+<h3>Trích dẫn APA</h3>
+<figure><img src="{{ root }}img/chi-tiet-4.png" width="1440" height="900" alt="Tab trích dẫn" loading="lazy"><figcaption>Tab Trích dẫn</figcaption></figure>
+<ol class="steps">
+  <li>Mở tab <span class="ui">Trích dẫn</span>. Nếu tài liệu chưa có, bấm <span class="ui">Thêm trích dẫn</span> và nhập loại (sách hoặc bài báo), tác giả, năm, tên tạp chí, tập, số, trang, nhà xuất bản, DOI, URL.</li>
+  <li>Trích dẫn được trình bày theo chuẩn <strong>APA 7</strong>; dùng nút sao chép để dán vào báo cáo, luận văn.</li>
+</ol>
+<h3>Phân quyền và lịch sử</h3>
+<figure><img src="{{ root }}img/chi-tiet-5.png" width="1440" height="900" alt="Tab phân quyền" loading="lazy"><figcaption>Tab Phân quyền</figcaption></figure>
+<ol class="steps"><li>Tab <span class="ui">Phân quyền</span>: đổi chủ sở hữu và chọn người dùng/nhóm được <strong>xem</strong> hoặc <strong>sửa</strong> tài liệu. Chỉ chủ sở hữu và quản trị tối cao đổi được phân quyền.</li></ol>
+<figure><img src="{{ root }}img/chi-tiet-6.png" width="1440" height="900" alt="Tab lịch sử" loading="lazy"><figcaption>Tab Lịch sử</figcaption></figure>
+<ol class="steps"><li>Tab <span class="ui">Lịch sử</span> ghi lại ai đã thay đổi gì và khi nào.</li></ol>
+</section>
+{% endblock %}

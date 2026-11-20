@@ -1,0 +1,52 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="cau-hinh">
+<h1>Cấu hình hệ thống <span class="badge admin">Quản trị</span></h1>
+<p>Trang <span class="ui">Cấu hình</span> đặt các tùy chọn áp dụng cho <strong>mọi người dùng</strong>. Mỗi tùy chọn cũng có thể đặt bằng biến môi trường trong file cấu hình máy chủ; giá trị đặt ở trang này luôn được ưu tiên. Nút liên kết cạnh mỗi tùy chọn mở đúng dòng tương ứng trong bảng dưới đây.</p>
+<figure><img src="{{ root }}img/cau-hinh-1.png" width="1440" height="900" alt="Cấu hình" loading="lazy"><figcaption>Trang Cấu hình</figcaption></figure>
+<table>
+  <thead><tr><th>Nhóm</th><th>Biến môi trường</th><th>Ý nghĩa</th></tr></thead>
+  <tbody>
+          <tr id="cau-hinh-PAPERLESS_OCR_OUTPUT_TYPE"><td>OCR</td><td><code>PAPERLESS_OCR_OUTPUT_TYPE</code></td><td>Định dạng file lưu trữ (archive) sau khi nhận dạng chữ: PDF hoặc PDF/A (nên dùng PDF/A để lưu trữ lâu dài).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_LANGUAGE"><td>OCR</td><td><code>PAPERLESS_OCR_LANGUAGE</code></td><td>Ngôn ngữ dùng để nhận dạng chữ, ví dụ <code>vie+eng</code> cho tiếng Việt và tiếng Anh. Ngôn ngữ phải được cài trong Tesseract.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_PAGES"><td>OCR</td><td><code>PAPERLESS_OCR_PAGES</code></td><td>Chỉ nhận dạng N trang đầu của mỗi tài liệu (0 = tất cả). Giảm thời gian xử lý với tài liệu dài.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_MODE"><td>OCR</td><td><code>PAPERLESS_OCR_MODE</code></td><td>Cách xử lý tài liệu đã có chữ: <em>skip</em> bỏ qua trang đã có chữ, <em>redo</em> nhận dạng lại, <em>force</em> luôn nhận dạng (kể cả biến PDF có chữ thành ảnh).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_ARCHIVE_FILE_GENERATION"><td>OCR</td><td><code>PAPERLESS_ARCHIVE_FILE_GENERATION</code></td><td>Khi nào tạo bản lưu trữ (archive) bên cạnh file gốc: tự động, luôn luôn hoặc không bao giờ.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_IMAGE_DPI"><td>OCR</td><td><code>PAPERLESS_OCR_IMAGE_DPI</code></td><td>Độ phân giải (DPI) giả định cho ảnh không ghi DPI. Ảnh chụp/scan thiếu thông tin DPI sẽ được nhận dạng chính xác hơn khi đặt đúng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_CLEAN"><td>OCR</td><td><code>PAPERLESS_OCR_CLEAN</code></td><td>Làm sạch ảnh scan (xóa vết bẩn, nền) bằng unpaper trước khi nhận dạng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_DESKEW"><td>OCR</td><td><code>PAPERLESS_OCR_DESKEW</code></td><td>Tự động chỉnh trang bị nghiêng trước khi nhận dạng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_ROTATE_PAGES"><td>OCR</td><td><code>PAPERLESS_OCR_ROTATE_PAGES</code></td><td>Tự động xoay trang bị ngược hoặc nằm ngang.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_ROTATE_PAGES_THRESHOLD"><td>OCR</td><td><code>PAPERLESS_OCR_ROTATE_PAGES_THRESHOLD</code></td><td>Ngưỡng tin cậy để xoay trang; số càng cao càng ít xoay nhầm.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_MAX_IMAGE_PIXELS"><td>OCR</td><td><code>PAPERLESS_OCR_MAX_IMAGE_PIXELS</code></td><td>Kích thước ảnh tối đa (số điểm ảnh) được xử lý, để tránh ảnh quá lớn làm treo máy chủ.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_COLOR_CONVERSION_STRATEGY"><td>OCR</td><td><code>PAPERLESS_OCR_COLOR_CONVERSION_STRATEGY</code></td><td>Cách Ghostscript chuyển màu khi tạo PDF/A. Chỉ đổi khi bản lưu trữ bị sai màu.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_OCR_USER_ARGS"><td>OCR</td><td><code>PAPERLESS_OCR_USER_ARGS</code></td><td>Tham số bổ sung (JSON) truyền thẳng cho OCRmyPDF. Dành cho quản trị viên có kinh nghiệm.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_APP_LOGO"><td>Giao diện</td><td><code>PAPERLESS_APP_LOGO</code></td><td>Logo hiển thị trên thanh trên cùng và trang đăng nhập.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_APP_TITLE"><td>Giao diện</td><td><code>PAPERLESS_APP_TITLE</code></td><td>Tên ứng dụng hiển thị trên thanh trên cùng và tiêu đề tab trình duyệt (mặc định "Thư viện số").</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ENABLE_BARCODES"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ENABLE_BARCODES</code></td><td>Bật đọc mã vạch trên trang để tách một file scan thành nhiều tài liệu.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT</code></td><td>Cho phép đọc mã vạch trong file TIFF.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_STRING"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_STRING</code></td><td>Nội dung mã vạch dùng làm trang phân cách tài liệu (mặc định PATCHT).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_RETAIN_SPLIT_PAGES"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_RETAIN_SPLIT_PAGES</code></td><td>Giữ lại trang chứa mã vạch phân cách trong tài liệu sau khi tách.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ENABLE_ASN_BARCODE"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ENABLE_ASN_BARCODE</code></td><td>Đọc số lưu trữ (ASN) từ mã vạch và gán vào tài liệu.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ASN_BARCODE_PREFIX"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ASN_BARCODE_PREFIX</code></td><td>Tiền tố nhận diện mã vạch ASN (mặc định ASN).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_UPSCALE"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_UPSCALE</code></td><td>Phóng to ảnh trước khi đọc mã vạch, giúp đọc mã vạch nhỏ.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_DPI"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_DPI</code></td><td>Độ phân giải dùng khi chuyển trang PDF thành ảnh để đọc mã vạch.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_BARCODE_MAX_PAGES"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_BARCODE_MAX_PAGES</code></td><td>Chỉ tìm mã vạch trong N trang đầu (0 = tất cả).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_ENABLE_TAG_BARCODE"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_ENABLE_TAG_BARCODE</code></td><td>Gắn nhãn cho tài liệu dựa trên mã vạch đọc được.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_TAG_BARCODE_MAPPING"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_TAG_BARCODE_MAPPING</code></td><td>Quy tắc (JSON) chuyển nội dung mã vạch thành tên nhãn.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_CONSUMER_TAG_BARCODE_SPLIT"><td>Mã vạch</td><td><code>PAPERLESS_CONSUMER_TAG_BARCODE_SPLIT</code></td><td>Tách tài liệu tại trang có mã vạch nhãn.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_ENABLED"><td>AI</td><td><code>PAPERLESS_AI_ENABLED</code></td><td>Bật các tính năng AI dùng mô hình ngôn ngữ (gợi ý thông tin, trò chuyện với tài liệu). Trang "Trợ lý AI" hiện tại là bản demo và không phụ thuộc tùy chọn này.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_BACKEND"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_BACKEND</code></td><td>Dịch vụ tạo vector (embedding) để tìm tài liệu liên quan: OpenAI hoặc chạy cục bộ (Hugging Face).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_MODEL"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_MODEL</code></td><td>Tên mô hình embedding.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT</code></td><td>Địa chỉ máy chủ embedding (nếu tự triển khai).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE"><td>AI</td><td><code>PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE</code></td><td>Độ dài mỗi đoạn văn bản khi cắt tài liệu để tạo embedding.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_CONTEXT_SIZE"><td>AI</td><td><code>PAPERLESS_AI_LLM_CONTEXT_SIZE</code></td><td>Số đoạn văn bản tối đa gửi kèm câu hỏi cho mô hình.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_BACKEND"><td>AI</td><td><code>PAPERLESS_AI_LLM_BACKEND</code></td><td>Dịch vụ mô hình ngôn ngữ: OpenAI hoặc Ollama (chạy nội bộ).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_MODEL"><td>AI</td><td><code>PAPERLESS_AI_LLM_MODEL</code></td><td>Tên mô hình ngôn ngữ sử dụng.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_API_KEY"><td>AI</td><td><code>PAPERLESS_AI_LLM_API_KEY</code></td><td>Khóa API của dịch vụ mô hình (nếu cần). Giữ bí mật.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_ENDPOINT"><td>AI</td><td><code>PAPERLESS_AI_LLM_ENDPOINT</code></td><td>Địa chỉ máy chủ mô hình (ví dụ Ollama nội bộ).</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_OUTPUT_LANGUAGE"><td>AI</td><td><code>PAPERLESS_AI_LLM_OUTPUT_LANGUAGE</code></td><td>Ngôn ngữ trả lời của mô hình.</td></tr>
+          <tr id="cau-hinh-PAPERLESS_AI_LLM_REQUEST_TIMEOUT"><td>AI</td><td><code>PAPERLESS_AI_LLM_REQUEST_TIMEOUT</code></td><td>Thời gian chờ tối đa (giây) cho mỗi yêu cầu tới mô hình.</td></tr>
+  </tbody>
+</table>
+</section>
+{% endblock %}

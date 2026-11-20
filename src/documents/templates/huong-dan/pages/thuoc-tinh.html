@@ -1,0 +1,21 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="thuoc-tinh">
+<h1>Thuộc tính</h1>
+<p>Thuộc tính dùng để phân loại tài liệu: <strong>Nhãn</strong> (gắn nhiều nhãn cho một tài liệu, có màu), <strong>Đối tác</strong> (người/đơn vị gửi hoặc nhận), <strong>Loại tài liệu</strong> (hợp đồng, công văn, báo cáo…) và <strong>Trường tùy chỉnh</strong>.</p>
+<figure><img src="{{ root }}img/thuoc-tinh-1.png" width="1440" height="900" alt="Quản lý nhãn" loading="lazy"><figcaption>Trang Thuộc tính, tab Nhãn</figcaption></figure>
+<ol class="steps">
+  <li>Chọn tab Nhãn, Đối tác, Các loại tài liệu hoặc Trường tùy chỉnh.</li>
+  <li><span class="ui">Tạo</span> một giá trị mới: đặt tên, màu (với nhãn) và <em>thuật toán khớp</em> để hệ thống tự gán cho tài liệu mới (theo từ khóa, biểu thức hoặc tự học).</li>
+  <li><span class="ui">Chỉnh sửa</span> hoặc xóa. Nút <span class="ui">Tài liệu</span> trên mỗi dòng mở danh sách tài liệu đang dùng giá trị đó.</li>
+</ol>
+<div class="note"><strong>Xóa thuộc tính</strong>Xóa một nhãn/đối tác/loại tài liệu chỉ gỡ nó khỏi các tài liệu, không xóa tài liệu.</div>
+<h3 id="truong-tuy-chinh">Trường tùy chỉnh</h3>
+<figure><img src="{{ root }}img/truong-tuy-chinh-1.png" width="1440" height="900" alt="Trường tùy chỉnh" loading="lazy"><figcaption>Tab Trường tùy chỉnh</figcaption></figure>
+<ol class="steps">
+  <li>Mở tab <span class="ui">Trường tùy chỉnh</span>.</li>
+  <li><span class="ui">Thêm trường</span>: đặt tên và kiểu dữ liệu: văn bản, văn bản dài, số nguyên, số thực, tiền tệ, ngày, đúng/sai, URL, lựa chọn (danh sách giá trị) hoặc liên kết tài liệu.</li>
+</ol>
+<p>Sau đó thêm trường vào tài liệu bằng nút <span class="ui">+ Trường tùy chỉnh</span> ở trang chi tiết, và lọc theo trường ở trang Tài liệu.</p>
+</section>
+{% endblock %}

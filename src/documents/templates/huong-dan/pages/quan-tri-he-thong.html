@@ -1,0 +1,21 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="quan-tri-he-thong">
+<h1>Dành cho quản trị hệ thống <span class="badge admin">Quản trị</span></h1>
+<p>Hướng dẫn triển khai và vận hành chi tiết nằm trong thư mục <code>vien69-setup/</code> của mã nguồn. Thư viện số dựa trên mã nguồn mở paperless-ngx (phiên bản 3), nên phần lớn tài liệu kỹ thuật của paperless-ngx vẫn áp dụng.</p>
+<h3 id="api">REST API</h3>
+<p>Mọi chức năng đều có API tại <code>/api/</code>. Xác thực bằng phiên đăng nhập, Basic Auth hoặc token (tạo trong Hồ sơ cá nhân, gửi kèm header <code>Authorization: Token &lt;token&gt;</code>). Lược đồ OpenAPI và giao diện thử API: <code>/api/schema/view/</code>.</p>
+<h4 id="api-tai-file">Tải file lên qua API</h4>
+<p><code>POST /api/documents/post_document/</code> dạng multipart với trường <code>document</code> (file) và tùy chọn <code>title</code>, <code>correspondent</code>, <code>document_type</code>, <code>tags</code>, <code>created</code>, <code>archive_serial_number</code>, <code>custom_fields</code>, <code>note</code>, <code>parent</code>, <code>citation</code>, <code>view_users</code>, <code>view_groups</code>, <code>change_users</code>, <code>change_groups</code>. Kết quả là mã tác vụ; theo dõi tại <code>/api/tasks/?task_id=…</code>. Quy tắc phê duyệt áp dụng như khi tải từ giao diện.</p>
+<h4 id="api-sua-hang-loat">Sửa hàng loạt tài liệu</h4>
+<p><code>POST /api/documents/bulk_edit/</code> với <code>documents</code> (danh sách id), <code>method</code> (ví dụ <code>add_tag</code>, <code>remove_tag</code>, <code>modify_tags</code>, <code>set_correspondent</code>, <code>set_document_type</code>, <code>modify_custom_fields</code>, <code>set_permissions</code>, <code>delete</code>) và <code>parameters</code> tương ứng.</p>
+<h4 id="api-doi-tuong">Thao tác hàng loạt trên đối tượng</h4>
+<p><code>POST /api/bulk_edit_objects/</code> với <code>objects</code> (id), <code>object_type</code> (<code>tags</code>, <code>correspondents</code>, <code>document_types</code>…) và <code>operation</code> (<code>set_permissions</code> hoặc <code>delete</code>).</p>
+<h3 id="nang-cap">Nâng cấp</h3>
+<p>Sao lưu cơ sở dữ liệu và thư mục <code>data/</code>, <code>media/</code> trước khi nâng cấp. Dựng image mới theo <code>vien69-setup/</code>, khởi động lại; các migration chạy tự động khi khởi động. Kiểm tra trang Nhật ký sau khi nâng cấp.</p>
+<h3 id="nang-cap-v3">Lên phiên bản 3</h3>
+<p>Chỉ nâng cấp lên v3 từ bản 2.20.15: nâng lên 2.20.15, chạy migration, rồi mới lên v3. Một số biến cấu hình cơ sở dữ liệu cũ (ví dụ <code>PAPERLESS_DBSSLMODE</code>) được thay bằng <code>PAPERLESS_DB_OPTIONS</code> dạng JSON, ví dụ <code>PAPERLESS_DB_OPTIONS='{"sslmode": "require"}'</code>; cảnh báo khi khởi động sẽ chỉ rõ biến nào cần đổi.</p>
+<h3 id="su-co-uuid">Lỗi “Data too long for column” khi xóa tài liệu (MariaDB/MySQL)</h3>
+<p>Một số cơ sở dữ liệu MariaDB cũ lưu cột UUID sai kiểu, gây lỗi khi xóa. Sao lưu rồi chạy lệnh chuyển đổi: <code>python manage.py convert_mariadb_uuid</code>.</p>
+</section>
+{% endblock %}

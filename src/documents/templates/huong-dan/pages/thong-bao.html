@@ -1,0 +1,20 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="thong-bao">
+<h1>Thông báo</h1>
+<p>Hệ thống gửi thông báo khi:</p>
+<ul>
+  <li>có tài liệu mới <strong>cần phê duyệt</strong>: gửi tới mọi người có quyền phê duyệt (trừ người tải lên);</li>
+  <li>tài liệu của bạn <strong>được phê duyệt</strong> hoặc <strong>bị từ chối</strong> (kèm lý do): gửi tới người tải lên.</li>
+</ul>
+<p>Thông báo được lưu lại, nên tải lại trang hay đăng nhập lại vẫn còn. Nếu bạn đang mở hệ thống, thông báo mới còn bật lên ở góc màn hình.</p>
+<figure><img src="{{ root }}img/thong-bao-1.png" width="1440" height="900" alt="Danh sách thông báo" loading="lazy"><figcaption>Danh sách thông báo của người phê duyệt</figcaption></figure>
+<ol class="steps">
+  <li>Số đỏ trên chuông: số thông báo chưa đọc. Bấm chuông để mở danh sách.</li>
+  <li>Bấm một thông báo để đánh dấu đã đọc và mở trang liên quan: <em>cần phê duyệt</em> → Hàng chờ duyệt; <em>đã phê duyệt</em> → tài liệu; <em>bị từ chối</em> → Thùng rác. Thông báo chưa đọc in đậm và có chấm đỏ.</li>
+  <li><span class="ui">Đánh dấu tất cả đã đọc</span>.</li>
+</ol>
+<figure><img src="{{ root }}img/thong-bao-2.png" width="1440" height="900" alt="Thông báo bị từ chối" loading="lazy"><figcaption>Người tải lên nhận thông báo tài liệu bị từ chối, kèm lý do</figcaption></figure>
+<p>Phần <span class="ui">Trong phiên này</span> phía dưới danh sách là các thông báo tạm thời (tiến trình tải lên, lỗi…) của lần mở trình duyệt hiện tại.</p>
+</section>
+{% endblock %}

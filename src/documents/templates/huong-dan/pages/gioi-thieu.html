@@ -1,0 +1,15 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="gioi-thieu">
+<h1>Hướng dẫn sử dụng</h1>
+<p class="lead">Thư viện số là hệ thống lưu trữ, phân loại, phê duyệt và tra cứu tài liệu điện tử của Viện 69. Tài liệu này hướng dẫn từng chức năng, kèm ảnh minh họa: <strong>ô đỏ có đánh số là nơi cần bấm</strong>, số trong ô trùng với số của bước tương ứng.</p>
+<p>Mỗi người dùng chỉ thấy những chức năng và tài liệu mình được phân quyền. Các mục trong nhóm <span class="badge admin">Quản trị</span> chỉ hiện khi bạn đăng nhập bằng tài khoản quản trị.</p>
+<ul>
+  <li><strong>Người dùng thông thường</strong>: xem, tìm kiếm, tải tài liệu lên, sửa thông tin tài liệu của mình. Tài liệu tải lên phải được phê duyệt.</li>
+  <li><strong>Người phê duyệt</strong>: thêm quyền duyệt/từ chối tài liệu, xử lý trùng lặp, tải xuống tài liệu.</li>
+  <li><strong>Quản trị tối cao</strong>: toàn quyền, kể cả người dùng, nhóm và cấu hình hệ thống.</li>
+</ul>
+<div class="tip"><strong>Mẹo</strong>Bấm vào ảnh bất kỳ để phóng to. Ô tìm kiếm trên thanh tiêu đề tìm trong toàn bộ hướng dẫn, gõ không dấu cũng được.</div>
+{% include "huong-dan/_cards.html" %}
+</section>
+{% endblock %}

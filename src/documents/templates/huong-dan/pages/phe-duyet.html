@@ -1,0 +1,20 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="phe-duyet">
+<h1>Phê duyệt tài liệu <span class="badge admin">Người phê duyệt</span></h1>
+<p>Tài liệu do người dùng thông thường tải lên phải được duyệt trước khi chia sẻ. Người có quyền <em>Phê duyệt</em> (nhóm “Người phê duyệt” hoặc quản trị tối cao) nhận <a href="{{ root }}thong-bao/">thông báo</a> mỗi khi có tài liệu mới.</p>
+<figure><img src="{{ root }}img/phe-duyet-1.png" width="1440" height="900" alt="Hàng chờ duyệt" loading="lazy"><figcaption>Hàng chờ duyệt</figcaption></figure>
+<ol class="steps">
+  <li>Mở <span class="ui">Hàng chờ duyệt</span>; số đỏ là số tài liệu đang chờ.</li>
+  <li>Bấm tên tài liệu để xem trước. Nhãn vàng <em>Có thể trùng lặp #… · %</em> cảnh báo tài liệu gần giống một tài liệu đã có; bấm vào để mở trường hợp trùng lặp đó.</li>
+  <li><span class="ui">Duyệt</span>: tài liệu được chia sẻ, xuất hiện khi tìm kiếm; người tải lên nhận thông báo.</li>
+  <li><span class="ui">Từ chối</span>: nhập lý do (bắt buộc).</li>
+</ol>
+<p>Đánh dấu ô ở đầu mỗi dòng để <span class="ui">Duyệt đã chọn</span> hoặc <span class="ui">Từ chối đã chọn</span> nhiều tài liệu cùng lúc.</p>
+<figure><img src="{{ root }}img/phe-duyet-2.png" width="1440" height="900" alt="Từ chối tài liệu" loading="lazy"><figcaption>Hộp thoại từ chối</figcaption></figure>
+<ol class="steps">
+  <li>Nhập lý do từ chối để người tải lên biết cần sửa gì.</li>
+  <li>Bấm <span class="ui">Xác nhận từ chối</span>. Tài liệu bị từ chối được <strong>chuyển vào thùng rác</strong>, người tải lên nhận thông báo kèm lý do.</li>
+</ol>
+</section>
+{% endblock %}

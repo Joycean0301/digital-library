@@ -1,0 +1,15 @@
+<div class="cards">
+{% for group in groups %}
+  <div class="card-group">
+    <h2 class="card-group-title">{{ group.name }}{% if group.admin %} <span class="badge admin">Admin</span>{% endif %}</h2>
+    <div class="card-grid">
+    {% for item in group.pages %}{% if item.page.slug != current.slug %}
+      <a class="card" href="{{ item.url }}">
+        <svg class="icon" aria-hidden="true"><use href="{{ root }}icons.svg#{{ item.page.icon }}"></use></svg>
+        <span>{{ item.page.title }}</span>
+      </a>
+    {% endif %}{% endfor %}
+    </div>
+  </div>
+{% endfor %}
+</div>

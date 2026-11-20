@@ -1,0 +1,12 @@
+{% extends "huong-dan/base.html" %}
+{% block content %}
+<section id="su-co">
+<h1>Xử lý sự cố</h1>
+<ul>
+  <li><strong>Trang tải mãi không xong</strong>: tải lại trang (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>), xóa bộ nhớ đệm trình duyệt, hoặc thử trình duyệt khác. Nếu vẫn lỗi, báo quản trị viên kiểm tra máy chủ (dịch vụ web, Redis, tiến trình xử lý nền).</li>
+  <li><strong>Tài liệu kẹt ở trạng thái đang xử lý</strong>: xem lỗi ở trang <a href="{{ root }}tac-vu/">Tác vụ</a>; quản trị viên kiểm tra <a href="{{ root }}nhat-ky/">Nhật ký</a>.</li>
+  <li><strong>Bị đăng xuất bất ngờ</strong>: phiên kết thúc khi đóng trình duyệt; đăng nhập lại.</li>
+  <li><strong>Chữ tiếng Việt nhận dạng sai</strong>: quản trị viên đặt ngôn ngữ OCR có <code>vie</code> (xem <a href="{{ root }}cau-hinh/#cau-hinh-PAPERLESS_OCR_LANGUAGE">PAPERLESS_OCR_LANGUAGE</a>) và xử lý lại tài liệu.</li>
+</ul>
+</section>
+{% endblock %}
