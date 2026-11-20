@@ -206,3 +206,61 @@ class TestTrashAPI(APITestCase):
         )
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("have not yet been deleted", resp.data["documents"][0])
+
+    def test_api_trash_owner_without_delete_permission(self) -> None:
+        """
+        GIVEN:
+            - A user with view_document but not delete_document
+            - Their own document and someone else's document in trash
+        WHEN:
+            - The user lists, restores and empties the trash
+        THEN:
+            - Only their own document is listed and it can be restored
+            - Someone else's document cannot be restored
+            - Emptying the trash (all or selected) is refused
+        """
+        user = User.objects.create_user(username="normal")
+        user.user_permissions.add(Permission.objects.get(codename="view_document"))
+        other = User.objects.create_user(username="other")
+        own = Document.objects.create(
+            title="own",
+            checksum="own",
+            mime_type="application/pdf",
+            owner=user,
+        )
+        own.delete()
+        others = Document.objects.create(
+            title="others",
+            checksum="others",
+            mime_type="application/pdf",
+            owner=other,
+        )
+        others.delete()
+
+        self.client.force_authenticate(user=user)
+        resp = self.client.get("/api/trash/")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual([d["id"] for d in resp.data["results"]], [own.pk])
+
+        resp = self.client.post("/api/trash/", {"action": "empty"})
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+        resp = self.client.post(
+            "/api/trash/",
+            {"action": "empty", "documents": [own.pk]},
+        )
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(Document.deleted_objects.count(), 2)
+
+        resp = self.client.post(
+            "/api/trash/",
+            {"action": "restore", "documents": [others.pk]},
+        )
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+
+        resp = self.client.post(
+            "/api/trash/",
+            {"action": "restore", "documents": [own.pk]},
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertTrue(Document.objects.filter(pk=own.pk).exists())
+        self.assertFalse(Document.objects.filter(pk=others.pk).exists())

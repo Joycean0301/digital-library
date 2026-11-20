@@ -145,6 +145,30 @@ class TestApprovalVisibilityApi(DirectoriesMixin, APITestCase):
         ids = {d["id"] for d in resp.data["results"]}
         self.assertIn(others_pending.id, ids)
 
+    def test_queue_includes_owner_username(self):
+        # Reviewers usually lack auth.view_user, so the queue cannot resolve
+        # the owner id itself: the API names the uploader directly.
+        reviewer = User.objects.create_user(username="reviewer")
+        _add_perm(reviewer, "approve_document")
+        _add_perm(reviewer, "view_document")
+        reviewer = User.objects.get(pk=reviewer.pk)
+        doc = self._doc(
+            "pending",
+            status_=Document.ApprovalStatus.PENDING,
+            owner=self.uploader,
+        )
+        unowned = self._doc(
+            "unowned",
+            status_=Document.ApprovalStatus.PENDING,
+            owner=None,
+        )
+
+        self.client.force_authenticate(reviewer)
+        resp = self.client.get("/api/documents/?approval_status=pending")
+        by_id = {d["id"]: d for d in resp.data["results"]}
+        self.assertEqual(by_id[doc.id]["owner_username"], "uploader")
+        self.assertIsNone(by_id[unowned.id]["owner_username"])
+
     def test_serializer_exposes_status(self):
         doc = self._doc(
             "d",
@@ -221,6 +245,48 @@ class TestApprovalActionsApi(DirectoriesMixin, APITestCase):
         self.assertEqual(resp.data["trashed"], [doc.id])
         self.assertFalse(Document.objects.filter(pk=doc.pk).exists())
         self.assertTrue(Document.deleted_objects.filter(pk=doc.pk).exists())
+
+    def test_uploader_can_restore_rejected_document_from_trash(self):
+        """
+        GIVEN:
+            - A normal user (view_document only, no delete_document) whose
+              upload was rejected and moved to the trash
+        WHEN:
+            - The uploader lists the trash, restores the document and tries
+              to delete it permanently
+        THEN:
+            - The document is listed and restored; permanent delete is refused
+        """
+        _add_perm(self.uploader, "view_document")
+        uploader = User.objects.get(pk=self.uploader.pk)
+        doc = self._pending()
+        self.client.force_authenticate(self.reviewer)
+        self.client.post(
+            "/api/documents/bulk_reject/",
+            {"documents": [doc.id], "reason": "Sai mẫu"},
+            format="json",
+        )
+
+        self.client.force_authenticate(uploader)
+        resp = self.client.get("/api/trash/")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual([d["id"] for d in resp.data["results"]], [doc.id])
+
+        resp = self.client.post(
+            "/api/trash/",
+            {"action": "empty", "documents": [doc.id]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(Document.deleted_objects.filter(pk=doc.pk).exists())
+
+        resp = self.client.post(
+            "/api/trash/",
+            {"action": "restore", "documents": [doc.id]},
+            format="json",
+        )
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertTrue(Document.objects.filter(pk=doc.pk).exists())
 
     def test_non_reviewer_cannot_approve(self):
         doc = self._pending()

@@ -9,7 +9,6 @@ import { Document } from 'src/app/data/document'
 import { DocumentDuplicate } from 'src/app/data/document-duplicate'
 import { DocumentDuplicateService } from 'src/app/services/rest/document-duplicate.service'
 import { DocumentService } from 'src/app/services/rest/document.service'
-import { UserService } from 'src/app/services/rest/user.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { PageHeaderComponent } from '../../common/page-header/page-header.component'
 import { RejectDocumentDialogComponent } from '../../common/reject-document-dialog/reject-document-dialog.component'
@@ -29,7 +28,6 @@ import { RejectDocumentDialogComponent } from '../../common/reject-document-dial
 })
 export class ApprovalQueueComponent implements OnInit {
   private documentsService = inject(DocumentService)
-  private userService = inject(UserService)
   private toastService = inject(ToastService)
   private modalService = inject(NgbModal)
   private duplicateService = inject(DocumentDuplicateService)
@@ -39,14 +37,10 @@ export class ApprovalQueueComponent implements OnInit {
   readonly page = signal(1)
   readonly total = signal<number>(0)
   readonly loading = signal(false)
-  private ownerNames = new Map<number, string>()
   /** open duplicate cases keyed by their new (= pending) document */
   readonly duplicates = signal<Map<number, DocumentDuplicate[]>>(new Map())
 
   ngOnInit(): void {
-    this.userService.listAll().subscribe((r) => {
-      r.results.forEach((u) => this.ownerNames.set(u.id, u.username))
-    })
     this.reload()
   }
 
@@ -99,9 +93,10 @@ export class ApprovalQueueComponent implements OnInit {
     return this.duplicates().get(document.id) ?? []
   }
 
+  /** The API names the owner: approvers usually cannot list users. */
   ownerName(document: Document): string {
     return document.owner
-      ? (this.ownerNames.get(document.owner) ?? `#${document.owner}`)
+      ? (document.owner_username ?? `#${document.owner}`)
       : $localize`(no owner)`
   }
 

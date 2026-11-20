@@ -174,6 +174,8 @@ export interface Document extends ObjectWithPermissions {
   approval_status?: DocumentApprovalStatus
   rejection_reason?: string
   approval_at?: Date
+  /** Owner's username (read only), for users who cannot list users */
+  owner_username?: string
 
   // Frontend only
   __changedFields?: string[]

@@ -11,6 +11,7 @@ import {
 } from '@ng-bootstrap/ng-bootstrap'
 import { NgxBootstrapIconsModule, allIcons } from 'ngx-bootstrap-icons'
 import { of, throwError } from 'rxjs'
+import { PermissionsService } from 'src/app/services/permissions.service'
 import { ToastService } from 'src/app/services/toast.service'
 import { TrashService } from 'src/app/services/trash.service'
 import { ConfirmDialogComponent } from '../../common/confirm-dialog/confirm-dialog.component'
@@ -55,6 +56,9 @@ describe('TrashComponent', () => {
       ],
     }).compileComponents()
 
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(true)
     fixture = TestBed.createComponent(TrashComponent)
     trashService = TestBed.inject(TrashService)
     modalService = TestBed.inject(NgbModal)
@@ -218,5 +222,32 @@ describe('TrashComponent', () => {
     expect(
       component.getDaysRemaining({ deleted_at: tenDaysAgo })
     ).toBeGreaterThan(0) // 10 days ago but depends on month
+  })
+
+  it('should hide permanent delete buttons for users without delete permission', () => {
+    jest
+      .spyOn(TestBed.inject(PermissionsService), 'currentUserCan')
+      .mockReturnValue(false)
+    jest.spyOn(trashService, 'getTrash').mockReturnValue(
+      of({
+        count: 2,
+        all: documentsInTrash.map((d) => d.id),
+        results: documentsInTrash,
+      }) as any
+    )
+    const restricted = TestBed.createComponent(TrashComponent)
+    restricted.detectChanges()
+    expect(restricted.componentInstance.canDelete).toBe(false)
+    const text = restricted.nativeElement.textContent
+    expect(text).toContain('Restore selected')
+    expect(text).not.toContain('Delete selected')
+    expect(text).not.toContain('Empty trash')
+    expect(
+      restricted.debugElement.queryAll(By.css('button.btn-outline-danger'))
+    ).toHaveLength(0)
+    expect(
+      restricted.debugElement.queryAll(By.css('button.btn-outline-secondary'))
+        .length
+    ).toBeGreaterThan(1)
   })
 })
