@@ -27,6 +27,7 @@ import {
 import { ConfigService } from 'src/app/services/config.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
+import { guideLink } from 'src/app/utils/guide'
 import { FileComponent } from '../../common/input/file/file.component'
 import { NumberComponent } from '../../common/input/number/number.component'
 import { PasswordComponent } from '../../common/input/password/password.component'
@@ -158,7 +159,7 @@ export class ConfigComponent
   }
 
   getDocsUrl(key: string) {
-    return `https://docs.paperless-ngx.com/configuration/#${key}`
+    return guideLink(`cau-hinh-${key}`)
   }
 
   public saveConfig() {

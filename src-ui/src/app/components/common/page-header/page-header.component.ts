@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser'
 import { NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap'
 import { NgxBootstrapIconsModule } from 'ngx-bootstrap-icons'
 import { TourNgBootstrap } from 'ngx-ui-tour-ng-bootstrap'
+import { guideLink } from 'src/app/utils/guide'
 import { environment } from 'src/environments/environment'
 
 @Component({
@@ -19,7 +20,10 @@ export class PageHeaderComponent {
   readonly id = input<number>(undefined)
   readonly subTitle = input('')
   readonly info = input<string>(undefined)
+  /** Section of the user guide (`/huong-dan/#<infoLink>`). */
   readonly infoLink = input<string>(undefined)
+
+  readonly guideLink = guideLink
   readonly loading = input(false)
   readonly title = input('')
   readonly copied = signal(false)

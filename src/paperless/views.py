@@ -50,6 +50,7 @@ from paperless.bulk_users import create_users_in_bulk
 from paperless.bulk_users import parse_user_file
 from paperless.filters import GroupFilterSet
 from paperless.filters import UserFilterSet
+from paperless.guide import guide_url
 from paperless.models import ApplicationConfiguration
 from paperless.serialisers import ApplicationConfigurationSerializer
 from paperless.serialisers import GroupSerializer
@@ -517,7 +518,7 @@ class GenerateAuthTokenView(GenericAPIView[Any]):
         description="Get the application configuration",
         external_docs={
             "description": "Application Configuration",
-            "url": "https://docs.paperless-ngx.com/configuration/",
+            "url": guide_url("cau-hinh"),
         },
     ),
 )

@@ -255,6 +255,7 @@ from paperless import version
 from paperless.celery import app as celery_app
 from paperless.config import AIConfig
 from paperless.config import GeneralConfig
+from paperless.guide import guide_url
 from paperless.models import ApplicationConfiguration
 from paperless.parsers.registry import get_parser_registry
 from paperless.serialisers import GroupSerializer
@@ -1382,7 +1383,8 @@ class DocumentViewSet(
         except Exception as e:
             if "Data too long for column" in str(e):
                 logger.warning(
-                    "Detected a possible incompatible database column. See https://docs.paperless-ngx.com/troubleshooting/#convert-uuid-field",
+                    "Detected a possible incompatible database column. See %s",
+                    guide_url("su-co-uuid"),
                 )
             logger.error(f"Error deleting document: {e!s}")
             return HttpResponseBadRequest(
@@ -3022,7 +3024,7 @@ class DocumentOperationPermissionMixin(PassUserMixin, DocumentSelectionMixin):
         description="Perform a bulk edit operation on a list of documents",
         external_docs={
             "description": "Further documentation",
-            "url": "https://docs.paperless-ngx.com/api/#bulk-editing",
+            "url": guide_url("api-sua-hang-loat"),
         },
         responses={
             200: inline_serializer(
@@ -3323,7 +3325,7 @@ class RemovePasswordDocumentsView(DocumentOperationPermissionMixin):
         description="Upload a document via the API",
         external_docs={
             "description": "Further documentation",
-            "url": "https://docs.paperless-ngx.com/api/#file-uploads",
+            "url": guide_url("api-tai-file"),
         },
         responses={
             (200, "application/json"): OpenApiTypes.STR,
@@ -5148,7 +5150,7 @@ def serve_file(
         description="Perform a bulk edit operation on a list of objects",
         external_docs={
             "description": "Further documentation",
-            "url": "https://docs.paperless-ngx.com/api/#objects",
+            "url": guide_url("api-doi-tuong"),
         },
         responses={
             200: inline_serializer(

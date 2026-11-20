@@ -227,8 +227,11 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_DIST": "SIDECAR",
     "COMPONENT_SPLIT_REQUEST": True,
     "EXTERNAL_DOCS": {
-        "description": "Paperless-ngx API Documentation",
-        "url": "https://docs.paperless-ngx.com/api/",
+        "description": "Hướng dẫn sử dụng Thư viện số: REST API",
+        # same as paperless.guide.guide_url("api"), which needs loaded settings
+        "url": (
+            f"{(os.getenv('PAPERLESS_URL') or '').rstrip('/')}{BASE_URL}huong-dan/#api"
+        ),
     },
     "ENUM_NAME_OVERRIDES": {
         "MatchingAlgorithm": "documents.models.MatchingModel.MATCHING_ALGORITHMS",

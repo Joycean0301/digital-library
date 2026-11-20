@@ -33,6 +33,7 @@ from documents.tasks import consume_file
 from documents.tasks import update_document_content_maybe_archive_file
 from documents.versioning import get_latest_version_for_root
 from documents.versioning import get_root_document
+from paperless.guide import guide_url
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -387,7 +388,8 @@ def delete(doc_ids: list[int]) -> Literal["OK"]:
     except Exception as e:
         if "Data too long for column" in str(e):
             logger.warning(
-                "Detected a possible incompatible database column. See https://docs.paperless-ngx.com/troubleshooting/#convert-uuid-field",
+                "Detected a possible incompatible database column. See %s",
+                guide_url("su-co-uuid"),
             )
         logger.error(f"Error deleting documents: {e!s}")
 

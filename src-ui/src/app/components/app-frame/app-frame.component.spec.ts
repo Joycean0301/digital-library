@@ -848,4 +848,11 @@ describe('AppFrameComponent', () => {
     expect(link.attributes['routerLink']).toBe('assistant')
     expect(link.nativeElement.textContent).toContain('Demo')
   })
+
+  it('links the user menu to the user guide', () => {
+    const link = fixture.nativeElement.querySelector(
+      'a.guide-menu-link'
+    ) as HTMLAnchorElement
+    expect(link.getAttribute('href')).toBe('huong-dan/')
+  })
 })

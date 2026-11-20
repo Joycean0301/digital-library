@@ -13,6 +13,8 @@ from django.core.checks import Warning
 from django.core.checks import register
 from django.db import connections
 
+from paperless.guide import guide_url
+
 exists_message = "{} is set but doesn't exist."
 exists_hint = "Create a directory at {}"
 writeable_message = "{} is not writeable"
@@ -255,7 +257,7 @@ def check_v3_minimum_upgrade_version(
             hint=(
                 "Upgrading to v3 can only be performed from v2.20.15. "
                 "Please upgrade to v2.20.15, run migrations, then upgrade to v3. "
-                "See https://docs.paperless-ngx.com/setup/#upgrading for details."
+                f"See {guide_url('nang-cap')} for details."
             ),
             id="paperless.E002",
         ),
@@ -293,7 +295,7 @@ def check_deprecated_db_settings(
                     f"{var_name} is no longer supported and will be removed in v3.2. "
                     f"Set the equivalent option via PAPERLESS_DB_OPTIONS instead. "
                     f'Example: PAPERLESS_DB_OPTIONS=\'{{"{db_option_key}": "<value>"}}\'. '
-                    "See https://docs.paperless-ngx.com/migration-v3/ for the full reference."
+                    f"See {guide_url('nang-cap-v3')} for the full reference."
                 ),
                 id="paperless.W001",
             ),

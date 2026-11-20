@@ -1555,7 +1555,7 @@ msgstr "Vẫn ở đây?! Hừm, có thể có chuyện gì đó không ổn."
 
 #: documents/templates/index.html:62
 msgid "Here's a link to the docs."
-msgstr "Đây là một liên kết đến các tài liệu này."
+msgstr "Xem hướng dẫn sử dụng."
 
 #: documents/templates/mfa/authenticate.html:7
 msgid "Paperless-ngx Two-Factor Authentication"
