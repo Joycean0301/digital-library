@@ -2627,3 +2627,47 @@ msgstr "Chỉ Quản trị tối cao mới tạo được tài khoản Quản tr
 #, python-format
 msgid "Group '%(name)s' does not exist."
 msgstr "Nhóm '%(name)s' không tồn tại."
+
+#: documents/models.py
+msgid "Approval requested"
+msgstr "Yêu cầu phê duyệt"
+
+#: documents/models.py
+msgid "Document approved"
+msgstr "Tài liệu đã được phê duyệt"
+
+#: documents/models.py
+msgid "Document rejected"
+msgstr "Tài liệu bị từ chối"
+
+#: documents/models.py
+msgid "recipient"
+msgstr "người nhận"
+
+#: documents/models.py
+msgid "kind"
+msgstr "loại"
+
+#: documents/models.py
+msgid "document title"
+msgstr "tiêu đề tài liệu"
+
+#: documents/models.py
+msgid "actor"
+msgstr "người thực hiện"
+
+#: documents/models.py
+msgid "reason"
+msgstr "lý do"
+
+#: documents/models.py
+msgid "read at"
+msgstr "đọc lúc"
+
+#: documents/models.py
+msgid "notification"
+msgstr "thông báo"
+
+#: documents/models.py
+msgid "notifications"
+msgstr "thông báo"

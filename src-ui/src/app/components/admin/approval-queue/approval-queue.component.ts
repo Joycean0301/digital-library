@@ -133,7 +133,7 @@ export class ApprovalQueueComponent implements OnInit {
       .subscribe({
         next: () => {
           this.toastService.showInfo(
-            $localize`Approved ${documentIds.length} document(s)`
+            $localize`Approved ${documentIds.length} document(s). The uploaders were notified.`
           )
           this.reload()
         },
@@ -156,7 +156,7 @@ export class ApprovalQueueComponent implements OnInit {
           next: () => {
             modal.close()
             this.toastService.showInfo(
-              $localize`Rejected ${documentIds.length} document(s)`
+              $localize`Rejected ${documentIds.length} document(s) and moved them to the trash`
             )
             this.reload()
           },

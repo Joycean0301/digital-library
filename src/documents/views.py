@@ -166,6 +166,7 @@ from documents.models import Document
 from documents.models import DocumentDuplicate
 from documents.models import DocumentType
 from documents.models import Note
+from documents.models import Notification
 from documents.models import PaperlessTask
 from documents.models import SavedView
 from documents.models import ShareLink
@@ -210,6 +211,7 @@ from documents.serialisers import EditPdfDocumentsSerializer
 from documents.serialisers import EmailSerializer
 from documents.serialisers import MergeDocumentsSerializer
 from documents.serialisers import NotesSerializer
+from documents.serialisers import NotificationSerializer
 from documents.serialisers import PostDocumentSerializer
 from documents.serialisers import RemovePasswordDocumentsSerializer
 from documents.serialisers import ReprocessDocumentsSerializer
@@ -1199,6 +1201,9 @@ class DocumentViewSet(
             if approve
             else Document.ApprovalStatus.REJECTED
         )
+        from documents import bulk_edit
+        from documents.notifications import notify_review_result
+
         reviewed_ids: list[int] = []
         for document in documents:
             document.approval_status = new_status
@@ -1209,9 +1214,20 @@ class DocumentViewSet(
             if approve:
                 # Now visible: (re)index it so it shows up in search.
                 add_to_index(sender=Document, document=document)
+            # the uploader is told before a rejected document goes to the trash
+            notify_review_result(document, request.user)
             reviewed_ids.append(document.id)
 
-        return Response({"result": "OK", "reviewed": reviewed_ids})
+        trashed_ids: list[int] = []
+        if not approve and reviewed_ids:
+            # Rejected documents go to the trash (soft delete, versions too);
+            # the owner can still restore them from there.
+            bulk_edit.delete(reviewed_ids)
+            trashed_ids = reviewed_ids
+
+        return Response(
+            {"result": "OK", "reviewed": reviewed_ids, "trashed": trashed_ids},
+        )
 
     @extend_schema(
         request=inline_serializer(
@@ -5995,3 +6011,62 @@ class DocumentDuplicateViewSet(GenericViewSet[DocumentDuplicate]):
         # the duplicate pairs of this document, including this one.
         document.delete()
         return Response(data)
+
+
+class NotificationViewSet(
+    ListModelMixin,
+    DestroyModelMixin,
+    GenericViewSet[Notification],
+):
+    """The requesting user's own notifications (bell of the web UI)."""
+
+    serializer_class = NotificationSerializer
+    pagination_class = StandardPagination
+    permission_classes = (IsAuthenticated,)
+    queryset = Notification.objects.none()
+
+    def get_queryset(self):
+        queryset = Notification.objects.filter(
+            recipient=self.request.user,
+        ).select_related("actor")
+        if self.request.query_params.get("unread") in {"1", "true"}:
+            queryset = queryset.filter(read_at__isnull=True)
+        return queryset
+
+    @extend_schema(
+        responses=inline_serializer(
+            name="NotificationUnreadCount",
+            fields={"count": serializers.IntegerField()},
+        ),
+    )
+    @action(detail=False, methods=["get"])
+    def unread_count(self, request):
+        count = Notification.objects.filter(
+            recipient=request.user,
+            read_at__isnull=True,
+        ).count()
+        return Response({"count": count})
+
+    @extend_schema(request=None, responses={200: NotificationSerializer})
+    @action(detail=True, methods=["post"])
+    def read(self, request, pk=None):
+        notification = self.get_object()
+        if notification.read_at is None:
+            notification.read_at = timezone.now()
+            notification.save(update_fields=["read_at"])
+        return Response(self.get_serializer(notification).data)
+
+    @extend_schema(
+        request=None,
+        responses=inline_serializer(
+            name="NotificationReadAll",
+            fields={"updated": serializers.IntegerField()},
+        ),
+    )
+    @action(detail=False, methods=["post"])
+    def read_all(self, request):
+        updated = Notification.objects.filter(
+            recipient=request.user,
+            read_at__isnull=True,
+        ).update(read_at=timezone.now())
+        return Response({"updated": updated})

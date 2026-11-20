@@ -1,9 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core'
 import { Subject } from 'rxjs'
 import { environment } from 'src/environments/environment'
+import { AppNotification } from '../data/notification'
 import { User } from '../data/user'
 import { WebsocketDocumentUpdatedMessage } from '../data/websocket-document-updated-message'
 import { WebsocketDocumentsDeletedMessage } from '../data/websocket-documents-deleted-message'
+import { WebsocketNotificationMessage } from '../data/websocket-notification-message'
 import { WebsocketProgressMessage } from '../data/websocket-progress-message'
 import { SettingsService } from './settings.service'
 
@@ -11,6 +13,7 @@ export enum WebsocketStatusType {
   STATUS_UPDATE = 'status_update',
   DOCUMENTS_DELETED = 'documents_deleted',
   DOCUMENT_UPDATED = 'document_updated',
+  NOTIFICATION_CREATED = 'notification_created',
 }
 
 // see ProgressStatusOptions in src/documents/plugins/helpers.py
@@ -133,6 +136,7 @@ export class WebsocketStatusService {
   private readonly documentUpdatedSubject =
     new Subject<WebsocketDocumentUpdatedMessage>()
   private readonly connectionStatusSubject = new Subject<boolean>()
+  private readonly notificationSubject = new Subject<AppNotification>()
 
   private get(taskId: string, filename?: string) {
     let status =
@@ -256,6 +260,7 @@ export class WebsocketStatusService {
           | WebsocketProgressMessage
           | WebsocketDocumentsDeletedMessage
           | WebsocketDocumentUpdatedMessage
+          | WebsocketNotificationMessage
       } = JSON.parse(ev.data)
 
       switch (type) {
@@ -271,6 +276,13 @@ export class WebsocketStatusService {
 
         case WebsocketStatusType.STATUS_UPDATE:
           this.handleProgressUpdate(messageData as WebsocketProgressMessage)
+          break
+
+        case WebsocketStatusType.NOTIFICATION_CREATED:
+          // the server only sends a notification to its recipient
+          this.notificationSubject.next(
+            (messageData as WebsocketNotificationMessage).notification
+          )
           break
       }
     }
@@ -419,6 +431,10 @@ export class WebsocketStatusService {
 
   onDocumentUpdated() {
     return this.documentUpdatedSubject
+  }
+
+  onNotification() {
+    return this.notificationSubject.asObservable()
   }
 
   onConnectionStatus() {

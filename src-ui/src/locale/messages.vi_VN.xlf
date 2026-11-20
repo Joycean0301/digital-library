@@ -14479,6 +14479,54 @@ Bấm &quot;Kiểm tra&quot; để xem từng dòng hợp lệ hay lỗi, vì sa
         <source>AI assistant</source>
         <target state="final">Trợ lý AI</target>
       </trans-unit>
+      <trans-unit id="1220652213864469371" datatype="html">
+        <source>Your document &quot;<x id="title" equiv-text="title"/>&quot; was approved by <x id="actor" equiv-text="actor"/></source>
+        <target state="final">Tài liệu &quot;<x id="title" equiv-text="title"/>&quot; của bạn đã được <x id="actor" equiv-text="actor"/> phê duyệt</target>
+      </trans-unit>
+      <trans-unit id="2333314224059826550" datatype="html">
+        <source>Mark all as read</source>
+        <target state="final">Đánh dấu tất cả đã đọc</target>
+      </trans-unit>
+      <trans-unit id="2680817412278940049" datatype="html">
+        <source><x id="actor" equiv-text="actor"/> uploaded &quot;<x id="title" equiv-text="title"/>&quot;, which needs approval</source>
+        <target state="final"><x id="actor" equiv-text="actor"/> đã tải lên &quot;<x id="title" equiv-text="title"/>&quot;, cần phê duyệt</target>
+      </trans-unit>
+      <trans-unit id="3334908254318541410" datatype="html">
+        <source>Someone</source>
+        <target state="final">Một người dùng</target>
+      </trans-unit>
+      <trans-unit id="4362378842783703912" datatype="html">
+        <source>Your document &quot;<x id="title" equiv-text="title"/>&quot; was rejected by <x id="actor" equiv-text="actor"/>: <x id="reason" equiv-text="n.reason"/>. It was moved to the trash.</source>
+        <target state="final">Tài liệu &quot;<x id="title" equiv-text="title"/>&quot; của bạn bị <x id="actor" equiv-text="actor"/> từ chối: <x id="reason" equiv-text="n.reason"/>. Tài liệu đã được chuyển vào thùng rác.</target>
+      </trans-unit>
+      <trans-unit id="5113495156011749287" datatype="html">
+        <source>Rejected <x id="PH" equiv-text="documentIds.length"/> document(s) and moved them to the trash</source>
+        <target state="final">Đã từ chối <x id="PH" equiv-text="documentIds.length"/> tài liệu và chuyển vào thùng rác</target>
+      </trans-unit>
+      <trans-unit id="5339845689623432357" datatype="html">
+        <source>Unread</source>
+        <target state="final">Chưa đọc</target>
+      </trans-unit>
+      <trans-unit id="6754941870571746906" datatype="html">
+        <source>Approved <x id="PH" equiv-text="documentIds.length"/> document(s). The uploaders were notified.</source>
+        <target state="final">Đã phê duyệt <x id="PH" equiv-text="documentIds.length"/> tài liệu. Người tải lên đã được thông báo.</target>
+      </trans-unit>
+      <trans-unit id="7057630518259786631" datatype="html">
+        <source>Your document &quot;<x id="title" equiv-text="title"/>&quot; was rejected by <x id="actor" equiv-text="actor"/>. It was moved to the trash.</source>
+        <target state="final">Tài liệu &quot;<x id="title" equiv-text="title"/>&quot; của bạn bị <x id="actor" equiv-text="actor"/> từ chối. Tài liệu đã được chuyển vào thùng rác.</target>
+      </trans-unit>
+      <trans-unit id="7089409187707735142" datatype="html">
+        <source>This session</source>
+        <target state="final">Trong phiên này</target>
+      </trans-unit>
+      <trans-unit id="7576710279337297727" datatype="html">
+        <source> Demo: answers are prepared in advance, no AI model is used yet. </source>
+        <target state="final"> Bản demo: câu trả lời được soạn sẵn, chưa dùng mô hình AI. </target>
+      </trans-unit>
+      <trans-unit id="8972718079927909657" datatype="html">
+        <source> Tài liệu bị từ chối sẽ được chuyển vào thùng rác, và người tải lên sẽ nhận được thông báo kèm lý do. </source>
+        <target state="final"> Tài liệu bị từ chối sẽ được chuyển vào thùng rác, và người tải lên sẽ nhận được thông báo kèm lý do. </target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
