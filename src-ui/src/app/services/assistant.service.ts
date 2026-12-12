@@ -75,7 +75,7 @@ const FALLBACK_TEXT = `Xin lỗi, mình chưa hiểu câu hỏi này. Đây là 
 
 Bạn thử hỏi lại theo một trong các chủ đề trên nhé.`
 
-const ERROR_TEXT = `Mình chưa lấy được số liệu lúc này. Bạn thử lại sau ít phút, hoặc xem trực tiếp ở trang Phân tích nhé.`
+const ERROR_TEXT = `Mình chưa lấy được số liệu lúc này. Bạn thử lại sau ít phút, hoặc xem trực tiếp ở trang Thống kê nhé.`
 
 @Injectable({
   providedIn: 'root',
@@ -262,9 +262,9 @@ Bạn muốn hỏi gì nào?`,
       map(({ documents, types, correspondents }) => ({
         text: `Hiện bạn có thể xem ${documents.count} tài liệu trong Thư viện số, thuộc ${types.count} loại tài liệu và ${correspondents.count} đối tác.
 
-Con số này chỉ tính những tài liệu tài khoản của bạn được phép xem. Trang Phân tích có biểu đồ chi tiết theo thời gian, loại tài liệu và đối tác.`,
+Con số này chỉ tính những tài liệu tài khoản của bạn được phép xem. Trang Thống kê có biểu đồ chi tiết theo thời gian, loại tài liệu và đối tác.`,
         links: [
-          { label: 'Mở trang Phân tích', url: '/analytics' },
+          { label: 'Mở trang Thống kê', url: '/analytics' },
           { label: 'Xem tất cả tài liệu', url: '/documents' },
         ],
       }))
