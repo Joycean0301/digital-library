@@ -559,9 +559,10 @@ describe(`DocumentService`, () => {
 })
 
 it('should construct sort fields respecting permissions', () => {
+  // Correspondents are disabled in this product
   expect(
     service.sortFields.find((f) => f.field === 'correspondent__name')
-  ).not.toBeUndefined()
+  ).toBeUndefined()
   expect(
     service.sortFields.find((f) => f.field === 'document_type__name')
   ).not.toBeUndefined()

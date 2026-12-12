@@ -42,10 +42,6 @@ export const DEFAULT_DISPLAY_FIELDS = [
     name: $localize`Tags`,
   },
   {
-    id: DisplayField.CORRESPONDENT,
-    name: $localize`Correspondent`,
-  },
-  {
     id: DisplayField.DOCUMENT_TYPE,
     name: $localize`Document type`,
   },
@@ -77,12 +73,10 @@ export const DEFAULT_DASHBOARD_DISPLAY_FIELDS = [
   DisplayField.CREATED,
   DisplayField.TITLE,
   DisplayField.TAGS,
-  DisplayField.CORRESPONDENT,
 ]
 
 export const DOCUMENT_SORT_FIELDS = [
   { field: 'archive_serial_number', name: $localize`ASN` },
-  { field: 'correspondent__name', name: $localize`Correspondent` },
   { field: 'title', name: $localize`Title` },
   { field: 'document_type__name', name: $localize`Document type` },
   { field: 'created', name: $localize`Created` },

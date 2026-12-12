@@ -35,6 +35,7 @@ from django.utils.translation import gettext as _
 
 from documents.approvals import user_can_approve
 from documents.citations import normalize_citation
+from documents.correspondents import correspondents_enabled
 from documents.models import Correspondent
 from documents.models import CustomField
 from documents.models import Document
@@ -370,6 +371,15 @@ COLUMNS: tuple[Column, ...] = (
 _PERMISSION_KEYS = ("view_users", "view_groups", "change_users", "change_groups")
 
 _FIXED_KEYS = {c.key for c in COLUMNS}
+
+
+def template_columns() -> tuple[Column, ...]:
+    """The fixed columns of the template (no "Đối tác" while it is disabled)."""
+    if correspondents_enabled():
+        return COLUMNS
+    return tuple(c for c in COLUMNS if c.key != "correspondent")
+
+
 _CITATION_FIELD_MAP = {
     "citation_container": "container-title",
     "citation_volume": "volume",
@@ -522,7 +532,10 @@ def build_template(user: User) -> bytes:
     custom_fill = fills["custom"]
     wrap = Alignment(wrap_text=True, vertical="top")
 
-    correspondents = _visible_names(user, Correspondent)
+    columns = template_columns()
+    correspondents = (
+        _visible_names(user, Correspondent) if correspondents_enabled() else []
+    )
     document_types = _visible_names(user, DocumentType)
     tags = _visible_names(user, Tag)
     parents = [
@@ -542,7 +555,7 @@ def build_template(user: User) -> bytes:
     lists.title = LISTS_SHEET
     # (header, values, column group: decides the header color)
     list_columns: list[tuple[str, list[str], str]] = [
-        ("Đối tác", correspondents, ""),
+        *([("Đối tác", correspondents, "")] if correspondents_enabled() else []),
         ("Loại tài liệu", document_types, ""),
         ("Nhãn", tags, ""),
         ("Tài liệu cha (ID - Tiêu đề)", parents, ""),
@@ -592,7 +605,7 @@ def build_template(user: User) -> bytes:
     # ---- "Tài liệu": the sheet to fill in ----
     data = workbook.create_sheet(DATA_SHEET, 0)
     workbook.active = 0
-    headers = [c.header + (" *" if c.required else "") for c in COLUMNS]
+    headers = [c.header + (" *" if c.required else "") for c in columns]
     headers += [header for header, _field in custom_headers]
     data.append(headers)
     example = {
@@ -603,16 +616,16 @@ def build_template(user: User) -> bytes:
         # two tags (when there are) show how several values are typed
         "tags": f"{MULTI_SEPARATOR} ".join(tags[:2]) or None,
     }
-    data.append([example.get(c.key) for c in COLUMNS])
+    data.append([example.get(c.key) for c in columns])
 
-    for index, column in enumerate(COLUMNS, start=1):
+    for index, column in enumerate(columns, start=1):
         cell = data.cell(row=1, column=index)
         cell.font = bold
         cell.fill = fills[column.group]
         width = 28 if column.key in {"path", "title", "note", "parent"} else 18
         data.column_dimensions[cell.column_letter].width = width
     for offset in range(len(custom_headers)):
-        cell = data.cell(row=1, column=len(COLUMNS) + 1 + offset)
+        cell = data.cell(row=1, column=len(columns) + 1 + offset)
         cell.font = bold
         cell.fill = custom_fill
         data.column_dimensions[cell.column_letter].width = 20
@@ -660,13 +673,15 @@ def build_template(user: User) -> bytes:
         validation.add(f"{letter}2:{letter}{VALIDATION_LAST_ROW}")
         data.add_data_validation(validation)
 
-    column_index = {c.key: i for i, c in enumerate(COLUMNS, start=1)}
+    column_index = {c.key: i for i, c in enumerate(columns, start=1)}
     # single value, strictly from the list
     for key, source in (
         ("correspondent", "Đối tác"),
         ("document_type", "Loại tài liệu"),
         ("citation_type", "Loại trích dẫn"),
     ):
+        if key not in column_index:
+            continue
         add_dropdown(column_index[key], list_ranges[source], strict=True, values=ONE)
     # single value, but a bare id may be typed, so the list only suggests
     add_dropdown(
@@ -686,7 +701,7 @@ def build_template(user: User) -> bytes:
         add_dropdown(column_index[key], list_ranges[source], strict=False, values=MANY)
     add_prompt(column_index["citation_authors"], MANY, AUTHOR_SEPARATOR)
     for offset, (header, field) in enumerate(custom_headers):
-        target = len(COLUMNS) + 1 + offset
+        target = len(columns) + 1 + offset
         values = _custom_field_values(field)
         if field.data_type == CustomField.FieldDataType.SELECT:
             add_dropdown(target, list_ranges.get(header), strict=True, values=values)
@@ -702,7 +717,7 @@ def build_template(user: User) -> bytes:
         cell.font = bold
         cell.fill = header_fill
     # each row gets the same color as the column's header in "Tài liệu"
-    for column in COLUMNS:
+    for column in columns:
         guide.append(
             [
                 column.header,
@@ -1038,7 +1053,7 @@ def parse_rows(data: bytes, user: User) -> list[dict[str, Any]]:
     custom_headers = _custom_field_headers(_visible_custom_fields(user))
     custom_fields = {f"cf:{field.pk}": field for _header, field in custom_headers}
     raw_rows = _read_sheet(data, custom_headers)
-    correspondents = _by_name(user, Correspondent)
+    correspondents = _by_name(user, Correspondent) if correspondents_enabled() else {}
     document_types = _by_name(user, DocumentType)
     tags = _by_name(user, Tag)
     documents = _visible_documents(user)
@@ -1085,7 +1100,8 @@ def parse_rows(data: bytes, user: User) -> list[dict[str, Any]]:
         if not path:
             errors.append(_("The path is required."))
 
-        if "correspondent" in values:
+        # A "Đối tác" column from an old template is ignored while disabled
+        if "correspondent" in values and correspondents_enabled():
             name = _text(values["correspondent"])
             obj = correspondents.get(name.lower())
             if obj is None:

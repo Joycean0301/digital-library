@@ -31,7 +31,6 @@ describe('AnalyticsService', () => {
       start: '2026-07-21',
       end: '2026-08-19',
       documentTypeIds: [1, 2],
-      correspondentIds: [3],
       tagIds: [4, 5],
     }
 
@@ -44,7 +43,6 @@ describe('AnalyticsService', () => {
     expect(request.request.params.get('added__date__gte')).toEqual('2026-07-21')
     expect(request.request.params.get('added__date__lte')).toEqual('2026-08-19')
     expect(request.request.params.get('document_type__id__in')).toEqual('1,2')
-    expect(request.request.params.get('correspondent__id__in')).toEqual('3')
     expect(request.request.params.get('tags__id__in')).toEqual('4,5')
     request.flush({})
   })
@@ -55,7 +53,6 @@ describe('AnalyticsService', () => {
         start: '2026-07-21',
         end: '2026-08-19',
         documentTypeIds: [],
-        correspondentIds: [],
         tagIds: [],
       })
       .subscribe()

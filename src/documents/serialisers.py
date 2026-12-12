@@ -55,6 +55,8 @@ if settings.AUDIT_LOG_ENABLED:
 
 
 from documents import bulk_edit
+from documents.correspondents import CORRESPONDENTS_DISABLED_MESSAGE
+from documents.correspondents import correspondents_enabled
 from documents.data_models import DocumentSource
 from documents.filters import CustomFieldQueryParser
 from documents.models import Correspondent
@@ -1289,6 +1291,16 @@ class DocumentSerializer(
             raise serializers.ValidationError(
                 {"storage_path": [STORAGE_PATHS_DISABLED_MESSAGE]},
             )
+        # Hidden correspondents: keeping the current value or clearing it is fine
+        if (
+            not correspondents_enabled()
+            and attrs.get("correspondent")
+            and attrs["correspondent"]
+            != (self.instance.correspondent if self.instance else None)
+        ):
+            raise serializers.ValidationError(
+                {"correspondent": [CORRESPONDENTS_DISABLED_MESSAGE]},
+            )
         return super().validate(attrs)
 
     def update(self, instance: Document, validated_data):
@@ -1973,6 +1985,8 @@ class BulkEditSerializer(
 
     def validate_method(self, method):
         if method == "set_correspondent":
+            if not correspondents_enabled():
+                raise serializers.ValidationError(CORRESPONDENTS_DISABLED_MESSAGE)
             return bulk_edit.set_correspondent
         elif method == "set_document_type":
             return bulk_edit.set_document_type
@@ -2469,6 +2483,8 @@ class PostDocumentSerializer(serializers.Serializer[dict[str, Any]]):
 
     def validate_correspondent(self, correspondent):
         if correspondent:
+            if not correspondents_enabled():
+                raise serializers.ValidationError(CORRESPONDENTS_DISABLED_MESSAGE)
             return correspondent.id
         else:
             return None
@@ -3190,6 +3206,10 @@ class BulkEditObjectsSerializer(SerializerWithPerms, SetPermissionsMixin):
         if object_type == "storage_paths" and not storage_paths_enabled():
             raise serializers.ValidationError(
                 {"object_type": [STORAGE_PATHS_DISABLED_MESSAGE]},
+            )
+        if object_type == "correspondents" and not correspondents_enabled():
+            raise serializers.ValidationError(
+                {"object_type": [CORRESPONDENTS_DISABLED_MESSAGE]},
             )
         objects = attrs.get("objects")
         apply_to_all = attrs.get("all", False)

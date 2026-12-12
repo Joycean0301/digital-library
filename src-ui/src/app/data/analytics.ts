@@ -2,7 +2,6 @@ export interface AnalyticsFilters {
   start: string
   end: string
   documentTypeIds: number[]
-  correspondentIds: number[]
   tagIds: number[]
 }
 
@@ -16,7 +15,7 @@ export interface AnalyticsSummary {
   documents_total: number
   documents_inbox: number
   document_type_count: number
-  correspondent_count: number
+  correspondent_count?: number
 }
 
 export interface AnalyticsTimelineItem {
@@ -46,12 +45,12 @@ export interface AnalyticsResponse {
   timeline: AnalyticsTimelineItem[]
   breakdowns: {
     document_types: AnalyticsBreakdownItem[]
-    correspondents: AnalyticsBreakdownItem[]
+    correspondents?: AnalyticsBreakdownItem[]
     file_formats: AnalyticsBreakdownItem[]
   }
   distributions: {
     document_types: AnalyticsDistribution
     tags: AnalyticsDistribution
-    correspondents: AnalyticsDistribution
+    correspondents?: AnalyticsDistribution
   }
 }

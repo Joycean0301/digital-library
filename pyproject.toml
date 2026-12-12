@@ -325,6 +325,8 @@ PAPERLESS_CACHE_BACKEND = "django.core.cache.backends.locmem.LocMemCache"
 PAPERLESS_CHANNELS_BACKEND = "channels.layers.InMemoryChannelLayer"
 # Storage paths are disabled by default in this fork; upstream tests expect them on
 PAPERLESS_ENABLE_STORAGE_PATHS = "true"
+# Correspondents are disabled by default in this fork; upstream tests expect them on
+PAPERLESS_ENABLE_CORRESPONDENTS = "true"
 # Mail import is disabled by default in this fork; upstream tests expect it on
 PAPERLESS_ENABLE_MAIL = "true"
 # Workflows are disabled by default in this fork; upstream tests expect them on

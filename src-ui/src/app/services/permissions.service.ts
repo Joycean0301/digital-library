@@ -63,6 +63,9 @@ export class PermissionsService {
     type: PermissionType
   ): boolean {
     this.permissionsVersion()
+    // Correspondents are disabled in this product: nobody, not even a
+    // superuser, gets to see or edit them, so every gated entry point hides.
+    if (type === PermissionType.Correspondent) return false
     return (
       this.currentUser?.is_superuser ||
       this.permissions?.includes(this.getPermissionCode(action, type))

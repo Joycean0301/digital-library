@@ -64,18 +64,6 @@
       </div>
       <div class="col-12 col-md-6 col-xl-3">
         <pngx-input-select
-          title="Correspondents"
-          i18n-title
-          placeholder="All correspondents"
-          i18n-placeholder
-          [items]="correspondents"
-          [multiple]="true"
-          [allowNull]="true"
-          [(ngModel)]="draftFilters.correspondentIds"
-        ></pngx-input-select>
-      </div>
-      <div class="col-12 col-md-6 col-xl-3">
-        <pngx-input-select
           title="Tags"
           i18n-title
           placeholder="All tags"
@@ -125,8 +113,8 @@
     aria-label="Loading analytics"
     i18n-aria-label
   >
-    @for (item of [1, 2, 3, 4]; track item) {
-      <div class="col-6 col-lg-3">
+    @for (item of [1, 2, 3]; track item) {
+      <div class="col-12 col-md-4">
         <div class="card shadow-sm summary-card-placeholder">
           <div class="card-body">
             <span class="placeholder col-8"></span
@@ -135,8 +123,8 @@
         </div>
       </div>
     }
-    @for (item of [1, 2, 3]; track item) {
-      <div class="col-12 col-lg-4">
+    @for (item of [1, 2]; track item) {
+      <div class="col-12 col-lg-6">
         <div class="card shadow-sm pie-chart-placeholder">
           <div class="card-header">
             <span class="placeholder col-6"></span>
@@ -154,7 +142,7 @@
   </div>
 } @else if (data()) {
   <section class="row g-3 mb-4" aria-label="Document summary" i18n-aria-label>
-    <div class="col-6 col-lg-3">
+    <div class="col-12 col-md-4">
       <button
         type="button"
         class="card shadow-sm summary-card w-100 text-start"
@@ -168,7 +156,7 @@
         </span>
       </button>
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-12 col-md-4">
       <button
         type="button"
         class="card shadow-sm summary-card w-100 text-start"
@@ -182,7 +170,7 @@
         </span>
       </button>
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-12 col-md-4">
       <button
         type="button"
         class="card shadow-sm summary-card w-100 text-start"
@@ -192,22 +180,6 @@
           <span class="text-muted small d-block" i18n>Document types used</span>
           <span class="display-6 fw-semibold">{{
             data().summary.document_type_count | number
-          }}</span>
-        </span>
-      </button>
-    </div>
-    <div class="col-6 col-lg-3">
-      <button
-        type="button"
-        class="card shadow-sm summary-card w-100 text-start"
-        (click)="openDocuments()"
-      >
-        <span class="card-body d-block">
-          <span class="text-muted small d-block" i18n
-            >Correspondents represented</span
-          >
-          <span class="display-6 fw-semibold">{{
-            data().summary.correspondent_count | number
           }}</span>
         </span>
       </button>
@@ -243,7 +215,7 @@
       aria-label="Document distributions"
       i18n-aria-label
     >
-      <div class="col-12 col-lg-4">
+      <div class="col-12 col-lg-6">
         <pngx-analytics-pie-chart
           [title]="documentTypesPieTitle"
           [slices]="documentTypeSlices"
@@ -252,7 +224,7 @@
           (sliceSelected)="openDocumentTypeSlice($event)"
         ></pngx-analytics-pie-chart>
       </div>
-      <div class="col-12 col-lg-4">
+      <div class="col-12 col-lg-6">
         <pngx-analytics-pie-chart
           [title]="tagsPieTitle"
           [slices]="tagSlices"
@@ -260,15 +232,6 @@
           [centerLabel]="tagsCenterLabel"
           [note]="tagDistributionNote"
           (sliceSelected)="openTagSlice($event)"
-        ></pngx-analytics-pie-chart>
-      </div>
-      <div class="col-12 col-lg-4">
-        <pngx-analytics-pie-chart
-          [title]="correspondentsPieTitle"
-          [slices]="correspondentSlices"
-          [centerValue]="data().distributions.correspondents.category_count"
-          [centerLabel]="correspondentsCenterLabel"
-          (sliceSelected)="openCorrespondentSlice($event)"
         ></pngx-analytics-pie-chart>
       </div>
     </section>
@@ -309,7 +272,7 @@
       aria-label="Top document distributions"
       i18n-aria-label
     >
-      <div class="col-12 col-lg-4">
+      <div class="col-12 col-lg-6">
         <div class="card shadow-sm h-100">
           <div class="card-header">
             <h5 class="card-title mb-0" i18n>Top document types</h5>
@@ -343,41 +306,7 @@
           </div>
         </div>
       </div>
-      <div class="col-12 col-lg-4">
-        <div class="card shadow-sm h-100">
-          <div class="card-header">
-            <h5 class="card-title mb-0" i18n>Top correspondents</h5>
-          </div>
-          <div class="card-body breakdown-list">
-            @for (item of data().breakdowns.correspondents; track item.id) {
-              <button
-                type="button"
-                class="breakdown-item"
-                (click)="openCorrespondent(item)"
-                [attr.aria-label]="item.name + ': ' + item.count"
-              >
-                <span class="d-flex justify-content-between gap-2"
-                  ><span class="text-truncate">{{ item.name }}</span
-                  ><strong>{{ item.count | number }}</strong></span
-                >
-                <span class="progress mt-2"
-                  ><span
-                    class="progress-bar"
-                    [style.width.%]="
-                      breakdownWidth(item, data().breakdowns.correspondents)
-                    "
-                  ></span
-                ></span>
-              </button>
-            } @empty {
-              <p class="text-muted mb-0" i18n>
-                No correspondents in this period.
-              </p>
-            }
-          </div>
-        </div>
-      </div>
-      <div class="col-12 col-lg-4">
+      <div class="col-12 col-lg-6">
         <div class="card shadow-sm h-100">
           <div class="card-header">
             <h5 class="card-title mb-0" i18n>Top file formats</h5>

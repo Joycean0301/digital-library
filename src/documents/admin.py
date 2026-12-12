@@ -3,6 +3,7 @@ from django.contrib import admin
 from guardian.admin import GuardedModelAdmin
 from treenode.admin import TreeNodeModelAdmin
 
+from documents.correspondents import correspondents_enabled
 from documents.models import Correspondent
 from documents.models import CustomField
 from documents.models import CustomFieldInstance
@@ -235,7 +236,8 @@ class CustomFieldInstancesAdmin(GuardedModelAdmin):
         )
 
 
-admin.site.register(Correspondent, CorrespondentAdmin)
+if correspondents_enabled():
+    admin.site.register(Correspondent, CorrespondentAdmin)
 admin.site.register(Tag, TagAdmin)
 admin.site.register(DocumentType, DocumentTypeAdmin)
 admin.site.register(Document, DocumentAdmin)

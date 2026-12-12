@@ -322,8 +322,10 @@ describe('PermissionsService', () => {
         // Approve/Bypass are special actions granted only via their pseudo-types.
         if (SINGLE_ACTIONS.has(action)) return
         expect(permissionsService.currentUserCan(action, type)).toBe(
-          !VIEW_ONLY_PERMISSION_TYPES.has(type) ||
-            action === PermissionAction.View
+          // Correspondents are disabled in this product
+          type !== PermissionType.Correspondent &&
+            (!VIEW_ONLY_PERMISSION_TYPES.has(type) ||
+              action === PermissionAction.View)
         )
       })
     })
@@ -351,7 +353,10 @@ describe('PermissionsService', () => {
 
     Object.values(PermissionType).forEach((type) => {
       Object.values(PermissionAction).forEach((action) => {
-        expect(permissionsService.currentUserCan(action, type)).toBeTruthy()
+        expect(permissionsService.currentUserCan(action, type)).toBe(
+          // Correspondents are disabled in this product, even for superusers
+          type !== PermissionType.Correspondent
+        )
       })
     })
   })

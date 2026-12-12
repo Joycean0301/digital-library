@@ -146,10 +146,6 @@ export const routes: Routes = [
             { action: PermissionAction.View, type: PermissionType.Tag },
             {
               action: PermissionAction.View,
-              type: PermissionType.Correspondent,
-            },
-            {
-              action: PermissionAction.View,
               type: PermissionType.DocumentType,
             },
             { action: PermissionAction.View, type: PermissionType.CustomField },
@@ -158,16 +154,18 @@ export const routes: Routes = [
         },
       },
       {
+        // Correspondents are disabled in this product
+        path: 'attributes/correspondents',
+        redirectTo: '/attributes/tags',
+        pathMatch: 'full',
+      },
+      {
         path: 'attributes/:section',
         component: DocumentAttributesComponent,
         canActivate: [PermissionsGuard],
         data: {
           requiredPermissionAny: [
             { action: PermissionAction.View, type: PermissionType.Tag },
-            {
-              action: PermissionAction.View,
-              type: PermissionType.Correspondent,
-            },
             {
               action: PermissionAction.View,
               type: PermissionType.DocumentType,
@@ -194,7 +192,7 @@ export const routes: Routes = [
       },
       {
         path: 'correspondents',
-        redirectTo: '/attributes/correspondents',
+        redirectTo: '/attributes/tags',
         pathMatch: 'full',
       },
       {

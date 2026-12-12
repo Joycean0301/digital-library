@@ -46,21 +46,13 @@ test('basic filtering', async ({ page }) => {
   await expect(page).toHaveURL(/document_type__id__in=1/)
   await expect(page.locator('pngx-document-list')).toHaveText(/3 documents/)
   await page.getByRole('button', { name: 'Reset filters' }).first().click()
-  await page.getByRole('button', { name: 'Correspondent' }).click()
-  await page.getByRole('menuitem', { name: 'Test Correspondent 1' }).click()
-  await page.getByRole('menuitem', { name: 'Correspondent 9' }).click()
-  await expect(page).toHaveURL(/correspondent__id__in=12,1/)
-  await expect(page.locator('pngx-document-list')).toHaveText(/7 documents/)
-  await page
-    .locator('pngx-filter-editor')
-    .getByTitle('Correspondent')
-    .getByText('Exclude')
-    .click()
-  await expect(page).toHaveURL(/correspondent__id__none=12,1/)
-  await expect(page.locator('pngx-document-list')).toHaveText(/54 documents/)
-  // clear button
-  await page.getByRole('button', { name: '2 selected', exact: true }).click()
   await expect(page.locator('pngx-document-list')).toHaveText(/61 documents/)
+  // Correspondents are disabled in this product, so there is no filter for them
+  await expect(
+    page.locator('pngx-filter-editor').getByRole('button', {
+      name: 'Correspondent',
+    })
+  ).toHaveCount(0)
   // Storage paths are disabled in this product, so there is no filter for them
   await expect(
     page.locator('pngx-filter-editor').getByRole('button', {
@@ -134,12 +126,12 @@ test('sorting', async ({ page }) => {
   await page.getByRole('button', { name: 'ASN' }).click()
   await expect(page).toHaveURL(/sort=archive_serial_number/)
   await page.getByRole('button', { name: 'Sort' }).click()
-  await page
-    .locator('pngx-page-header')
-    .getByRole('button', { name: 'Correspondent' })
-    .click()
-  await expect(page).toHaveURL(/sort=correspondent__name/)
-  await page.getByRole('button', { name: 'Sort' }).click()
+  // Correspondents are disabled in this product, so they are not a sort field
+  await expect(
+    page.locator('pngx-page-header').getByRole('button', {
+      name: 'Correspondent',
+    })
+  ).toHaveCount(0)
   await page.getByRole('button', { name: 'Title', exact: true }).click()
   await expect(page).toHaveURL(/sort=title/)
   await page.getByRole('button', { name: 'Sort' }).click()

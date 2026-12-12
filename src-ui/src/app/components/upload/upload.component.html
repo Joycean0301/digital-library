@@ -34,7 +34,7 @@
         <li class="card">
           <div class="card-body">
             <h6 class="card-title"><span class="badge text-bg-primary me-2">1</span><ng-container i18n>Download and fill in the template</ng-container></h6>
-            <p class="text-muted small mb-2" i18n>One row per document. The "Hướng dẫn" sheet explains how to fill in every column; the "Danh mục" sheet lists the existing correspondents, document types and tags. The path column is the path of the file inside the folder you choose in step 2.</p>
+            <p class="text-muted small mb-2" i18n>One row per document. The "Hướng dẫn" sheet explains how to fill in every column; the "Danh mục" sheet lists the existing document types and tags. The path column is the path of the file inside the folder you choose in step 2.</p>
             <button type="button" class="btn btn-sm btn-outline-primary download-template" (click)="downloadTemplate()" [disabled]="downloadingTemplate()">
               @if (downloadingTemplate()) {
                 <span class="spinner-border spinner-border-sm me-1" role="status"></span>
@@ -86,7 +86,6 @@
                   <th i18n>Row</th>
                   <th i18n>Path</th>
                   <th i18n>Title</th>
-                  <th i18n>Correspondent</th>
                   <th i18n>Document type</th>
                   <th i18n>Tags</th>
                   <th i18n>Created</th>
@@ -100,7 +99,6 @@
                     <td>{{m.row.row}}</td>
                     <td class="text-break">{{m.row.path}}</td>
                     <td>{{m.row.title}}</td>
-                    <td>{{m.row.correspondent_name}}</td>
                     <td>{{m.row.document_type_name}}</td>
                     <td>{{m.row.tag_names.join(', ')}}</td>
                     <td>{{m.row.created}}</td>

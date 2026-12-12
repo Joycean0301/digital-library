@@ -17,7 +17,6 @@ export class AnalyticsService {
 
     const multiValueFilters = {
       document_type__id__in: filters.documentTypeIds,
-      correspondent__id__in: filters.correspondentIds,
       tags__id__in: filters.tagIds,
     }
     Object.entries(multiValueFilters).forEach(([name, values]) => {

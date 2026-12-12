@@ -181,15 +181,6 @@
                   (sort)="onSort($event)"
                   i18n>ASN</th>
               }
-              @if (activeDisplayFields.includes(DisplayField.CORRESPONDENT) && permissionService.currentUserCan(PermissionAction.View, PermissionType.Correspondent)) {
-                <th class="cursor-pointer"
-                  pngxSortable="correspondent__name"
-                  title="Sort by correspondent" i18n-title
-                  [currentSortField]="list.sortField"
-                  [currentSortReverse]="list.sortReverse"
-                  (sort)="onSort($event)"
-                  i18n>Correspondent</th>
-              }
               @if (activeDisplayFields.includes(DisplayField.TITLE)) {
                 <th class="cursor-pointer"
                   pngxSortable="title"
@@ -286,13 +277,6 @@
                 @if (activeDisplayFields.includes(DisplayField.ASN)) {
                   <td class="">
                     {{d.archive_serial_number}}
-                  </td>
-                }
-                @if (activeDisplayFields.includes(DisplayField.CORRESPONDENT) && permissionService.currentUserCan(PermissionAction.View, PermissionType.Correspondent)) {
-                  <td class="">
-                    @if (d.correspondent) {
-                      <a (click)="clickCorrespondent(d.correspondent);$event.stopPropagation()" title="Filter by correspondent" i18n-title>{{d.correspondent | correspondentName | async}}</a>
-                    }
                   </td>
                 }
                 @if (activeDisplayFields.includes(DisplayField.TITLE) || activeDisplayFields.includes(DisplayField.TAGS)) {
