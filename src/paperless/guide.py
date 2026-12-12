@@ -80,7 +80,7 @@ PAGES: tuple[GuidePage, ...] = (
     ),
     GuidePage("tai-len", "Tải tài liệu lên", DOCUMENTS, "cloud-upload"),
     GuidePage("danh-muc-tai-lieu", "Danh mục tài liệu", DOCUMENTS, "folder"),
-    GuidePage("phan-tich", "Phân tích", DOCUMENTS, "bar-chart-line"),
+    GuidePage("phan-tich", "Thống kê", DOCUMENTS, "bar-chart-line"),
     GuidePage("tro-ly-ai", "Trợ lý AI (demo)", DOCUMENTS, "stars"),
     GuidePage("bo-loc-da-luu", "Bộ lọc đã lưu", DOCUMENTS, "funnel"),
     GuidePage("phe-duyet", "Phê duyệt tài liệu", MANAGE, "check-circle"),

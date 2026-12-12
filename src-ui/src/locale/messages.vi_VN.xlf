@@ -13103,7 +13103,7 @@
       </trans-unit>
       <trans-unit id="7861389751355579174" datatype="html" approved="yes">
         <source>Analytics</source>
-        <target state="final">Phân tích</target>
+        <target state="final">Thống kê</target>
       </trans-unit>
       <trans-unit id="7036820604966355156" datatype="html" approved="yes">
         <source>Explore trends and distributions across your documents</source>
@@ -13155,7 +13155,7 @@
       </trans-unit>
       <trans-unit id="1963130891637656787" datatype="html" approved="yes">
         <source>Loading analytics</source>
-        <target state="final">Đang tải dữ liệu phân tích</target>
+        <target state="final">Đang tải dữ liệu thống kê</target>
       </trans-unit>
       <trans-unit id="4193327697253531568" datatype="html" approved="yes">
         <source>Document summary</source>
@@ -13255,7 +13255,7 @@
       </trans-unit>
       <trans-unit id="4793949615522361673" datatype="html" approved="yes">
         <source>Unable to load analytics. Check the filters and try again.</source>
-        <target state="final">Không thể tải dữ liệu phân tích. Hãy kiểm tra các bộ lọc rồi thử lại.</target>
+        <target state="final">Không thể tải dữ liệu thống kê. Hãy kiểm tra các bộ lọc rồi thử lại.</target>
       </trans-unit>
       <trans-unit id="2451656483824020015" datatype="html" approved="yes">
         <source>Citation</source>
