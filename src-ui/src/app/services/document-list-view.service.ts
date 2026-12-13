@@ -3,6 +3,7 @@ import { ParamMap, Router, UrlTree } from '@angular/router'
 import { Observable, Subject, takeUntil } from 'rxjs'
 import {
   DEFAULT_DISPLAY_FIELDS,
+  DEFAULT_SORT_FIELD,
   DisplayField,
   DisplayMode,
   Document,
@@ -24,6 +25,9 @@ import { SettingsService } from './settings.service'
 const LIST_DEFAULT_DISPLAY_FIELDS: DisplayField[] = DEFAULT_DISPLAY_FIELDS.map(
   (f) => f.id
 ).filter((f) => f !== DisplayField.ADDED)
+
+/** Bumped to 2 when "recently viewed" became the default sort. */
+const LIST_VIEW_CONFIG_VERSION = 2
 
 const RESTORABLE_LIST_VIEW_STATE_KEYS: (keyof ListViewState)[] = [
   'title',
@@ -185,10 +189,17 @@ export class DocumentListViewService {
       try {
         let savedState: ListViewState = JSON.parse(documentListViewConfigJson)
         let newState = this.restoreListViewState(savedState)
+        this.migrateListViewState(newState)
         this.listViewStates.set(null, newState)
       } catch (e) {
         localStorage.removeItem(DOCUMENT_LIST_SERVICE.CURRENT_VIEW_CONFIG)
       }
+    } else {
+      // nothing saved yet: the defaults are already the current version
+      localStorage.setItem(
+        DOCUMENT_LIST_SERVICE.VIEW_CONFIG_VERSION,
+        String(LIST_VIEW_CONFIG_VERSION)
+      )
     }
 
     this.settings.displayFieldsInit.subscribe(() => {
@@ -204,13 +215,40 @@ export class DocumentListViewService {
     })
   }
 
+  /**
+   * One-time upgrade of the view config saved before "recently viewed"
+   * existed: the old default order (created, newest first) becomes the new
+   * default, and a saved column list gains "Xem lần cuối". A sort the user
+   * picked themselves is kept.
+   */
+  private migrateListViewState(state: ListViewState) {
+    const version = Number(
+      localStorage.getItem(DOCUMENT_LIST_SERVICE.VIEW_CONFIG_VERSION) ?? 1
+    )
+    if (version < LIST_VIEW_CONFIG_VERSION) {
+      if (state.sortField === 'created' && state.sortReverse) {
+        state.sortField = DEFAULT_SORT_FIELD
+      }
+      if (
+        state.displayFields?.length &&
+        !state.displayFields.includes(DisplayField.LAST_VIEWED)
+      ) {
+        state.displayFields = [...state.displayFields, DisplayField.LAST_VIEWED]
+      }
+    }
+    localStorage.setItem(
+      DOCUMENT_LIST_SERVICE.VIEW_CONFIG_VERSION,
+      String(LIST_VIEW_CONFIG_VERSION)
+    )
+  }
+
   private defaultListViewState(): ListViewState {
     return {
       title: null,
       documents: [],
       currentPage: 1,
       collectionSize: null,
-      sortField: 'created',
+      sortField: DEFAULT_SORT_FIELD,
       sortReverse: true,
       filterRules: [],
       selected: new Set<number>(),
@@ -374,7 +412,7 @@ export class DocumentListViewService {
               .some((f) => f.id === activeListViewState.sortField)
           ) {
             // e.g. field was deleted
-            this.sortField = 'created'
+            this.sortField = DEFAULT_SORT_FIELD
           } else {
             this.selectionData = null
             let errorMessage
@@ -409,7 +447,7 @@ export class DocumentListViewService {
       !isFullTextFilterRule(filterRules) &&
       this.activeListViewState.sortField == 'score'
     ) {
-      this.activeListViewState.sortField = 'created'
+      this.activeListViewState.sortField = DEFAULT_SORT_FIELD
     }
     this.activeListViewState.filterRules = filterRules
     if (resetPage) {

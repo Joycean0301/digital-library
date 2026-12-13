@@ -1032,6 +1032,46 @@ class Notification(models.Model):
         return f"{self.kind} #{self.document_id} -> {self.recipient_id}"
 
 
+class DocumentView(models.Model):
+    """
+    When ``user`` last opened ``document`` (one row per pair). Drives the
+    "recently viewed" sort of the documents list. Private: only ever read for
+    the requesting user.
+    """
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="document_views",
+        verbose_name=_("user"),
+    )
+
+    document = models.ForeignKey(
+        Document,
+        on_delete=models.CASCADE,
+        related_name="views",
+        verbose_name=_("document"),
+    )
+
+    last_viewed = models.DateTimeField(_("last viewed"), default=timezone.now)
+
+    view_count = models.PositiveIntegerField(_("view count"), default=1)
+
+    class Meta:
+        verbose_name = _("document view")
+        verbose_name_plural = _("document views")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "document"],
+                name="documents_documentview_unique_user_document",
+            ),
+        ]
+        indexes = [models.Index(fields=["user", "-last_viewed"])]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} viewed #{self.document_id}"
+
+
 class Note(SoftDeleteModel):
     note = models.TextField(
         _("content"),

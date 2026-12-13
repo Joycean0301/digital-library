@@ -17,6 +17,7 @@ from django.db.models import Case
 from django.db.models import CharField
 from django.db.models import Count
 from django.db.models import Exists
+from django.db.models import F
 from django.db.models import IntegerField
 from django.db.models import OuterRef
 from django.db.models import Q
@@ -1093,6 +1094,18 @@ class DocumentsOrderingFilter(OrderingFilter):
 
     def filter_queryset(self, request, queryset, view):
         param = request.query_params.get("ordering")
+        if param in ("last_viewed", "-last_viewed"):
+            # "Recently viewed": documents the user never opened always come
+            # last (SQLite and PostgreSQL sort NULLs differently), in the
+            # default newest-first order.
+            last_viewed = F("last_viewed")
+            return queryset.order_by(
+                last_viewed.desc(nulls_last=True)
+                if param.startswith("-")
+                else last_viewed.asc(nulls_last=True),
+                "-created",
+                "-id",
+            )
         if param and self.prefix in param:
             custom_field_id = int(param.split(self.prefix)[1])
             try:

@@ -301,6 +301,20 @@ describe('DocumentDetailComponent', () => {
     fixture.detectChanges()
   }
 
+  it('should record the view once when the document is opened', () => {
+    const markViewedSpy = jest
+      .spyOn(documentService, 'markViewed')
+      .mockReturnValue(of(null))
+    initNormally()
+    expect(markViewedSpy).toHaveBeenCalledTimes(1)
+    expect(markViewedSpy).toHaveBeenCalledWith(doc.id)
+
+    // switching tabs is not a new view
+    component.activeNavID.set(component.DocumentDetailNavIDs.Notes)
+    fixture.detectChanges()
+    expect(markViewedSpy).toHaveBeenCalledTimes(1)
+  })
+
   it('should load four tabs via url params', () => {
     jest
       .spyOn(activatedRoute, 'paramMap', 'get')

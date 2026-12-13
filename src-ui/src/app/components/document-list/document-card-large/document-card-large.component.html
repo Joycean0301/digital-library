@@ -129,6 +129,11 @@
                   </div>
                 }
               }
+              @if (displayFields().includes(DisplayField.LAST_VIEWED) && document().last_viewed) {
+                <div class="list-group-item bg-light text-dark p-1 border-0 d-flex align-items-center" [title]="document().last_viewed | customDate:'medium'">
+                  <i-bs width=".9em" height=".9em" class="me-2 text-muted" name="eye"></i-bs><small i18n>Viewed {{document().last_viewed | customDate:'relative'}}</small>
+                </div>
+              }
               @if (displayFields().includes(DisplayField.PAGE_COUNT) && document().page_count) {
                 <div class="list-group-item bg-light text-dark p-1 border-0 d-flex align-items-center">
                   <i-bs width=".9em" height=".9em" class="me-2 text-muted" name="files"></i-bs>

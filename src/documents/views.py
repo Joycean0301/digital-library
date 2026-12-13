@@ -35,6 +35,7 @@ from django.db.migrations.recorder import MigrationRecorder
 from django.db.models import Avg
 from django.db.models import Case
 from django.db.models import Count
+from django.db.models import DateTimeField
 from django.db.models import F
 from django.db.models import IntegerField
 from django.db.models import Max
@@ -45,6 +46,7 @@ from django.db.models import Q
 from django.db.models import QuerySet
 from django.db.models import Subquery
 from django.db.models import Sum
+from django.db.models import Value
 from django.db.models import When
 from django.db.models.functions import Coalesce
 from django.db.models.functions import Lower
@@ -165,6 +167,7 @@ from documents.models import CustomFieldInstance
 from documents.models import Document
 from documents.models import DocumentDuplicate
 from documents.models import DocumentType
+from documents.models import DocumentView
 from documents.models import Note
 from documents.models import Notification
 from documents.models import PaperlessTask
@@ -1025,6 +1028,7 @@ class DocumentViewSet(
         "num_notes",
         "owner",
         "page_count",
+        "last_viewed",
         "custom_field_",
     )
 
@@ -1153,6 +1157,19 @@ class DocumentViewSet(
             queryset = queryset.filter(
                 Q(approval_status=Document.ApprovalStatus.APPROVED) | Q(owner=user),
             )
+
+        # When the requesting user last opened each document ("recently
+        # viewed" sort). Only ever the requester's own history.
+        if user is not None and user.is_authenticated:
+            last_viewed = Subquery(
+                DocumentView.objects.filter(
+                    user=user,
+                    document=OuterRef("pk"),
+                ).values("last_viewed")[:1],
+            )
+        else:
+            last_viewed = Value(None, output_field=DateTimeField())
+        queryset = queryset.annotate(last_viewed=last_viewed)
 
         return queryset
 
@@ -1947,6 +1964,52 @@ class DocumentViewSet(
             )
             serializer = ShareLinkSerializer(links, many=True)
             return Response(serializer.data)
+
+    @extend_schema(
+        operation_id="documents_viewed",
+        request=None,
+        responses={204: None},
+    )
+    # Visibility comes from get_object(): the queryset and the permission
+    # filter only let through documents the user may open.
+    @action(methods=["post"], detail=True, permission_classes=[IsAuthenticated])
+    def viewed(self, request, pk=None):
+        """Record that the requesting user opened this document."""
+        # A version id counts as a view of its root document
+        root_id = (
+            Document.objects.filter(pk=pk)
+            .values_list("root_document_id", flat=True)
+            .first()
+        )
+        if root_id is not None:
+            self.kwargs[self.lookup_url_kwarg or self.lookup_field] = str(root_id)
+        document = self.get_object()
+        updated = DocumentView.objects.filter(
+            user=request.user,
+            document=document,
+        ).update(last_viewed=timezone.now(), view_count=F("view_count") + 1)
+        if not updated:
+            DocumentView.objects.get_or_create(
+                user=request.user,
+                document=document,
+            )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        operation_id="documents_viewed_clear",
+        request=None,
+        responses={204: None},
+    )
+    @action(
+        methods=["post"],
+        detail=False,
+        url_path="viewed/clear",
+        permission_classes=[IsAuthenticated],
+    )
+    def viewed_clear(self, request):
+        """Forget the requesting user's whole viewing history."""
+        DocumentView.objects.filter(user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(methods=["get"], detail=True, name="Audit Trail", filter_backends=[])
     def history(self, request, pk=None):
