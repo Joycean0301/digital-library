@@ -14531,6 +14531,46 @@ Bấm &quot;Kiểm tra&quot; để xem từng dòng hợp lệ hay lỗi, vì sa
         <source>User guide</source>
         <target state="final">Hướng dẫn sử dụng</target>
       </trans-unit>
+      <trans-unit id="3580176625252958698" datatype="html" approved="yes">
+        <source>Viewed <x id="INTERPOLATION" equiv-text="{{document().last_viewed | customDate:&apos;relative&apos;}}"/></source>
+        <target state="final">Đã xem <x id="INTERPOLATION" equiv-text="{{document().last_viewed | customDate:&apos;relative&apos;}}"/></target>
+      </trans-unit>
+      <trans-unit id="1113154157058819349" datatype="html" approved="yes">
+        <source>Clear viewing history</source>
+        <target state="final">Xóa lịch sử xem</target>
+      </trans-unit>
+      <trans-unit id="2802521575427878562" datatype="html" approved="yes">
+        <source>Sort by recently viewed</source>
+        <target state="final">Sắp xếp theo xem gần đây</target>
+      </trans-unit>
+      <trans-unit id="3986427785789440498" datatype="html" approved="yes">
+        <source>Last viewed</source>
+        <target state="final">Xem lần cuối</target>
+      </trans-unit>
+      <trans-unit id="1455399250869244479" datatype="html" approved="yes">
+        <source>Forget which documents you have viewed?</source>
+        <target state="final">Quên danh sách các tài liệu bạn đã xem?</target>
+      </trans-unit>
+      <trans-unit id="5825370376809508289" datatype="html" approved="yes">
+        <source>The &quot;Recently viewed&quot; order starts over. Only your own history is cleared.</source>
+        <target state="final">Thứ tự &quot;Xem gần đây&quot; sẽ bắt đầu lại từ đầu. Chỉ lịch sử của riêng bạn bị xóa.</target>
+      </trans-unit>
+      <trans-unit id="3371190801768479896" datatype="html" approved="yes">
+        <source>Clear history</source>
+        <target state="final">Xóa lịch sử</target>
+      </trans-unit>
+      <trans-unit id="4530380574670422462" datatype="html" approved="yes">
+        <source>Viewing history cleared.</source>
+        <target state="final">Đã xóa lịch sử xem.</target>
+      </trans-unit>
+      <trans-unit id="6899802500717684388" datatype="html" approved="yes">
+        <source>Error clearing viewing history</source>
+        <target state="final">Lỗi khi xóa lịch sử xem</target>
+      </trans-unit>
+      <trans-unit id="8658377241875728158" datatype="html" approved="yes">
+        <source>Recently viewed</source>
+        <target state="final">Xem gần đây</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

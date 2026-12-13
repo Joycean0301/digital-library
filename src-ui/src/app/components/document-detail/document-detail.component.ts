@@ -760,6 +760,13 @@ export class DocumentDetailComponent
           }
           this.documentId.set(doc.id)
           this.suggestions.set(null)
+          if (!forceRemote) {
+            // "recently viewed": a reload after saving is not a new view
+            this.documentsService
+              .markViewed(doc.id)
+              .pipe(first())
+              .subscribe({ error: () => {} })
+          }
           const openDocument = this.openDocumentService.getOpenDocument(
             this.documentId()
           )

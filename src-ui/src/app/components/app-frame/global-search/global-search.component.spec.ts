@@ -283,7 +283,7 @@ describe('GlobalSearchComponent', () => {
         {
           page: 1,
           reverse: 1,
-          sort: 'created',
+          sort: 'last_viewed',
         },
         queryParamsFromFilterRules([
           {
@@ -300,7 +300,7 @@ describe('GlobalSearchComponent', () => {
         {
           page: 1,
           reverse: 1,
-          sort: 'created',
+          sort: 'last_viewed',
         },
         queryParamsFromFilterRules([
           {
@@ -317,7 +317,7 @@ describe('GlobalSearchComponent', () => {
         {
           page: 1,
           reverse: 1,
-          sort: 'created',
+          sort: 'last_viewed',
         },
         queryParamsFromFilterRules([
           { rule_type: FILTER_HAS_TAGS_ALL, value: object.id.toString() },

@@ -8,6 +8,42 @@ const REQUESTS_HAR4 = path.join(__dirname, 'requests/api-document-list4.har')
 const REQUESTS_HAR5 = path.join(__dirname, 'requests/api-document-list5.har')
 const REQUESTS_HAR6 = path.join(__dirname, 'requests/api-document-list6.har')
 
+// The HAR recordings were made when "created" was the default order. Keep
+// that order for these tests by seeding the saved list config (v2 = already
+// upgraded, so the "recently viewed" migration leaves it alone).
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title.includes('recently viewed')) return
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('document-list-service:currentViewConfig')) {
+      localStorage.setItem(
+        'document-list-service:currentViewConfig',
+        JSON.stringify({ sortField: 'created', sortReverse: true })
+      )
+      localStorage.setItem('document-list-service:viewConfigVersion', '2')
+    }
+  })
+})
+
+test('documents list is sorted by recently viewed by default', async ({
+  page,
+}) => {
+  await page.routeFromHAR(REQUESTS_HAR1, { notFound: 'fallback' })
+  const listRequest = page.waitForRequest(
+    (request) =>
+      request.url().includes('/api/documents/?') &&
+      request.url().includes('ordering=-last_viewed')
+  )
+  await page.route(/\/api\/documents\/\?.*ordering=-last_viewed/, (route) =>
+    route.fulfill({ json: { count: 0, all: [], results: [] } })
+  )
+  await page.goto('/documents')
+  await listRequest
+  await page.getByRole('button', { name: 'Sort' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Recently viewed' })
+  ).toHaveClass(/active/)
+})
+
 test('home page is the documents list', async ({ page }) => {
   await page.routeFromHAR(REQUESTS_HAR1, { notFound: 'fallback' })
   await page.goto('/')

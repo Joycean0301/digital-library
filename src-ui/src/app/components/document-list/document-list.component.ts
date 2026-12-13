@@ -51,6 +51,7 @@ import {
   PermissionAction,
   PermissionsService,
 } from 'src/app/services/permissions.service'
+import { DocumentService } from 'src/app/services/rest/document.service'
 import { SavedViewService } from 'src/app/services/rest/saved-view.service'
 import { SettingsService } from 'src/app/services/settings.service'
 import { ToastService } from 'src/app/services/toast.service'
@@ -61,6 +62,7 @@ import {
 } from 'src/app/utils/filter-rules'
 import { ApprovalBadgeComponent } from '../common/approval-badge/approval-badge.component'
 import { ClearableBadgeComponent } from '../common/clearable-badge/clearable-badge.component'
+import { ConfirmDialogComponent } from '../common/confirm-dialog/confirm-dialog.component'
 import { CustomFieldDisplayComponent } from '../common/custom-field-display/custom-field-display.component'
 import { PageHeaderComponent } from '../common/page-header/page-header.component'
 import { PreviewPopupComponent } from '../common/preview-popup/preview-popup.component'
@@ -121,6 +123,7 @@ export class DocumentListComponent
   settingsService = inject(SettingsService)
   private hotKeyService = inject(HotKeyService)
   permissionService = inject(PermissionsService)
+  private documentService = inject(DocumentService)
 
   DisplayField = DisplayField
   DisplayMode = DisplayMode
@@ -212,6 +215,40 @@ export class DocumentListComponent
       title = $localize`Documents`
     }
     return title
+  }
+
+  /** Forget the user's "recently viewed" history, after a confirmation. */
+  clearViewHistory() {
+    const modal = this.modalService.open(ConfirmDialogComponent, {
+      backdrop: 'static',
+    })
+    const dialog = modal.componentInstance as ConfirmDialogComponent
+    dialog.title = $localize`Clear viewing history`
+    dialog.messageBold = $localize`Forget which documents you have viewed?`
+    dialog.message = $localize`The "Recently viewed" order starts over. Only your own history is cleared.`
+    dialog.btnClass = 'btn-danger'
+    dialog.btnCaption = $localize`Clear history`
+    // not first(): after an error the user can confirm again
+    dialog.confirmClicked.pipe(takeUntil(modal.hidden)).subscribe(() => {
+      dialog.buttonsEnabled = false
+      this.documentService
+        .clearViewHistory()
+        .pipe(first())
+        .subscribe({
+          next: () => {
+            modal.close()
+            this.toastService.showInfo($localize`Viewing history cleared.`)
+            this.list.reload()
+          },
+          error: (error) => {
+            dialog.buttonsEnabled = true
+            this.toastService.showError(
+              $localize`Error clearing viewing history`,
+              error
+            )
+          },
+        })
+    })
   }
 
   getSortFields() {

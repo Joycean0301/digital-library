@@ -22,6 +22,7 @@ export enum DisplayField {
   SHARED = 'shared',
   ASN = 'asn',
   PAGE_COUNT = 'pagecount',
+  LAST_VIEWED = 'lastviewed',
 }
 
 export const DEFAULT_DISPLAY_FIELDS = [
@@ -69,6 +70,10 @@ export const DEFAULT_DISPLAY_FIELDS = [
     id: DisplayField.PAGE_COUNT,
     name: $localize`Pages`,
   },
+  {
+    id: DisplayField.LAST_VIEWED,
+    name: $localize`Last viewed`,
+  },
 ]
 
 export const DEFAULT_DASHBOARD_VIEW_PAGE_SIZE = 10
@@ -80,7 +85,11 @@ export const DEFAULT_DASHBOARD_DISPLAY_FIELDS = [
   DisplayField.CORRESPONDENT,
 ]
 
+/** The documents list opens sorted by what the user viewed most recently. */
+export const DEFAULT_SORT_FIELD = 'last_viewed'
+
 export const DOCUMENT_SORT_FIELDS = [
+  { field: 'last_viewed', name: $localize`Recently viewed` },
   { field: 'archive_serial_number', name: $localize`ASN` },
   { field: 'correspondent__name', name: $localize`Correspondent` },
   { field: 'title', name: $localize`Title` },
@@ -158,6 +167,9 @@ export interface Document extends ObjectWithPermissions {
   remove_inbox_tags?: boolean
 
   page_count?: number
+
+  /** When the current user last opened it ("recently viewed"); null if never. */
+  last_viewed?: Date
 
   duplicate_documents?: Document[]
 

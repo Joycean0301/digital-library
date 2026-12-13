@@ -1070,6 +1070,9 @@ class DocumentSerializer(
     created_date = serializers.DateField(required=False)
     page_count = SerializerMethodField()
     duplicate_documents = SerializerMethodField()
+    # Thư viện số: when the requesting user last opened the document (the
+    # annotation of DocumentViewSet.get_queryset); None when never viewed.
+    last_viewed = SerializerMethodField()
     # Thư viện số: shown in the approval queue, whose approvers usually
     # cannot list users (auth.view_user) to resolve the owner id themselves.
     owner_username = serializers.CharField(
@@ -1116,6 +1119,10 @@ class DocumentSerializer(
 
     def get_page_count(self, obj) -> int | None:
         return obj.page_count
+
+    def get_last_viewed(self, obj) -> datetime | None:
+        value = getattr(obj, "last_viewed", None)
+        return serializers.DateTimeField().to_representation(value) if value else None
 
     def get_citation_text(self, obj) -> str | None:
         from documents.citations import format_citation
@@ -1428,6 +1435,7 @@ class DocumentSerializer(
             "rejection_reason",
             "approval_at",
             "owner_username",
+            "last_viewed",
         )
         read_only_fields = (
             "citation_text",
