@@ -13,7 +13,6 @@ import {
   normalize,
 } from './assistant.service'
 import { PermissionsService } from './permissions.service'
-import { CorrespondentService } from './rest/correspondent.service'
 import { DocumentTypeService } from './rest/document-type.service'
 import { DocumentService } from './rest/document.service'
 
@@ -45,9 +44,6 @@ describe('AssistantService', () => {
     jest
       .spyOn(documentTypeService, 'listAll')
       .mockReturnValue(of({ count: 2, all: [1, 2], results: types }))
-    jest
-      .spyOn(TestBed.inject(CorrespondentService), 'listAll')
-      .mockReturnValue(of({ count: 4, all: [], results: [] }))
     jest
       .spyOn(documentService, 'listFiltered')
       .mockReturnValue(of({ count: 42, all: [], results: [] }))
@@ -106,7 +102,7 @@ describe('AssistantService', () => {
     const count = ask('bao nhiêu tài liệu')
     expect(count.text).toContain('42 tài liệu')
     expect(count.text).toContain('2 loại tài liệu')
-    expect(count.text).toContain('4 đối tác')
+    expect(count.text).not.toContain('đối tác')
 
     const typesAnswer = ask('loại tài liệu')
     expect(typesAnswer.text).toContain('Hợp đồng: 12 tài liệu')

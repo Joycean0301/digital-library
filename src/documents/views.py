@@ -136,6 +136,8 @@ from documents.conditionals import suggestions_etag
 from documents.conditionals import suggestions_last_modified
 from documents.conditionals import thumbnail_etag
 from documents.conditionals import thumbnail_last_modified
+from documents.correspondents import CORRESPONDENTS_DISABLED_MESSAGE
+from documents.correspondents import correspondents_enabled
 from documents.data_models import ConsumableDocument
 from documents.data_models import DocumentMetadataOverrides
 from documents.data_models import DocumentSource
@@ -584,6 +586,12 @@ class CorrespondentViewSet(
         "document_count",
         "last_correspondence",
     )
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        # Correspondents are read-only while the feature is disabled
+        if not correspondents_enabled() and self.action not in ("list", "retrieve"):
+            raise PermissionDenied(CORRESPONDENTS_DISABLED_MESSAGE)
 
     def list(self, request, *args, **kwargs):
         if request.query_params.get("last_correspondence", None):
@@ -1621,7 +1629,9 @@ class DocumentViewSet(
         resp_data = {
             "correspondents": [
                 c.id for c in match_correspondents(doc, classifier, request.user)
-            ],
+            ]
+            if correspondents_enabled()
+            else [],
             "tags": [t.id for t in match_tags(doc, classifier, request.user)],
             "document_types": [
                 dt.id for dt in match_document_types(doc, classifier, request.user)
@@ -3773,7 +3783,8 @@ class GlobalSearchView(PassUserMixin):
                 "view_correspondent",
                 Correspondent,
             ).filter(name__icontains=query)
-            if request.user.has_perm("documents.view_correspondent")
+            if correspondents_enabled()
+            and request.user.has_perm("documents.view_correspondent")
             else []
         )
         correspondents = correspondents[:OBJECT_LIMIT]
@@ -3955,7 +3966,9 @@ class StatisticsView(GenericAPIView[Any]):
             else get_objects_for_user_owner_aware(user, "documents.view_tag", Tag)
         ).only("id", "is_inbox_tag")
         correspondent_count = (
-            Correspondent.objects.count()
+            0
+            if not correspondents_enabled()
+            else Correspondent.objects.count()
             if can_view_global_stats
             else get_objects_for_user_owner_aware(
                 user,
@@ -4082,6 +4095,8 @@ class AnalyticsView(GenericAPIView[Any]):
         params = request.query_params.copy()
         params["added__date__gte"] = start.isoformat()
         params["added__date__lte"] = end.isoformat()
+        if not correspondents_enabled():
+            params.pop("correspondent__id__in", None)
 
         for parameter in self.filter_parameters:
             value = params.get(parameter)
@@ -4217,14 +4232,21 @@ class AnalyticsView(GenericAPIView[Any]):
 
         granularity, timeline = self._timeline(documents, start, end)
         document_types = self._related_breakdown(documents, "document_type")
-        correspondents = self._related_breakdown(documents, "correspondent")
+        # Hidden correspondents: same response shape, but always empty
+        correspondent_documents = (
+            documents if correspondents_enabled() else documents.none()
+        )
+        correspondents = self._related_breakdown(
+            correspondent_documents,
+            "correspondent",
+        )
         document_type_distribution = self._related_distribution(
             documents,
             "document_type",
             document_types,
         )
         correspondent_distribution = self._related_distribution(
-            documents,
+            correspondent_documents,
             "correspondent",
             correspondents,
         )
@@ -4260,7 +4282,7 @@ class AnalyticsView(GenericAPIView[Any]):
                     .values("document_type_id")
                     .distinct()
                     .count(),
-                    "correspondent_count": documents.exclude(
+                    "correspondent_count": correspondent_documents.exclude(
                         correspondent__isnull=True,
                     )
                     .values("correspondent_id")

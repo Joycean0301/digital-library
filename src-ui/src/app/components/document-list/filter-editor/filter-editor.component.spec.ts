@@ -1258,82 +1258,17 @@ describe('FilterEditorComponent', () => {
     ])
   })
 
-  it('should convert user input to correct filter rules on correspondent selections', () => {
-    const correspondentsFilterableDropdown = fixture.debugElement.queryAll(
-      By.directive(FilterableDropdownComponent)
-    )[1] // Corresp dropdown
-    correspondentsFilterableDropdown.componentInstance.dropdownOpenChange(true)
-    fixture.detectChanges()
-    const correspondentButtons = correspondentsFilterableDropdown.queryAll(
-      By.directive(ToggleableDropdownButtonComponent)
-    )
-    correspondentButtons[1].triggerEventHandler('toggled')
-    correspondentButtons[2].triggerEventHandler('toggled')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_HAS_CORRESPONDENT_ANY,
-        value: correspondents[0].id.toString(),
-      },
-      {
-        rule_type: FILTER_HAS_CORRESPONDENT_ANY,
-        value: correspondents[1].id.toString(),
-      },
-    ])
-    const toggleIntersectionButtons = correspondentsFilterableDropdown.queryAll(
-      By.css('input[type=radio]')
-    )
-    toggleIntersectionButtons[1].nativeElement.checked = true
-    toggleIntersectionButtons[1].triggerEventHandler('change')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_DOES_NOT_HAVE_CORRESPONDENT,
-        value: correspondents[0].id.toString(),
-      },
-      {
-        rule_type: FILTER_DOES_NOT_HAVE_CORRESPONDENT,
-        value: correspondents[1].id.toString(),
-      },
-    ])
-  })
-
-  it('should convert user input to correct filter rules on correspondent select not assigned', () => {
-    const correspondentsFilterableDropdown = fixture.debugElement.queryAll(
-      By.directive(FilterableDropdownComponent)
-    )[1]
-    correspondentsFilterableDropdown.componentInstance.dropdownOpenChange(true)
-    fixture.detectChanges()
-    const notAssignedButton = correspondentsFilterableDropdown.queryAll(
-      By.directive(ToggleableDropdownButtonComponent)
-    )[0]
-    notAssignedButton.triggerEventHandler('toggled')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_CORRESPONDENT,
-        value: null,
-      },
-    ])
-
-    const excludeButton = correspondentsFilterableDropdown.queryAll(
-      By.css('input[value=exclude]')
-    )[0]
-    excludeButton.nativeElement.checked = true
-    excludeButton.triggerEventHandler('change')
-    fixture.detectChanges()
-    expect(component.filterRules).toEqual([
-      {
-        rule_type: FILTER_CORRESPONDENT,
-        value: NEGATIVE_NULL_FILTER_VALUE.toString(),
-      },
-    ])
+  it('should not show a correspondent filter (disabled in this product)', () => {
+    const titles = fixture.debugElement
+      .queryAll(By.directive(FilterableDropdownComponent))
+      .map((d) => d.componentInstance.title)
+    expect(titles).not.toContain('Correspondent')
   })
 
   it('should convert user input to correct filter rules on document type selections', () => {
     const documentTypesFilterableDropdown = fixture.debugElement.queryAll(
       By.directive(FilterableDropdownComponent)
-    )[2] // DocType dropdown
+    )[1] // DocType dropdown
     documentTypesFilterableDropdown.componentInstance.dropdownOpenChange(true)
     fixture.detectChanges()
     const documentTypeButtons = documentTypesFilterableDropdown.queryAll(
@@ -1373,7 +1308,7 @@ describe('FilterEditorComponent', () => {
   it('should convert user input to correct filter rules on doc type select not assigned', () => {
     const docTypesFilterableDropdown = fixture.debugElement.queryAll(
       By.directive(FilterableDropdownComponent)
-    )[2]
+    )[1]
     docTypesFilterableDropdown.componentInstance.dropdownOpenChange(true)
     fixture.detectChanges()
     const notAssignedButton = docTypesFilterableDropdown.queryAll(

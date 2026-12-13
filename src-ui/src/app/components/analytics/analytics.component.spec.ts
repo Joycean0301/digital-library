@@ -7,7 +7,6 @@ import { AnalyticsResponse } from 'src/app/data/analytics'
 import {
   FILTER_ADDED_FROM,
   FILTER_ADDED_TO,
-  FILTER_CORRESPONDENT,
   FILTER_DOCUMENT_TYPE,
   FILTER_HAS_ANY_TAG,
   FILTER_HAS_TAGS_ALL,
@@ -18,7 +17,6 @@ import {
   PermissionType,
 } from 'src/app/services/permissions.service'
 import { AnalyticsService } from 'src/app/services/rest/analytics.service'
-import { CorrespondentService } from 'src/app/services/rest/correspondent.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { AnalyticsComponent } from './analytics.component'
@@ -112,10 +110,6 @@ describe('AnalyticsComponent', () => {
           provide: DocumentTypeService,
           useValue: { listAll: () => emptyResults },
         },
-        {
-          provide: CorrespondentService,
-          useValue: { listAll: () => emptyResults },
-        },
         { provide: TagService, useValue: { listAll: () => emptyResults } },
       ],
     }).compileComponents()
@@ -130,7 +124,8 @@ describe('AnalyticsComponent', () => {
     expect(analyticsService.get).toHaveBeenCalledWith(component.appliedFilters)
     expect(fixture.nativeElement.textContent).toContain('42')
     expect(fixture.nativeElement.textContent).toContain('Invoice')
-    expect(fixture.nativeElement.textContent).toContain('Acme')
+    // Correspondents are disabled in this product
+    expect(fixture.nativeElement.textContent).not.toContain('Acme')
     expect(fixture.nativeElement.textContent).toContain('PDF')
   })
 
@@ -145,7 +140,7 @@ describe('AnalyticsComponent', () => {
 
     expect(pies.textContent).toContain('Document Types')
     expect(pies.textContent).toContain('Tags')
-    expect(pies.textContent).toContain('Correspondents')
+    expect(pies.textContent).not.toContain('Correspondents')
     expect(
       summary.compareDocumentPosition(pies) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
@@ -219,13 +214,6 @@ describe('AnalyticsComponent', () => {
     )
     expect(documentListViewService.getQuickFilterUrl).toHaveBeenLastCalledWith(
       expect.arrayContaining([{ rule_type: FILTER_DOCUMENT_TYPE, value: null }])
-    )
-
-    component.openCorrespondentSlice(
-      component.correspondentSlices.find((slice) => slice.kind === 'unassigned')
-    )
-    expect(documentListViewService.getQuickFilterUrl).toHaveBeenLastCalledWith(
-      expect.arrayContaining([{ rule_type: FILTER_CORRESPONDENT, value: null }])
     )
   })
 

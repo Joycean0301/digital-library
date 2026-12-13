@@ -13661,13 +13661,13 @@
         <source>Document processing failed.</source>
         <target state="final">Xử lý tài liệu thất bại.</target>
       </trans-unit>
-      <trans-unit id="2131993992644373382" datatype="html">
-        <source>Manage tags, correspondents, document types, and custom fields.</source>
-        <target state="final">Quản lý thẻ, đối tác, loại tài liệu và trường tùy chỉnh.</target>
+      <trans-unit id="3026774883604633907" datatype="html">
+        <source>Manage tags, document types, and custom fields.</source>
+        <target state="final">Quản lý thẻ, loại tài liệu và trường tùy chỉnh.</target>
       </trans-unit>
-      <trans-unit id="9161476728680871607" datatype="html">
-        <source>Attributes like tags, correspondents, document types and custom fields can all be managed here. They can also be created from the document edit view.</source>
-        <target state="final">Các thuộc tính như thẻ, đối tác, loại tài liệu và trường tùy chỉnh đều có thể được quản lý ở đây. Chúng cũng có thể được tạo từ chế độ chỉnh sửa tài liệu.</target>
+      <trans-unit id="8367965413643393676" datatype="html">
+        <source>Attributes like tags, document types and custom fields can all be managed here. They can also be created from the document edit view.</source>
+        <target state="final">Các thuộc tính như thẻ, loại tài liệu và trường tùy chỉnh đều có thể được quản lý ở đây. Chúng cũng có thể được tạo từ chế độ chỉnh sửa tài liệu.</target>
       </trans-unit>
       <trans-unit id="6755179608744571775" datatype="html">
         <source> Settings apply to this user account for objects (Tags, Correspondents, etc.) created via the web UI. These settings do not apply to documents. </source>
@@ -13773,9 +13773,9 @@
         <source>Single document</source>
         <target state="final">Tải tài liệu đơn</target>
       </trans-unit>
-      <trans-unit id="5074695696514098401" datatype="html">
-        <source>One row per document. The &quot;Hướng dẫn&quot; sheet explains how to fill in every column; the &quot;Danh mục&quot; sheet lists the existing correspondents, document types and tags. The path column is the path of the file inside the folder you choose in step 2.</source>
-        <target state="final">Mỗi dòng là một tài liệu. Sheet &quot;Hướng dẫn&quot; giải thích cách điền từng cột; sheet &quot;Danh mục&quot; liệt kê các đối tác, loại tài liệu và nhãn đang có. Cột Đường dẫn là đường dẫn của file bên trong thư mục bạn chọn ở bước 2.</target>
+      <trans-unit id="4434793579855191248" datatype="html">
+        <source>One row per document. The &quot;Hướng dẫn&quot; sheet explains how to fill in every column; the &quot;Danh mục&quot; sheet lists the existing document types and tags. The path column is the path of the file inside the folder you choose in step 2.</source>
+        <target state="final">Mỗi dòng là một tài liệu. Sheet &quot;Hướng dẫn&quot; giải thích cách điền từng cột; sheet &quot;Danh mục&quot; liệt kê các loại tài liệu và nhãn đang có. Cột Đường dẫn là đường dẫn của file bên trong thư mục bạn chọn ở bước 2.</target>
       </trans-unit>
       <trans-unit id="5795302900719492837" datatype="html">
         <source>Go to Documents</source>
@@ -14239,12 +14239,12 @@ Nên tắt thay vì xóa khi một người nghỉ việc hoặc tạm ngừng s
         <source>Global statistics</source>
         <target state="final">Thống kê toàn cục</target>
       </trans-unit>
-      <trans-unit id="7807103133011888107" datatype="html">
+      <trans-unit id="2763319851541992544" datatype="html">
         <source>Tài liệu trong thư viện.
 
 • Xem: vào trang Tài liệu, mở và đọc tài liệu được phép xem.
 • Thêm: tải tài liệu lên.
-• Sửa: đổi tiêu đề, đối tác, nhãn, trường tùy chỉnh… của tài liệu.
+• Sửa: đổi tiêu đề, nhãn, trường tùy chỉnh… của tài liệu.
 • Xóa: chuyển tài liệu của mình vào Thùng rác.
 
 Tài liệu chờ duyệt chỉ hiện với người tải lên và người có quyền Phê duyệt. Muốn tải file về cần thêm quyền &quot;Tải xuống tài liệu&quot;.</source>
@@ -14252,7 +14252,7 @@ Tài liệu chờ duyệt chỉ hiện với người tải lên và người c�
 
 • Xem: vào trang Tài liệu, mở và đọc tài liệu được phép xem.
 • Thêm: tải tài liệu lên.
-• Sửa: đổi tiêu đề, đối tác, nhãn, trường tùy chỉnh… của tài liệu.
+• Sửa: đổi tiêu đề, nhãn, trường tùy chỉnh… của tài liệu.
 • Xóa: chuyển tài liệu của mình vào Thùng rác.
 
 Tài liệu chờ duyệt chỉ hiện với người tải lên và người có quyền Phê duyệt. Muốn tải file về cần thêm quyền &quot;Tải xuống tài liệu&quot;.</target>

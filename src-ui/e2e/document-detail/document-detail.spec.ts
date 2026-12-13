@@ -10,9 +10,9 @@ test('should activate / deactivate save button when changes are saved', async ({
   await page.routeFromHAR(REQUESTS_HAR, { notFound: 'fallback' })
   await page.goto('/documents/175/')
   await page.waitForSelector('pngx-document-detail pngx-input-text:first-child')
-  await expect(page.getByTitle('Correspondent', { exact: true })).toHaveText(
-    /\w+/
-  )
+  await expect(page.locator('pngx-input-tags')).toBeVisible()
+  // Correspondents are disabled in this product
+  await expect(page.getByTitle('Correspondent', { exact: true })).toHaveCount(0)
   // Storage paths are disabled in this product
   await expect(page.getByTitle('Storage path', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Save' }).nth(1)).toBeDisabled()
@@ -26,9 +26,9 @@ test('should activate / deactivate save button when changes are saved', async ({
 test('should warn on unsaved changes', async ({ page }) => {
   await page.routeFromHAR(REQUESTS_HAR, { notFound: 'fallback' })
   await page.goto('/documents/175/')
-  await expect(page.getByTitle('Correspondent', { exact: true })).toHaveText(
-    /\w+/
-  )
+  await expect(page.locator('pngx-input-tags')).toBeVisible()
+  // Correspondents are disabled in this product
+  await expect(page.getByTitle('Correspondent', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Save' }).nth(1)).toBeDisabled()
   await page
     .locator('pngx-input-tags')
@@ -129,9 +129,9 @@ test('should finish reloading the preview after a remote document update', async
   await page.goto('/documents/175/details')
 
   await page.locator('pngx-document-detail').waitFor()
-  await expect(page.getByTitle('Correspondent', { exact: true })).toHaveText(
-    /\w+/
-  )
+  await expect(page.locator('pngx-input-tags')).toBeVisible()
+  // Correspondents are disabled in this product
+  await expect(page.getByTitle('Correspondent', { exact: true })).toHaveCount(0)
   const previewWasLoaded = await page.evaluate(() => {
     const detail = document.querySelector('pngx-document-detail')
     const component = (window as any).ng.getComponent(detail)

@@ -25,7 +25,6 @@ import {
 import { ClearableBadgeComponent } from '../../common/clearable-badge/clearable-badge.component'
 import { PageHeaderComponent } from '../../common/page-header/page-header.component'
 import { CustomFieldsComponent } from './custom-fields/custom-fields.component'
-import { CorrespondentListComponent } from './management-list/correspondent-list/correspondent-list.component'
 import { DocumentTypeListComponent } from './management-list/document-type-list/document-type-list.component'
 import { ManagementListComponent } from './management-list/management-list.component'
 import { TagListComponent } from './management-list/tag-list/tag-list.component'
@@ -86,16 +85,6 @@ export class DocumentAttributesComponent implements OnInit, OnDestroy {
       permissionType: PermissionType.Tag,
       kind: DocumentAttributesSectionKind.ManagementList,
       component: TagListComponent,
-    },
-    {
-      id: DocumentAttributesNavIDs.Correspondents,
-      path: 'correspondents',
-      label: $localize`Correspondents`,
-      icon: 'person',
-      infoLink: 'thuoc-tinh',
-      permissionType: PermissionType.Correspondent,
-      kind: DocumentAttributesSectionKind.ManagementList,
-      component: CorrespondentListComponent,
     },
     {
       id: DocumentAttributesNavIDs.DocumentTypes,

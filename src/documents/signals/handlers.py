@@ -32,6 +32,7 @@ from rest_framework import serializers
 from documents import matching
 from documents.caching import clear_document_caches
 from documents.caching import invalidate_llm_suggestions_cache
+from documents.correspondents import correspondents_enabled
 from documents.data_models import ConsumableDocument
 from documents.file_handling import create_source_path_directory
 from documents.file_handling import delete_empty_directories
@@ -121,6 +122,9 @@ def set_correspondent(
         The correspondent that was (or would be) assigned, or None if no match
         was found or assignment was skipped.
     """
+    if not correspondents_enabled():
+        return None
+
     if document.correspondent and not replace:
         return None
 

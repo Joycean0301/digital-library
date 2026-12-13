@@ -27,7 +27,6 @@ from documents.citations import normalize_citation
 from documents.data_models import ConsumableDocument
 from documents.data_models import DocumentMetadataOverrides
 from documents.data_models import DocumentSource
-from documents.models import Correspondent
 from documents.models import CustomField
 from documents.models import Document
 from documents.models import DocumentType
@@ -119,7 +118,6 @@ DOCS = [
         "file": "hop-dong-thiet-bi-2024.pdf",
         "title": "Hợp đồng mua bán thiết bị văn phòng số 15/2024",
         "type": "Hợp đồng",
-        "corr": "Công ty CP Thiết bị Hà Nội",
         "tags": ["Quan trọng", "2024"],
         "text": [
             "Hợp đồng mua bán thiết bị văn phòng số 15 năm 2024 giữa Viện 69 và "
@@ -136,7 +134,6 @@ DOCS = [
         "file": "phu-luc-hop-dong.pdf",
         "title": "Phụ lục 01 — Danh mục thiết bị",
         "type": "Hợp đồng",
-        "corr": "Công ty CP Thiết bị Hà Nội",
         "tags": ["2024"],
         "text": [
             "Phụ lục kèm theo hợp đồng số 15/2024: danh mục gồm 20 máy tính để "
@@ -149,7 +146,6 @@ DOCS = [
         "file": "bao-cao-uav.pdf",
         "title": "Báo cáo kết quả nghiên cứu bầy UAV tìm kiếm cứu nạn",
         "type": "Báo cáo",
-        "corr": "Viện Khoa học Kỹ thuật",
         "tags": ["Nội bộ"],
         "text": [
             "Báo cáo kết quả nghiên cứu khoa học về thuật toán điều khiển bầy máy "
@@ -164,7 +160,6 @@ DOCS = [
         "file": "cong-van-dao-tao.pdf",
         "title": "Công văn số 125 về kế hoạch đào tạo năm 2025",
         "type": "Công văn",
-        "corr": "Bộ Quốc phòng",
         "tags": ["Cần xử lý"],
         "text": [
             "Về việc xây dựng kế hoạch đào tạo, bồi dưỡng cán bộ năm 2025. Đề nghị "
@@ -177,7 +172,6 @@ DOCS = [
         "file": "bai-bao-swarm.pdf",
         "title": "Điều khiển phân tán cho bầy robot di động",
         "type": "Bài báo khoa học",
-        "corr": "Trường Đại học Bách khoa",
         "tags": ["Nội bộ", "2024"],
         "text": [
             "Bài báo trình bày một thuật toán điều khiển phân tán cho bầy robot "
@@ -203,7 +197,6 @@ DOCS = [
         "file": "quy-che-thu-vien.pdf",
         "title": "Quy chế quản lý tài liệu số",
         "type": "Công văn",
-        "corr": "Viện Khoa học Kỹ thuật",
         "tags": ["Quan trọng", "Nội bộ"],
         "text": [
             "Quy chế quy định việc tải lên, phê duyệt, phân quyền, lưu trữ và khai "
@@ -236,10 +229,6 @@ def run() -> dict:
     )
     make_user("nhanvien2", first="Bình", last="Phạm", groups=[normal])
 
-    for name in ("Bộ Quốc phòng", "Công ty CP Thiết bị Hà Nội"):
-        Correspondent.objects.create(name=name)
-    for name in ("Viện Khoa học Kỹ thuật", "Trường Đại học Bách khoa"):
-        Correspondent.objects.create(name=name)
     for name in ("Hợp đồng", "Báo cáo", "Công văn", "Bài báo khoa học"):
         DocumentType.objects.create(name=name)
     for name, color in (
@@ -276,7 +265,6 @@ def run() -> dict:
             admin,
             title=spec["title"],
             document_type_id=DocumentType.objects.get(name=spec["type"]).pk,
-            correspondent_id=Correspondent.objects.get(name=spec["corr"]).pk,
             tag_ids=[Tag.objects.get(name=t).pk for t in spec["tags"]],
             asn=spec.get("asn"),
             view_groups=all_groups,

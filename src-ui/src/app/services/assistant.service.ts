@@ -10,7 +10,6 @@ import {
   PermissionsService,
   PermissionType,
 } from './permissions.service'
-import { CorrespondentService } from './rest/correspondent.service'
 import { DocumentTypeService } from './rest/document-type.service'
 import { DocumentService } from './rest/document.service'
 
@@ -84,7 +83,6 @@ export class AssistantService {
   private readonly http = inject(HttpClient)
   private readonly documentService = inject(DocumentService)
   private readonly documentTypeService = inject(DocumentTypeService)
-  private readonly correspondentService = inject(CorrespondentService)
   private readonly documentListViewService = inject(DocumentListViewService)
   private readonly permissionsService = inject(PermissionsService)
 
@@ -124,7 +122,7 @@ export class AssistantService {
         of({
           text: `Để tải nhiều tài liệu cùng lúc, bạn vào trang Tải lên → tab "Tải hàng loạt":
 
-• Bước 1: Tải file mẫu template.xlsx và điền mỗi dòng một tài liệu. Sheet "Hướng dẫn" giải thích từng cột, sheet "Danh mục" liệt kê đối tác, loại tài liệu, nhãn đang có.
+• Bước 1: Tải file mẫu template.xlsx và điền mỗi dòng một tài liệu. Sheet "Hướng dẫn" giải thích từng cột, sheet "Danh mục" liệt kê loại tài liệu, nhãn đang có.
 • Bước 2: Chọn thư mục chứa các file và chọn file Excel đã điền.
 • Bước 3: Bấm "Kiểm tra" để xem dòng nào hợp lệ, dòng nào lỗi, rồi bấm tải lên. Chỉ các dòng hợp lệ được tải.
 
@@ -146,7 +144,7 @@ Lưu ý: cột nhận nhiều giá trị (như Nhãn, Nhóm xem) thì các giá 
 
 • Bấm nút "Upload" ở trang Tài liệu (hoặc mở trang Tải lên).
 • Kéo thả file vào khung, hoặc bấm để chọn file từ máy.
-• Hệ thống tự đọc nội dung (OCR), gợi ý loại tài liệu, đối tác, nhãn và kiểm tra trùng lặp.
+• Hệ thống tự đọc nội dung (OCR), gợi ý loại tài liệu, nhãn và kiểm tra trùng lặp.
 
 Tài liệu bạn tải lên sẽ được chia sẻ quyền xem cho các nhóm bạn đang thuộc. Nếu tài khoản cần phê duyệt, tài liệu sẽ nằm trong Hàng chờ duyệt cho tới khi được duyệt.`,
           links: [{ label: 'Mở trang Tải lên', url: '/upload' }],
@@ -160,7 +158,7 @@ Tài liệu bạn tải lên sẽ được chia sẻ quyền xem cho các nhóm 
           text: `Có mấy cách để tìm tài liệu:
 
 • Ô tìm kiếm ở thanh trên cùng: gõ từ khóa để tìm theo tiêu đề và nội dung.
-• Trang Tài liệu: dùng các bộ lọc Nhãn, Đối tác, Loại tài liệu, Ngày, Trường tùy chỉnh.
+• Trang Tài liệu: dùng các bộ lọc Nhãn, Loại tài liệu, Ngày, Trường tùy chỉnh.
 • Thanh bên "Danh mục tài liệu": bấm vào một loại để xem ngay các tài liệu thuộc loại đó.
 
 Bạn có thể lưu một bộ lọc hay dùng thành "Bộ lọc đã lưu" để mở lại nhanh.`,
@@ -257,12 +255,11 @@ Bạn muốn hỏi gì nào?`,
         truncate_content: true,
       }),
       types: this.documentTypeService.listAll(),
-      correspondents: this.correspondentService.listAll(),
     }).pipe(
-      map(({ documents, types, correspondents }) => ({
-        text: `Hiện bạn có thể xem ${documents.count} tài liệu trong Thư viện số, thuộc ${types.count} loại tài liệu và ${correspondents.count} đối tác.
+      map(({ documents, types }) => ({
+        text: `Hiện bạn có thể xem ${documents.count} tài liệu trong Thư viện số, thuộc ${types.count} loại tài liệu.
 
-Con số này chỉ tính những tài liệu tài khoản của bạn được phép xem. Trang Thống kê có biểu đồ chi tiết theo thời gian, loại tài liệu và đối tác.`,
+Con số này chỉ tính những tài liệu tài khoản của bạn được phép xem. Trang Thống kê có biểu đồ chi tiết theo thời gian, loại tài liệu và nhãn.`,
         links: [
           { label: 'Mở trang Thống kê', url: '/analytics' },
           { label: 'Xem tất cả tài liệu', url: '/documents' },

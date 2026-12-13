@@ -101,7 +101,7 @@ Cách tích: mỗi dòng là một loại dữ liệu, mỗi cột là một tha
 
 • Xem: vào trang Tài liệu, mở và đọc tài liệu được phép xem.
 • Thêm: tải tài liệu lên.
-• Sửa: đổi tiêu đề, đối tác, nhãn, trường tùy chỉnh… của tài liệu.
+• Sửa: đổi tiêu đề, nhãn, trường tùy chỉnh… của tài liệu.
 • Xóa: chuyển tài liệu của mình vào Thùng rác.
 
 Tài liệu chờ duyệt chỉ hiện với người tải lên và người có quyền Phê duyệt. Muốn tải file về cần thêm quyền "Tải xuống tài liệu".`,
@@ -111,10 +111,6 @@ Tài liệu chờ duyệt chỉ hiện với người tải lên và người c�
 • Thêm/Sửa/Xóa: quản lý danh sách nhãn ở trang Thuộc tính → Nhãn.
 
 Muốn gắn nhãn cho tài liệu cần quyền Sửa tài liệu.`,
-    Correspondent: $localize`Đối tác: cơ quan, đơn vị hoặc cá nhân gửi / nhận tài liệu.
-
-• Xem: thấy và lọc theo đối tác.
-• Thêm/Sửa/Xóa: quản lý danh sách đối tác ở trang Thuộc tính → Đối tác.`,
     DocumentType: $localize`Loại tài liệu, ví dụ Hợp đồng, Công văn, Báo cáo.
 
 • Xem: thấy và lọc theo loại.

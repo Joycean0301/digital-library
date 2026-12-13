@@ -34,9 +34,9 @@ import { GroupEditDialogComponent } from '../../common/edit-dialog/group-edit-di
 import { UserEditDialogComponent } from '../../common/edit-dialog/user-edit-dialog/user-edit-dialog.component'
 import { GlobalSearchComponent } from './global-search.component'
 
-// Storage paths, mail import and workflows are disabled, so the backend returns none of them
+// Correspondents, storage paths, mail import and workflows are disabled, so the backend returns none of them
 const searchResults = {
-  total: 8,
+  total: 7,
   documents: [
     {
       id: 1,
@@ -56,12 +56,7 @@ const searchResults = {
       name: 'TestSavedView',
     },
   ],
-  correspondents: [
-    {
-      id: 1,
-      name: 'TestCorrespondent',
-    },
-  ],
+  correspondents: [],
   document_types: [
     {
       id: 1,
@@ -383,7 +378,7 @@ describe('GlobalSearchComponent', () => {
     )
     expect(openSpy.mock.calls[0][0]).toContain('original=true')
 
-    const correspondent = searchResults.correspondents[0]
+    const correspondent = { id: 1, name: 'TestCorrespondent' }
     const modalSpy = jest.spyOn(modalService, 'open')
 
     let modal: NgbModalRef

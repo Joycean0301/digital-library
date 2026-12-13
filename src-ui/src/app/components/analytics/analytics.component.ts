@@ -12,16 +12,13 @@ import {
   AnalyticsResponse,
   AnalyticsTimelineItem,
 } from 'src/app/data/analytics'
-import { Correspondent } from 'src/app/data/correspondent'
 import { DocumentType } from 'src/app/data/document-type'
 import { FilterRule } from 'src/app/data/filter-rule'
 import {
   FILTER_ADDED_FROM,
   FILTER_ADDED_TO,
-  FILTER_CORRESPONDENT,
   FILTER_DOCUMENT_TYPE,
   FILTER_HAS_ANY_TAG,
-  FILTER_HAS_CORRESPONDENT_ANY,
   FILTER_HAS_DOCUMENT_TYPE_ANY,
   FILTER_HAS_TAGS_ALL,
   FILTER_HAS_TAGS_ANY,
@@ -31,7 +28,6 @@ import {
 import { Tag } from 'src/app/data/tag'
 import { DocumentListViewService } from 'src/app/services/document-list-view.service'
 import { AnalyticsService } from 'src/app/services/rest/analytics.service'
-import { CorrespondentService } from 'src/app/services/rest/correspondent.service'
 import { DocumentTypeService } from 'src/app/services/rest/document-type.service'
 import { TagService } from 'src/app/services/rest/tag.service'
 import { SelectComponent } from '../common/input/select/select.component'
@@ -45,7 +41,6 @@ const QUERY_PARAMS = {
   START: 'added__date__gte',
   END: 'added__date__lte',
   DOCUMENT_TYPES: 'document_type__id__in',
-  CORRESPONDENTS: 'correspondent__id__in',
   TAGS: 'tags__id__in',
 }
 
@@ -68,7 +63,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router)
   private readonly documentListViewService = inject(DocumentListViewService)
   private readonly documentTypeService = inject(DocumentTypeService)
-  private readonly correspondentService = inject(CorrespondentService)
   private readonly tagService = inject(TagService)
   private readonly destroy$ = new Subject<void>()
 
@@ -77,7 +71,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
   readonly error = signal<string>(null)
 
   documentTypes: DocumentType[] = []
-  correspondents: Correspondent[] = []
   tags: Tag[] = []
   appliedFilters: AnalyticsFilters
   draftFilters: AnalyticsFilters = this.defaultFilters()
@@ -91,14 +84,11 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
 
   readonly documentTypesPieTitle = $localize`Document Types`
   readonly tagsPieTitle = $localize`Tags`
-  readonly correspondentsPieTitle = $localize`Correspondents`
   readonly typesCenterLabel = $localize`Types`
   readonly tagsCenterLabel = $localize`Tags`
-  readonly correspondentsCenterLabel = $localize`Correspondents`
   readonly otherLabel = $localize`Other`
   readonly noDocumentTypeLabel = $localize`No document type`
   readonly untaggedLabel = $localize`Untagged`
-  readonly noCorrespondentLabel = $localize`No correspondent`
   readonly tagDistributionNote = $localize`One document may contribute to more than one tag slice.`
 
   private readonly piePalette = [
@@ -132,13 +122,11 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
   private loadFilterOptions(): void {
     forkJoin({
       documentTypes: this.documentTypeService.listAll('name'),
-      correspondents: this.correspondentService.listAll('name'),
       tags: this.tagService.listAll('name'),
     })
       .pipe(takeUntil(this.destroy$))
-      .subscribe(({ documentTypes, correspondents, tags }) => {
+      .subscribe(({ documentTypes, tags }) => {
         this.documentTypes = documentTypes.results
-        this.correspondents = correspondents.results
         this.tags = tags.results
       })
   }
@@ -151,7 +139,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
       start: this.dateToInputValue(start),
       end: this.dateToInputValue(end),
       documentTypeIds: [],
-      correspondentIds: [],
       tagIds: [],
     }
   }
@@ -175,7 +162,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
       start: params.get(QUERY_PARAMS.START),
       end: params.get(QUERY_PARAMS.END),
       documentTypeIds: this.parseIds(params, QUERY_PARAMS.DOCUMENT_TYPES),
-      correspondentIds: this.parseIds(params, QUERY_PARAMS.CORRESPONDENTS),
       tagIds: this.parseIds(params, QUERY_PARAMS.TAGS),
     }
   }
@@ -184,7 +170,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     return {
       ...filters,
       documentTypeIds: [...filters.documentTypeIds],
-      correspondentIds: [...filters.correspondentIds],
       tagIds: [...filters.tagIds],
     }
   }
@@ -198,9 +183,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         [QUERY_PARAMS.END]: filters.end,
         [QUERY_PARAMS.DOCUMENT_TYPES]: filters.documentTypeIds.length
           ? filters.documentTypeIds.join(',')
-          : null,
-        [QUERY_PARAMS.CORRESPONDENTS]: filters.correspondentIds.length
-          ? filters.correspondentIds.join(',')
           : null,
         [QUERY_PARAMS.TAGS]: filters.tagIds.length
           ? filters.tagIds.join(',')
@@ -292,13 +274,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     )
   }
 
-  get correspondentSlices(): AnalyticsPieSlice[] {
-    return this.distributionSlices(
-      this.data()?.distributions?.correspondents,
-      this.noCorrespondentLabel
-    )
-  }
-
   private distributionSlices(
     distribution: AnalyticsDistribution,
     unassignedLabel: string,
@@ -367,9 +342,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     this.appliedFilters.documentTypeIds.forEach((id) =>
       filters.push({ rule_type: FILTER_HAS_DOCUMENT_TYPE_ANY, value: `${id}` })
     )
-    this.appliedFilters.correspondentIds.forEach((id) =>
-      filters.push({ rule_type: FILTER_HAS_CORRESPONDENT_ANY, value: `${id}` })
-    )
     this.appliedFilters.tagIds.forEach((id) =>
       filters.push({ rule_type: FILTER_HAS_TAGS_ANY, value: `${id}` })
     )
@@ -413,12 +385,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     ])
   }
 
-  openCorrespondent(item: AnalyticsBreakdownItem): void {
-    this.openDocuments([
-      { rule_type: FILTER_CORRESPONDENT, value: `${item.id}` },
-    ])
-  }
-
   openDocumentTypeSlice(slice: AnalyticsPieSlice): void {
     if (slice.kind === 'item') {
       this.openDocumentType(slice.item)
@@ -434,14 +400,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
       ])
     } else if (slice.kind === 'unassigned') {
       this.openDocuments([{ rule_type: FILTER_HAS_ANY_TAG, value: 'false' }])
-    }
-  }
-
-  openCorrespondentSlice(slice: AnalyticsPieSlice): void {
-    if (slice.kind === 'item') {
-      this.openCorrespondent(slice.item)
-    } else if (slice.kind === 'unassigned') {
-      this.openDocuments([{ rule_type: FILTER_CORRESPONDENT, value: null }])
     }
   }
 

@@ -880,6 +880,15 @@ STORAGE_PATHS_ENABLED: Final[bool] = get_bool_from_env(
     "no",
 )
 
+# Correspondents ("Đối tác") are not used by this product: the UI hides them, the
+# API rejects writes and nothing assigns them automatically while this is off
+# (the model and existing values are kept).
+# Set PAPERLESS_ENABLE_CORRESPONDENTS=yes to restore the upstream behaviour.
+CORRESPONDENTS_ENABLED: Final[bool] = get_bool_from_env(
+    "PAPERLESS_ENABLE_CORRESPONDENTS",
+    "no",
+)
+
 CONSUMER_BARCODE_TIFF_SUPPORT: Final[bool] = get_bool_from_env(
     "PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT",
 )

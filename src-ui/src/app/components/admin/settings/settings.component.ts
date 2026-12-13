@@ -96,7 +96,6 @@ const documentDetailFieldOptions = [
     id: DocumentDetailFieldID.ArchiveSerialNumber,
     label: $localize`Archive serial number`,
   },
-  { id: DocumentDetailFieldID.Correspondent, label: $localize`Correspondent` },
   { id: DocumentDetailFieldID.DocumentType, label: $localize`Document type` },
   { id: DocumentDetailFieldID.Tags, label: $localize`Tags` },
 ]
