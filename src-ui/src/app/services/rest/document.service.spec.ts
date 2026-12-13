@@ -518,6 +518,24 @@ describe(`DocumentService`, () => {
     req.flush({ count: 0, results: [] })
   })
 
+  it('should record a document view', () => {
+    subscription = service.markViewed(5).subscribe()
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/5/viewed/`
+    )
+    expect(req.request.method).toEqual('POST')
+    req.flush(null)
+  })
+
+  it('should clear the viewing history', () => {
+    subscription = service.clearViewHistory().subscribe()
+    const req = httpTestingController.expectOne(
+      `${environment.apiBaseUrl}${endpoint}/viewed/clear/`
+    )
+    expect(req.request.method).toEqual('POST')
+    req.flush(null)
+  })
+
   it('should call appropriate api endpoint for bulk approve', () => {
     subscription = service.bulkApprove([1, 2]).subscribe()
     const req = httpTestingController.expectOne(
@@ -556,6 +574,10 @@ describe(`DocumentService`, () => {
 
     req.flush('task-id')
   })
+})
+
+it('should offer recently viewed as the first sort field', () => {
+  expect(service.sortFields[0].field).toEqual('last_viewed')
 })
 
 it('should construct sort fields respecting permissions', () => {

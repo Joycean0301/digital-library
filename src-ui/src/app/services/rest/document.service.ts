@@ -350,6 +350,17 @@ export class DocumentService extends AbstractPaperlessService<Document> {
     })
   }
 
+  /** Record that the current user opened this document ("recently viewed"). */
+  markViewed(documentId: number): Observable<any> {
+    return this.http.post(this.getResourceUrl(documentId, 'viewed'), {})
+  }
+
+  /** Forget the current user's whole viewing history. */
+  clearViewHistory(): Observable<any> {
+    this.clearCache()
+    return this.http.post(this.getResourceUrl(null, 'viewed/clear'), {})
+  }
+
   bulkApprove(documentIds: number[]): Observable<any> {
     this.clearCache()
     return this.http.post(this.getResourceUrl(null, 'bulk_approve'), {

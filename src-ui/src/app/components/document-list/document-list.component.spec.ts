@@ -371,24 +371,31 @@ describe('DocumentListComponent', () => {
   })
 
   it('should support setting sort field', () => {
-    expect(documentListService.sortField).toEqual('created')
+    // "recently viewed" is the default order and the first sort option
+    expect(documentListService.sortField).toEqual('last_viewed')
+    documentListService.sortField = 'created'
     fixture.detectChanges()
     const sortDropdown = fixture.debugElement.queryAll(
       By.directive(NgbDropdown)
     )[2]
-    const asnSortFieldButton = sortDropdown.query(By.directive(NgbDropdownItem))
+    const sortFieldButtons = sortDropdown.queryAll(
+      By.directive(NgbDropdownItem)
+    )
 
-    asnSortFieldButton.triggerEventHandler('click')
+    sortFieldButtons[0].triggerEventHandler('click')
+    fixture.detectChanges()
+    expect(documentListService.sortField).toEqual('last_viewed')
+    sortFieldButtons[1].triggerEventHandler('click')
     fixture.detectChanges()
     expect(documentListService.sortField).toEqual('archive_serial_number')
-    documentListService.sortField = 'created'
+    documentListService.sortField = 'last_viewed'
   })
 
   it('should support setting sort field by table head', () => {
     component.activeDisplayFields = [DisplayField.ASN]
     jest.spyOn(documentListService, 'documents', 'get').mockReturnValue(docs)
     fixture.detectChanges()
-    expect(documentListService.sortField).toEqual('created')
+    expect(documentListService.sortField).toEqual('last_viewed')
 
     const detailsDisplayModeButton = fixture.debugElement.query(
       By.css('input[type="radio"]')
@@ -402,7 +409,7 @@ describe('DocumentListComponent', () => {
     sortTh.triggerEventHandler('click')
     fixture.detectChanges()
     expect(documentListService.sortField).toEqual('archive_serial_number')
-    documentListService.sortField = 'created'
+    documentListService.sortField = 'last_viewed'
     expect(documentListService.sortReverse).toBeFalsy()
     component.listSortReverse = true
     expect(documentListService.sortReverse).toBeTruthy()
@@ -804,7 +811,7 @@ describe('DocumentListComponent', () => {
   it('should hide columns if no perms or notes disabled', () => {
     permissionService.initialize([], { is_superuser: true } as any)
     jest.spyOn(documentListService, 'documents', 'get').mockReturnValue(docs)
-    expect(documentListService.sortField).toEqual('created')
+    expect(documentListService.sortField).toEqual('last_viewed')
 
     component.list.displayMode = DisplayMode.TABLE
     component.list.displayFields = DEFAULT_DISPLAY_FIELDS.map((f) => f.id)
@@ -812,7 +819,7 @@ describe('DocumentListComponent', () => {
 
     expect(
       fixture.debugElement.queryAll(By.directive(SortableDirective))
-    ).toHaveLength(8)
+    ).toHaveLength(9)
 
     expect(component.notesEnabled).toBeTruthy()
     settingsService.set(SETTINGS_KEYS.NOTES_ENABLED, false)
@@ -820,14 +827,14 @@ describe('DocumentListComponent', () => {
     expect(component.notesEnabled).toBeFalsy()
     expect(
       fixture.debugElement.queryAll(By.directive(SortableDirective))
-    ).toHaveLength(7)
+    ).toHaveLength(8)
 
     // insufficient perms
     permissionService.initialize([], { is_superuser: false } as any)
     fixture.detectChanges()
     expect(
       fixture.debugElement.queryAll(By.directive(SortableDirective))
-    ).toHaveLength(5)
+    ).toHaveLength(6)
   })
 
   it('should support toggle on document objects', () => {
@@ -931,5 +938,50 @@ describe('DocumentListComponent', () => {
       new KeyboardEvent('keydown', { key: 'ArrowLeft', ctrlKey: true })
     )
     expect(component.list.currentPage).toEqual(1)
+  })
+
+  it('should clear the viewing history after confirmation', () => {
+    fixture.detectChanges()
+    let openModal: NgbModalRef
+    modalService.activeInstances.subscribe((modal) => (openModal = modal[0]))
+    const clearSpy = jest
+      .spyOn(documentService, 'clearViewHistory')
+      .mockReturnValueOnce(throwError(() => new Error('failed')))
+      .mockReturnValueOnce(of(null))
+    const reloadSpy = jest.spyOn(documentListService, 'reload')
+    const toastSpy = jest.spyOn(toastService, 'showInfo')
+    const toastErrorSpy = jest.spyOn(toastService, 'showError')
+
+    component.clearViewHistory()
+    expect(clearSpy).not.toHaveBeenCalled()
+
+    openModal.componentInstance.confirmClicked.next()
+    expect(toastErrorSpy).toHaveBeenCalled()
+    expect(openModal.componentInstance.buttonsEnabled).toBeTruthy()
+
+    openModal.componentInstance.confirmClicked.next()
+    expect(clearSpy).toHaveBeenCalledTimes(2)
+    expect(toastSpy).toHaveBeenCalled()
+    expect(reloadSpy).toHaveBeenCalled()
+  })
+
+  it('should show when a document was last viewed in the table', () => {
+    jest.spyOn(documentListService, 'documents', 'get').mockReturnValue([
+      { ...docs[0], last_viewed: new Date() },
+      { ...docs[1], last_viewed: null },
+    ])
+    component.list.displayMode = DisplayMode.TABLE
+    component.activeDisplayFields = [
+      DisplayField.TITLE,
+      DisplayField.LAST_VIEWED,
+    ]
+    fixture.detectChanges()
+    const header = fixture.debugElement
+      .queryAll(By.directive(SortableDirective))
+      .find(
+        (th) => th.nativeElement.getAttribute('pngxsortable') === 'last_viewed'
+      )
+    expect(header).toBeDefined()
+    expect(fixture.nativeElement.textContent).toContain('—')
   })
 })

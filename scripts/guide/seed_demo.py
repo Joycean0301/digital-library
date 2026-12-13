@@ -12,6 +12,7 @@ import os
 import secrets
 import shutil
 import tempfile
+from datetime import timedelta
 from pathlib import Path
 
 from django.contrib.auth.models import Group
@@ -29,6 +30,7 @@ from documents.data_models import DocumentSource
 from documents.models import CustomField
 from documents.models import Document
 from documents.models import DocumentType
+from documents.models import DocumentView
 from documents.models import Note
 from documents.models import SavedView
 from documents.models import SavedViewFilterRule
@@ -281,6 +283,17 @@ def run() -> dict:
         note="Đã đối chiếu với phụ lục, chờ bàn giao đợt 1.",
         user=admin,
     )
+
+    # "recently viewed": the admin opened a few documents earlier, so the
+    # documents list (sorted by recently viewed by default) shows them first
+    now = timezone.now()
+    for index, minutes in ((3, 5), (0, 90), (5, 60 * 26)):
+        if index < len(created):
+            DocumentView.objects.create(
+                user=admin,
+                document=created[index],
+                last_viewed=now - timedelta(minutes=minutes),
+            )
 
     # uploads by a normal user: they need approval; like the single upload of
     # the web UI they are shared with the uploader's groups

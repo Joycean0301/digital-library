@@ -93,6 +93,14 @@ test('should show a list of notes', async ({ page }) => {
 })
 
 test('should support quick filters', async ({ page }) => {
+  // the HAR recording was made when "created" was the default order
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'document-list-service:currentViewConfig',
+      JSON.stringify({ sortField: 'created', sortReverse: true })
+    )
+    localStorage.setItem('document-list-service:viewConfigVersion', '2')
+  })
   await page.routeFromHAR(REQUESTS_HAR2, { notFound: 'fallback' })
   await page.goto('/documents/175/details')
   await page

@@ -393,6 +393,7 @@ export class SettingsService {
           DisplayField.ASN,
           DisplayField.PAGE_COUNT,
           DisplayField.SHARED,
+          DisplayField.LAST_VIEWED,
         ].includes(field.id)
       ) {
         return field
