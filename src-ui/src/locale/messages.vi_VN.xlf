@@ -2100,7 +2100,7 @@
           <context context-type="sourcefile">src/app/components/admin/tasks/tasks.component.html</context>
           <context context-type="linenumber">126</context>
         </context-group>
-        <target state="needs-translation">{VAR_PLURAL, plural, =1 {1 task} other {<x id="INTERPOLATION"/> tasks}}</target>
+        <target state="needs-translation">{VAR_PLURAL, plural, =1 {1 tác vụ} other {<x id="INTERPOLATION"/> tác vụ}}</target>
       </trans-unit>
       <trans-unit id="8953033926734869941" datatype="html" approved="yes">
         <source>Name</source>
@@ -2956,7 +2956,7 @@
           <context context-type="sourcefile">src/app/components/admin/trash/trash.component.html</context>
           <context context-type="linenumber">94</context>
         </context-group>
-        <target state="final">{VAR_PLURAL, plural, =1 {Có tài liệu trong thùng rác} other {Có <x id="INTERPOLATION"/> tài liệu trong thùng rác}}</target>
+        <target state="final">{VAR_PLURAL, plural, =1 {Có 1 tài liệu trong thùng rác} other {Có <x id="INTERPOLATION"/> tài liệu trong thùng rác}}</target>
       </trans-unit>
       <trans-unit id="9021887951960049161" datatype="html" approved="yes">
         <source>Confirm delete</source>
@@ -9741,8 +9741,7 @@
           <context context-type="sourcefile">src/app/components/document-list/bulk-editor/custom-fields-bulk-edit-dialog/custom-fields-bulk-edit-dialog.component.html</context>
           <context context-type="linenumber">73,78</context>
         </context-group>
-        <target state="final">{VAR_PLURAL, plural, =1 {Thao tác này cũng sẽ xóa 1 trường tùy chỉnh khỏi các tài liệu đã chọn.} other {Thao tác này cũng sẽ
-          xoá<x id="INTERPOLATION"/> trường tùy chỉnh khỏi các tài liệu đã chọn.}}</target>
+        <target state="final">{VAR_PLURAL, plural, =1 {Thao tác này cũng sẽ xóa 1 trường tùy chỉnh khỏi các tài liệu đã chọn.} other {Thao tác này cũng sẽ xóa <x id="INTERPOLATION"/> trường tùy chỉnh khỏi các tài liệu đã chọn.}}</target>
       </trans-unit>
       <trans-unit id="7575628227893972164" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="document().title | documentTitle }}"/> thumbnail</source>
@@ -9842,7 +9841,7 @@
           <context context-type="sourcefile">src/app/components/document-list/document-card-small/document-card-small.component.html</context>
           <context context-type="linenumber">110</context>
         </context-group>
-        <target state="final">{VAR_PLURAL, plural, =1 {1 trang} other {<x id="INTERPOLATION"/> nhiều trang}}</target>
+        <target state="final">{VAR_PLURAL, plural, =1 {1 trang} other {<x id="INTERPOLATION"/> trang}}</target>
       </trans-unit>
       <trans-unit id="5739581984228459958" datatype="html" approved="yes">
         <source>Shared</source>
@@ -10044,7 +10043,7 @@
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">131</context>
         </context-group>
-        <target state="final">{VAR_PLURAL, plural, =1 {Đã chọn <x id="INTERPOLATION"/> của một tài liệu} other {Đã chọn <x id="INTERPOLATION"/> của <x id="INTERPOLATION_1"/> nhiều tài liệu}}</target>
+        <target state="final">{VAR_PLURAL, plural, =1 {Đã chọn <x id="INTERPOLATION"/> / 1 tài liệu} other {Đã chọn <x id="INTERPOLATION"/> / <x id="INTERPOLATION_1"/> tài liệu}}</target>
       </trans-unit>
       <trans-unit id="6600548268163632449" datatype="html" approved="yes">
         <source>{VAR_PLURAL, plural, =1 {One document} other {<x id="INTERPOLATION"/> documents}}</source>
@@ -10052,7 +10051,7 @@
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">135</context>
         </context-group>
-        <target state="final">{VAR_PLURAL, plural, =1 {Một tài liệu} other {<x id="INTERPOLATION"/> nhiều tài liệu}}</target>
+        <target state="final">{VAR_PLURAL, plural, =1 {1 tài liệu} other {<x id="INTERPOLATION"/> tài liệu}}</target>
       </trans-unit>
       <trans-unit id="2243770355958919528" datatype="html" approved="yes">
         <source>(filtered)</source>
@@ -10060,7 +10059,7 @@
           <context context-type="sourcefile">src/app/components/document-list/document-list.component.html</context>
           <context context-type="linenumber">137</context>
         </context-group>
-        <target state="final">(lọc)</target>
+        <target state="final">(đã lọc)</target>
       </trans-unit>
       <trans-unit id="494022736054110363" datatype="html" approved="yes">
         <source>Sort by ASN</source>
